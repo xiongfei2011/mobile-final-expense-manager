@@ -2,10 +2,6 @@
 
 A university final project for managing personal income and expenses, built in Android Studio.
 
-## Current status and initial plan
-
-**Implemented:** a starter `MainActivity` with an XML layout showing "Hello World!". No expense-management features are implemented yet.
-
 **Planned features:**
 
 - Income and expense tracking
@@ -34,8 +30,10 @@ Java package: `com.example.expensemanager`.
 app/src/
 |-- main/
 |   |-- java/com/example/expensemanager/
-|   |   |-- MainActivity.java   # Existing starter screen
+|   |   |-- MainActivity.java   # Shell, navigation, insets and saved route
 |   |   |-- ui/                # App screens, grouped by feature
+|   |   |   |-- common/        # Reusable loading/empty/error view
+|   |   |   |-- navigation/    # Shell route definitions
 |   |   |   |-- dashboard/     # Overview screen
 |   |   |   |-- transaction/   # Income, expenses, and categories
 |   |   |   |-- budget/        # Budget screens
@@ -54,7 +52,9 @@ app/src/
 gradle/                       # Gradle wrapper, versions, and JVM settings
 ```
 
-The new folders are empty and tracked with `.gitkeep` files. Their descriptions show their intended use.
+Feature folders not used by P03 remain empty and tracked with `.gitkeep` files. P03 uses shared placeholder layouts; future issues can replace their content with feature screens.
+
+Shared UI resources live in `res/values/{colors,dimens,strings,styles,themes}.xml`, with dark colors in `res/values-night/colors.xml`. `Widget.ExpenseManager.Button`, `Widget.ExpenseManager.TextInputLayout`, and `Widget.ExpenseManager.TextInputEditText` provide consistent controls for later forms. `UiStateView` exposes `showLoading()`, `showEmpty(title, message)`, and `showError(onRetry)` (also a custom error message overload). Call them on the main thread. The retry callback is supplied by the caller; the component performs no data requests. P03 screens use Empty; instrumentation tests exercise Loading and Error without adding debug controls to the app.
 
 ## Clone, open, and run
 
@@ -66,7 +66,7 @@ The new folders are empty and tracked with `.gitkeep` files. Their descriptions 
 3. In Android Studio, select **Open** and choose the cloned `mobile-final-expense-manager` folder containing `settings.gradle.kts`.
 4. Let Gradle sync finish. Install Android SDK Platform 37 through **SDK Manager** if needed. The project requests JDK 25 for Gradle; allow its download or configure a matching JDK when prompted.
 5. Start an emulator or connect an Android device with USB debugging enabled (API 31 or higher).
-6. Select the `app` run configuration and click **Run**. The starter screen should appear.
+6. Select the `app` run configuration and click **Run**. The Overview shell should appear.
 
 ## Git workflow
 
