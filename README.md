@@ -51,7 +51,7 @@ app/src/
 |-- androidTest/              # Tests on an emulator or device
 gradle/                       # Gradle wrapper, versions, and JVM settings
 ```
-The new folders are empty and tracked with `.gitkeep` files.
+The new folders are empty and tracked with `.gitkeep` files
 
 Feature folders not used by P03 remain empty and tracked with `.gitkeep` files. P03 uses shared placeholder layouts; future issues can replace their content with feature screens.
 
