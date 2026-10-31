@@ -52,10 +52,6 @@ app/src/
 gradle/                       # Gradle wrapper, versions, and JVM settings
 ```
 
-Feature folders not used by P03 remain empty and tracked with `.gitkeep` files. P03 uses shared placeholder layouts; future issues can replace their content with feature screens.
-
-Shared UI resources live in `res/values/{colors,dimens,strings,styles,themes}.xml`, with dark colors in `res/values-night/colors.xml`. `Widget.ExpenseManager.Button`, `Widget.ExpenseManager.TextInputLayout`, and `Widget.ExpenseManager.TextInputEditText` provide consistent controls for later forms. `UiStateView` exposes `showLoading()`, `showEmpty(title, message)`, and `showError(onRetry)` (also a custom error message overload). Call them on the main thread. The retry callback is supplied by the caller; the component performs no data requests. P03 screens use Empty; instrumentation tests exercise Loading and Error without adding debug controls to the app.
-
 ## Clone, open, and run
 
 1. Install Git and Android Studio compatible with the Gradle versions above.
