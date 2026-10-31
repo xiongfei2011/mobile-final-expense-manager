@@ -1,0 +1,44 @@
+<resources>
+    <!-- Spacing System: 4, 8, 12, 16, 20, 24, 32dp -->
+    <dimen name="space_extra_small">4dp</dimen>
+    <dimen name="space_small">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_medium">16dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_large">24dp</dimen>
+    <dimen name="space_extra_large">32dp</dimen>
+
+    <!-- Corner Radii: 16-20dp for cards, 12-16dp for buttons/inputs -->
+    <dimen name="corner_card">18dp</dimen>
+    <dimen name="corner_button">14dp</dimen>
+    <dimen name="corner_input">14dp</dimen>
+    <dimen name="corner_icon">16dp</dimen>
+    <dimen name="corner_medium">16dp</dimen>
+
+    <!-- Borders & Dividers -->
+    <dimen name="outline_width">1dp</dimen>
+    <dimen name="outline_width_focused">2dp</dimen>
+
+    <!-- Icons & Badges -->
+    <dimen name="feature_icon_size">56dp</dimen>
+    <dimen name="state_icon_badge_size">56dp</dimen>
+    <dimen name="state_icon_size">28dp</dimen>
+    <dimen name="navigation_icon_size">24dp</dimen>
+
+    <!-- Touch Targets & Controls -->
+    <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="menu_item_min_height">58dp</dimen>
+
+    <!-- Typography Scale -->
+    <dimen name="text_display">30sp</dimen>
+    <dimen name="text_heading">24sp</dimen>
+    <dimen name="text_title">18sp</dimen>
+    <dimen name="text_body">15sp</dimen>
+    <dimen name="text_caption">13sp</dimen>
+    <dimen name="text_navigation">12sp</dimen>
+
+    <!-- Elevation -->
+    <dimen name="elevation_none">0dp</dimen>
+    <dimen name="elevation_card">0dp</dimen>
+    <dimen name="elevation_nav">3dp</dimen>
+</resources>
