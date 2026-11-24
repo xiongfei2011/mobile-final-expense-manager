@@ -1,0 +1,265 @@
+package com.example.expensemanager.data;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+
+import androidx.room.Room;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.example.expensemanager.data.local.AppDatabase;
+import com.example.expensemanager.data.local.DefaultCategories;
+import com.example.expensemanager.data.model.BudgetEntity;
+import com.example.expensemanager.data.model.CategoryEntity;
+import com.example.expensemanager.data.model.LocalUser;
+import com.example.expensemanager.data.model.TransactionEntity;
+import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.repository.BudgetRepository;
+import com.example.expensemanager.data.repository.CategoryRepository;
+import com.example.expensemanager.data.repository.TransactionRepository;
+import com.example.expensemanager.util.AppExecutors;
+import com.example.expensemanager.util.DateRanges;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.time.Instant;
+import java.time.YearMonth;
+import java.util.List;
+
+/** Add, read, update and delete through the repositories, with the rules from docs/data-model.md. */
+@RunWith(AndroidJUnit4.class)
+public class RepositoryTest {
+    private static final YearMonth NOVEMBER = YearMonth.of(2026, 11);
+    private static final long NOV_3 = Instant.parse("2026-11-03T05:00:00Z").toEpochMilli();
+    private static final long OCT_31_NIGHT = Instant.parse("2026-10-31T16:59:59Z").toEpochMilli();
+
+    private AppDatabase db;
+    private CategoryRepository categories;
+    private TransactionRepository transactions;
+    private BudgetRepository budgets;
+
+    @Before
+    public void setUp() {
+        Context context = ApplicationProvider.getApplicationContext();
+        db = AppDatabase.configure(Room.inMemoryDatabaseBuilder(context, AppDatabase.class)).build();
+        // Run work and callbacks on the test thread so each call finishes before the next line.
+        AppExecutors direct = new AppExecutors(Runnable::run, Runnable::run);
+        categories = new CategoryRepository(db, direct);
+        transactions = new TransactionRepository(db, direct);
+        budgets = new BudgetRepository(db, direct);
+    }
+
+    @After
+    public void tearDown() {
+        db.close();
+    }
+
+    @Test
+    public void defaultCategoriesAreCreatedWithTheDatabase() {
+        List<CategoryEntity> expense = db.categoryDao().getByType(LocalUser.ID, TransactionType.EXPENSE);
+        List<CategoryEntity> income = db.categoryDao().getByType(LocalUser.ID, TransactionType.INCOME);
+        assertEquals(10, expense.size());
+        assertEquals(5, income.size());
+        assertNotNull(db.categoryDao().findById("sys_food"));
+        assertNotNull(db.categoryDao().findById(DefaultCategories.OTHER_EXPENSE));
+    }
+
+    @Test
+    public void transactionAddReadUpdateDelete() throws Exception {
+        TestCallback<TransactionEntity> added = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 120_000, NOV_3), added);
+        TransactionEntity saved = added.awaitSuccess();
+        assertFalse(saved.id.isEmpty());
+        assertEquals(120_000, saved.amountVnd);
+        assertEquals(1, visibleInNovember().size());
+
+        saved.amount = 150_000;
+        saved.note = "Ăn trưa";
+        TestCallback<TransactionEntity> updated = new TestCallback<>();
+        transactions.update(saved, updated);
+        updated.awaitSuccess();
+        TransactionEntity reloaded = db.transactionDao().findById(saved.id);
+        assertEquals(150_000, reloaded.amountVnd);
+        assertEquals("Ăn trưa", reloaded.note);
+
+        TestCallback<Void> deleted = new TestCallback<>();
+        transactions.delete(saved.id, deleted);
+        deleted.awaitSuccess();
+        assertTrue(visibleInNovember().isEmpty());
+        assertTrue("Soft delete keeps the row", db.transactionDao().findById(saved.id).isDeleted);
+        assertEquals(0, total(TransactionType.EXPENSE));
+    }
+
+    @Test
+    public void monthTotalsCountHiddenButListsDoNot() throws Exception {
+        add(transaction(TransactionType.INCOME, "sys_salary", 15_000_000, NOV_3));
+        TransactionEntity hidden = transaction(TransactionType.EXPENSE, "sys_health", 300_000, NOV_3);
+        hidden.isHidden = true;
+        add(hidden);
+        // One second before November in Vietnam time: belongs to October.
+        add(transaction(TransactionType.EXPENSE, "sys_food", 50_000, OCT_31_NIGHT));
+
+        assertEquals(15_000_000, total(TransactionType.INCOME));
+        assertEquals(300_000, total(TransactionType.EXPENSE));
+        assertEquals(1, visibleInNovember().size());
+    }
+
+    @Test
+    public void invalidTransactionsAreRejected() throws Exception {
+        TestCallback<TransactionEntity> zero = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 0, NOV_3), zero);
+        zero.awaitError();
+
+        TestCallback<TransactionEntity> wrongType = new TestCallback<>();
+        transactions.add(transaction(TransactionType.INCOME, "sys_food", 1_000, NOV_3), wrongType);
+        assertEquals("Danh mục không đúng loại thu/chi.", wrongType.awaitError().getMessage());
+
+        TransactionEntity usd = transaction(TransactionType.EXPENSE, "sys_education", 2_000, NOV_3);
+        usd.currency = "USD";
+        TestCallback<TransactionEntity> notConverted = new TestCallback<>();
+        transactions.add(usd, notConverted);
+        notConverted.awaitError();
+
+        assertTrue(visibleInNovember().isEmpty());
+    }
+
+    @Test
+    public void categoryAddRenameAndDuplicateName() throws Exception {
+        CategoryEntity pets = addCategory("Nuôi mèo");
+        assertEquals(LocalUser.ID, pets.userId);
+
+        TestCallback<CategoryEntity> duplicate = new TestCallback<>();
+        categories.add(category("  NUÔI MÈO "), duplicate);
+        duplicate.awaitError();
+
+        TestCallback<CategoryEntity> sameAsDefault = new TestCallback<>();
+        categories.add(category("ăn uống"), sameAsDefault);
+        sameAsDefault.awaitError();
+
+        pets.name = "Thú cưng";
+        TestCallback<CategoryEntity> renamed = new TestCallback<>();
+        categories.update(pets, renamed);
+        renamed.awaitSuccess();
+        assertEquals("Thú cưng", db.categoryDao().findById(pets.id).name);
+    }
+
+    @Test
+    public void defaultCategoryCannotBeChanged() throws Exception {
+        TestCallback<Void> delete = new TestCallback<>();
+        categories.delete("sys_food", delete);
+        delete.awaitError();
+
+        CategoryEntity food = db.categoryDao().findById("sys_food");
+        food.name = "Đồ ăn";
+        TestCallback<CategoryEntity> rename = new TestCallback<>();
+        categories.update(food, rename);
+        rename.awaitError();
+        assertEquals("Ăn uống", db.categoryDao().findById("sys_food").name);
+    }
+
+    @Test
+    public void deletingCategoryInUseMovesTransactionsAndDeletesBudgets() throws Exception {
+        CategoryEntity pets = addCategory("Nuôi mèo");
+        TransactionEntity food = add(transaction(TransactionType.EXPENSE, pets.id, 200_000, NOV_3));
+        BudgetEntity budget = addBudget(pets.id, 500_000);
+
+        TestCallback<Void> deleted = new TestCallback<>();
+        categories.delete(pets.id, deleted);
+        deleted.awaitSuccess();
+
+        assertTrue(db.categoryDao().findById(pets.id).isDeleted);
+        assertEquals(DefaultCategories.OTHER_EXPENSE, db.transactionDao().findById(food.id).categoryId);
+        assertTrue(db.budgetDao().findById(budget.id).isDeleted);
+        assertEquals(200_000, total(TransactionType.EXPENSE));
+    }
+
+    @Test
+    public void budgetAddUpdateDeleteAndOnePerCategoryAndMonth() throws Exception {
+        BudgetEntity food = addBudget("sys_food", 2_000_000);
+        assertEquals(1, db.budgetDao().getPersonalByMonth(LocalUser.ID, "2026-11").size());
+
+        TestCallback<BudgetEntity> duplicate = new TestCallback<>();
+        budgets.add(budget("sys_food", 1_000_000), duplicate);
+        duplicate.awaitError();
+
+        TestCallback<BudgetEntity> incomeCategory = new TestCallback<>();
+        budgets.add(budget("sys_salary", 1_000_000), incomeCategory);
+        incomeCategory.awaitError();
+
+        food.limitAmount = 2_500_000;
+        TestCallback<BudgetEntity> updated = new TestCallback<>();
+        budgets.update(food, updated);
+        updated.awaitSuccess();
+        assertEquals(2_500_000, db.budgetDao().findById(food.id).limitAmount);
+
+        TestCallback<Void> deleted = new TestCallback<>();
+        budgets.delete(food.id, deleted);
+        deleted.awaitSuccess();
+        assertTrue(db.budgetDao().getPersonalByMonth(LocalUser.ID, "2026-11").isEmpty());
+
+        // After the old budget is deleted, the same category can get a new one.
+        addBudget("sys_food", 1_000_000);
+    }
+
+    private List<TransactionEntity> visibleInNovember() {
+        DateRanges.Range range = DateRanges.month(NOVEMBER);
+        return db.transactionDao().getVisibleInRange(LocalUser.ID, range.from, range.to);
+    }
+
+    private long total(String type) {
+        DateRanges.Range range = DateRanges.month(NOVEMBER);
+        return db.transactionDao().getTotal(LocalUser.ID, type, range.from, range.to);
+    }
+
+    private TransactionEntity add(TransactionEntity transaction) throws InterruptedException {
+        TestCallback<TransactionEntity> callback = new TestCallback<>();
+        transactions.add(transaction, callback);
+        return callback.awaitSuccess();
+    }
+
+    private CategoryEntity addCategory(String name) throws InterruptedException {
+        TestCallback<CategoryEntity> callback = new TestCallback<>();
+        categories.add(category(name), callback);
+        return callback.awaitSuccess();
+    }
+
+    private BudgetEntity addBudget(String categoryId, long limit) throws InterruptedException {
+        TestCallback<BudgetEntity> callback = new TestCallback<>();
+        budgets.add(budget(categoryId, limit), callback);
+        return callback.awaitSuccess();
+    }
+
+    static TransactionEntity transaction(String type, String categoryId, long amount, long date) {
+        TransactionEntity transaction = new TransactionEntity();
+        transaction.type = type;
+        transaction.categoryId = categoryId;
+        transaction.amount = amount;
+        transaction.currency = "VND";
+        transaction.date = date;
+        return transaction;
+    }
+
+    private static CategoryEntity category(String name) {
+        CategoryEntity category = new CategoryEntity();
+        category.name = name;
+        category.type = TransactionType.EXPENSE;
+        category.icon = "ic_category_other";
+        category.color = "#94A3B8";
+        return category;
+    }
+
+    private static BudgetEntity budget(String categoryId, long limit) {
+        BudgetEntity budget = new BudgetEntity();
+        budget.categoryId = categoryId;
+        budget.limitAmount = limit;
+        budget.month = NOVEMBER.toString();
+        return budget;
+    }
+}
