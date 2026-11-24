@@ -1,9 +1,5 @@
 package com.example.expensemanager.data.model;
 
-/**
- * Values stored in {@code transactions.type} and {@code categories.type}.
- * Stored as plain strings so the database stays readable and stable.
- */
 public final class TransactionType {
     public static final String INCOME = "INCOME";
     public static final String EXPENSE = "EXPENSE";

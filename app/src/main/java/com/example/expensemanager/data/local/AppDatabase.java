@@ -12,13 +12,7 @@ import com.example.expensemanager.data.model.BudgetEntity;
 import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 
-/**
- * The app's single on-device database. Screens must not use it directly: go through
- * the classes in {@code data.repository}.
- *
- * When you change an entity, raise {@link #VERSION} and add a migration
- * (docs/database-migration.md). Never use fallbackToDestructiveMigration(): it deletes user data.
- */
+
 @Database(
         entities = {CategoryEntity.class, TransactionEntity.class, BudgetEntity.class},
         version = AppDatabase.VERSION,

@@ -7,10 +7,6 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-/**
- * Table {@code transactions} (docs/data-model.md, section 3.4).
- * Named TransactionEntity so it does not clash with Room's {@code @Transaction} annotation.
- */
 @Entity(
         tableName = "transactions",
         foreignKeys = @ForeignKey(

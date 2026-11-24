@@ -32,17 +32,12 @@ public interface BudgetDao {
             + " ORDER BY categoryId IS NOT NULL, createdAt")
     List<BudgetEntity> getPersonalByMonth(String userId, String month);
 
-    /**
-     * Finds another active budget for the same owner, category and month.
-     * {@code IS} compares NULL values as equal, unlike {@code =}.
-     */
     @Query("SELECT COUNT(*) FROM budgets WHERE isDeleted = 0 AND id != :excludeId"
             + " AND userId IS :userId AND groupId IS :groupId"
             + " AND categoryId IS :categoryId AND month = :month")
     int countDuplicates(@Nullable String userId, @Nullable String groupId,
                         @Nullable String categoryId, String month, String excludeId);
 
-    /** Used when a category in use is deleted (section 4.2). */
     @Query("UPDATE budgets SET isDeleted = 1, updatedAt = :now"
             + " WHERE categoryId = :categoryId AND isDeleted = 0")
     void softDeleteByCategory(String categoryId, long now);
