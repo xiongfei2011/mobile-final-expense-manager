@@ -41,14 +41,17 @@ app/src/
 |   |   |   |-- report/        # Report screens
 |   |   |   |-- settings/      # Settings screens
 |   |   |-- data/              # App data handling
-|   |   |   |-- model/         # Data objects
-|   |   |   |-- repository/    # Data access and synchronization
-|   |   |-- util/              # Shared helper code
+|   |   |   |-- model/         # Room entities (tables) and constants
+|   |   |   |-- local/         # Room database, DAOs, default categories, migrations
+|   |   |   |-- repository/    # The only data entry point for screens; runs off the UI thread
+|   |   |-- util/              # Shared helpers: threads, date ranges, money
 |   |-- res/                  # XML layouts, strings, themes, and images
 |   |-- keepRules/            # Existing code optimization rules
 |   |-- AndroidManifest.xml  # App and activity declarations
 |-- test/                     # Local unit tests
 |-- androidTest/              # Tests on an emulator or device
+app/schemas/                  # Room schema history (commit it; used by migrations)
+docs/                         # Data model and database migration guides
 gradle/                       # Gradle wrapper, versions, and JVM settings
 ```
 The new folders are empty and tracked with `.gitkeep` files
