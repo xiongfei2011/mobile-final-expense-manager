@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityLiveRegion="polite"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/space_large"
+    android:paddingTop="@dimen/space_extra_large"
+    android:paddingEnd="@dimen/space_large"
+    android:paddingBottom="@dimen/space_extra_large">
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/state_progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:indicatorColor="?attr/colorPrimary"
+        app:indicatorSize="44dp"
+        app:trackColor="?attr/colorPrimaryContainer"
+        app:trackThickness="4dp" />
+
+    <ImageView
+        android:id="@+id/state_icon"
+        android:layout_width="@dimen/state_icon_badge_size"
+        android:layout_height="@dimen/state_icon_badge_size"
+        android:background="@drawable/background_state_icon"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/space_12"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/state_title"
+        style="@style/TextAppearance.ExpenseManager.StateTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_medium"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/state_message"
+        style="@style/TextAppearance.ExpenseManager.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.25" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/state_retry"
+        style="@style/Widget.ExpenseManager.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_large"
+        android:paddingStart="@dimen/space_large"
+        android:paddingEnd="@dimen/space_large"
+        android:text="@string/action_retry"
+        android:visibility="gone" />
+</LinearLayout>

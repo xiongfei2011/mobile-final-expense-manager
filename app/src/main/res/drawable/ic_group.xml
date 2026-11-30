@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/navigation_icon_size" android:height="@dimen/navigation_icon_size"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:autoMirrored="false">
+    <path android:fillColor="@color/on_surface" android:fillType="evenOdd"
+        android:pathData="M9,3a4,4 0,1 0,0 8a4,4 0,1 0,0 -8 M9,5a2,2 0,1 1,0 4a2,2 0,1 1,0 -4 M17,4v2a2,2 0,0 1,0 4v2a4,4 0,0 0,0 -8 M2,20v-3c0,-3 4,-5 7,-5s7,2 7,5v3z M4,18h10v-1c0,-1.5 -3,-3 -5,-3s-5,1.5 -5,3z M18,13v2c2,0.5 2,1.5 2,3h2c0,-3 -1,-4 -4,-5" />
+</vector>
