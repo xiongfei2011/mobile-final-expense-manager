@@ -23,7 +23,7 @@
     <string name="heading_budget">Chủ động với ngân sách</string>
     <string name="description_budget">Nơi theo dõi giới hạn chi tiêu theo từng ngân sách.</string>
     <string name="empty_budget_title">Chưa có ngân sách</string>
-    <string name="empty_budget_message">Danh sách ngân sách sẽ xuất hiện tại đây khi có dữ liệu.</string>
+    <string name="empty_budget_message">Bấm + để đặt hạn mức chi cho tháng này.</string>
     <string name="heading_report">Hiểu thói quen chi tiêu</string>
     <string name="description_report">Nơi xem báo cáo và phân bố thu chi theo thời gian.</string>
     <string name="empty_report_title">Chưa có báo cáo</string>
@@ -52,4 +52,30 @@
     <string name="state_empty_message">Nội dung sẽ xuất hiện tại đây khi có dữ liệu.</string>
     <string name="state_error_title">Không thể tải dữ liệu</string>
     <string name="state_error_message">Đã xảy ra lỗi. Vui lòng thử lại.</string>
+
+    <string name="action_save">Lưu</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_delete">Xóa</string>
+
+    <string name="budget_month_label">Tháng %1$d/%2$d</string>
+    <string name="budget_previous_month">Tháng trước</string>
+    <string name="budget_next_month">Tháng sau</string>
+    <string name="budget_add">Thêm ngân sách</string>
+    <string name="budget_edit">Sửa ngân sách</string>
+    <string name="budget_whole_month">Tổng chi tháng</string>
+    <string name="budget_category_label">Áp dụng cho</string>
+    <string name="budget_limit_hint">Hạn mức (VND)</string>
+    <string name="budget_limit_invalid">Hạn mức phải là số nguyên lớn hơn 0</string>
+    <string name="budget_spent_of_limit">%1$s / %2$s</string>
+    <string name="budget_remaining">Còn lại %1$s</string>
+    <string name="budget_percent">%1$d%%</string>
+    <string name="budget_saved">Đã lưu ngân sách</string>
+    <string name="budget_deleted">Đã xóa ngân sách</string>
+    <string name="budget_delete_title">Xóa ngân sách</string>
+    <string name="budget_delete_message">Xóa ngân sách \"%1$s\" của tháng này?</string>
+    <string name="budget_channel_name">Cảnh báo ngân sách</string>
+    <string name="budget_alert_warning_title">%1$s đã dùng %2$d%% ngân sách</string>
+    <string name="budget_alert_over_title">%1$s đã vượt ngân sách</string>
+    <string name="budget_alert_text">Đã chi %1$s / %2$s trong tháng</string>
 </resources>

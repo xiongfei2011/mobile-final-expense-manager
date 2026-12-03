@@ -8,14 +8,17 @@ import androidx.lifecycle.LiveData;
 import com.example.expensemanager.data.local.AppDatabase;
 import com.example.expensemanager.data.local.BudgetDao;
 import com.example.expensemanager.data.model.BudgetEntity;
+import com.example.expensemanager.data.model.BudgetProgress;
 import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.model.LocalUser;
+import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.DateRanges;
 
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class BudgetRepository extends BaseRepository {
@@ -44,9 +47,30 @@ public class BudgetRepository extends BaseRepository {
         return dao.observePersonalByMonth(LocalUser.ID, month.toString());
     }
 
-    public LiveData<Long> observeSpent(BudgetEntity budget) {
-        DateRanges.Range range = DateRanges.month(YearMonth.parse(budget.month));
-        return db.transactionDao().observeExpense(LocalUser.ID, budget.categoryId, range.from, range.to);
+    public LiveData<List<BudgetProgress>> observeProgress(YearMonth month) {
+        DateRanges.Range range = DateRanges.month(month);
+        return dao.observeProgress(LocalUser.ID, month.toString(), range.from, range.to);
+    }
+
+    /** The budgets that this just-saved transaction pushed past 80% or 100%; empty for income. */
+    public void findCrossedBy(TransactionEntity saved, RepositoryCallback<List<BudgetProgress>> callback) {
+        YearMonth month = DateRanges.monthOf(saved.date);
+        DateRanges.Range range = DateRanges.month(month);
+        runInBackground(() -> {
+            List<BudgetProgress> crossed = new ArrayList<>();
+            if (!TransactionType.EXPENSE.equals(saved.type)) {
+                return crossed;
+            }
+            for (BudgetProgress progress : dao.getProgress(LocalUser.ID, month.toString(), range.from, range.to)) {
+                boolean covers = progress.budget.categoryId == null
+                        || progress.budget.categoryId.equals(saved.categoryId);
+                if (covers && BudgetProgress.crossesAlert(progress.spent - saved.amountVnd,
+                        progress.spent, progress.budget.limitAmount)) {
+                    crossed.add(progress);
+                }
+            }
+            return crossed;
+        }, callback);
     }
 
     public void add(BudgetEntity budget, @Nullable RepositoryCallback<BudgetEntity> callback) {

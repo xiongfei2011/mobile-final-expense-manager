@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.expensemanager.data.model.TagEntity;
+import com.example.expensemanager.ui.budget.BudgetScreen;
 import com.example.expensemanager.ui.category.CategoryActivity;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.navigation.Screen;
@@ -37,6 +38,8 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private static final String KEY_SCREEN = "current_screen";
+    /** A {@link Screen} name to open on launch. */
+    public static final String EXTRA_SCREEN = "screen";
     private MaterialToolbar toolbar;
     private BottomNavigationView bottomNavigation;
     private FrameLayout screenContainer;
@@ -46,6 +49,7 @@ public class MainActivity extends AppCompatActivity {
     private TagViewModel tagViewModel;
     private TransactionAdapter transactionAdapter;
     private List<TagEntity> tags = Collections.emptyList();
+    private BudgetScreen budgetScreen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
         };
         getOnBackPressedDispatcher().addCallback(this, backCallback);
 
+        budgetScreen = new BudgetScreen(this);
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         tagViewModel = new ViewModelProvider(this).get(TagViewModel.class);
         transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction);
@@ -93,10 +98,9 @@ public class MainActivity extends AppCompatActivity {
         });
         toolbar.setNavigationOnClickListener(view -> showScreen(Screen.MORE));
 
-        Screen restoredScreen = Screen.DASHBOARD;
-        if (savedInstanceState != null) {
-            restoredScreen = Screen.fromSavedName(savedInstanceState.getString(KEY_SCREEN));
-        }
+        // A notification can ask for a tab; after rotation the saved tab wins.
+        Screen restoredScreen = Screen.fromSavedName(savedInstanceState != null
+                ? savedInstanceState.getString(KEY_SCREEN) : getIntent().getStringExtra(EXTRA_SCREEN));
         showScreen(restoredScreen);
     }
 
@@ -121,8 +125,11 @@ public class MainActivity extends AppCompatActivity {
         if (oldList != null) {
             oldList.setAdapter(null); // the shared adapter must not keep the removed list alive
         }
+        budgetScreen.unbind();
         screenContainer.removeAllViews();
-        if (screen == Screen.TRANSACTION) {
+        if (screen == Screen.BUDGET) {
+            budgetScreen.bind(getLayoutInflater().inflate(R.layout.screen_budget, screenContainer, true));
+        } else if (screen == Screen.TRANSACTION) {
             getLayoutInflater().inflate(R.layout.screen_transactions, screenContainer, true);
             RecyclerView list = findViewById(R.id.rvTransactions);
             list.setLayoutManager(new LinearLayoutManager(this));

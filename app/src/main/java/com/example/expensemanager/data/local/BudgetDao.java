@@ -9,11 +9,28 @@ import androidx.room.Query;
 import androidx.room.Update;
 
 import com.example.expensemanager.data.model.BudgetEntity;
+import com.example.expensemanager.data.model.BudgetProgress;
 
 import java.util.List;
 
 @Dao
 public interface BudgetDao {
+    /** Same expense rule as the month totals: a null budget category means every expense. */
+    String PROGRESS = "SELECT b.*, c.name AS categoryName,"
+            + " (SELECT COALESCE(SUM(t.amountVnd), 0) FROM transactions t"
+            + "  WHERE t.userId = b.userId AND t.type = 'EXPENSE' AND t.isDeleted = 0"
+            + "  AND t.date >= :from AND t.date < :to"
+            + "  AND (b.categoryId IS NULL OR t.categoryId = b.categoryId)) AS spent"
+            + " FROM budgets b LEFT JOIN categories c ON c.id = b.categoryId"
+            + " WHERE b.userId = :userId AND b.month = :month AND b.isDeleted = 0"
+            + " ORDER BY b.categoryId IS NOT NULL, b.createdAt";
+
+    @Query(PROGRESS)
+    LiveData<List<BudgetProgress>> observeProgress(String userId, String month, long from, long to);
+
+    @Query(PROGRESS)
+    List<BudgetProgress> getProgress(String userId, String month, long from, long to);
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     void insert(BudgetEntity budget);
 
