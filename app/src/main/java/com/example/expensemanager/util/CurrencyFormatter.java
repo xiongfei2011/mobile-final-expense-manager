@@ -8,7 +8,7 @@ import java.util.Locale;
 public final class CurrencyFormatter {
     private CurrencyFormatter() {}
 
-    public static String formatVND(double amount) {
+    public static String formatVND(long amount) {
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
         return formatter.format(amount);
     }
