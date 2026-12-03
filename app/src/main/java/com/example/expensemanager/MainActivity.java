@@ -26,6 +26,7 @@ import com.example.expensemanager.ui.dashboard.DashboardScreen;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.navigation.Screen;
 import com.example.expensemanager.ui.report.ReportScreen;
+import com.example.expensemanager.ui.settings.SettingsScreen;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
 import com.example.expensemanager.ui.transaction.TransactionAdapter;
@@ -54,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
     private BudgetScreen budgetScreen;
     private DashboardScreen dashboardScreen;
     private ReportScreen reportScreen;
+    private SettingsScreen settingsScreen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
         budgetScreen = new BudgetScreen(this);
         dashboardScreen = new DashboardScreen(this, this::showScreen);
         reportScreen = new ReportScreen(this);
+        settingsScreen = new SettingsScreen(this);
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         tagViewModel = new ViewModelProvider(this).get(TagViewModel.class);
         transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction);
@@ -141,6 +144,8 @@ public class MainActivity extends AppCompatActivity {
             budgetScreen.bind(getLayoutInflater().inflate(R.layout.screen_budget, screenContainer, true));
         } else if (screen == Screen.REPORT) {
             reportScreen.bind(getLayoutInflater().inflate(R.layout.screen_report, screenContainer, true));
+        } else if (screen == Screen.SETTINGS) {
+            settingsScreen.bind(getLayoutInflater().inflate(R.layout.screen_settings, screenContainer, true));
         } else if (screen == Screen.TRANSACTION) {
             getLayoutInflater().inflate(R.layout.screen_transactions, screenContainer, true);
             RecyclerView list = findViewById(R.id.rvTransactions);

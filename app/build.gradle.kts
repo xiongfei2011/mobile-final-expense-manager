@@ -58,6 +58,10 @@ dependencies {
     // Charts on the Report tab
     implementation(libs.mpandroidchart)
 
+    // App lock: fingerprint/face/screen lock prompt, and knowing when the whole app goes to the background
+    implementation(libs.biometric)
+    implementation(libs.lifecycle.process)
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
