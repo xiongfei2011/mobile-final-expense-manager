@@ -23,6 +23,7 @@ import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.ValueFormatter;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -58,6 +59,14 @@ public class ReportScreen {
         root.findViewById(R.id.report_next_month).setOnClickListener(v -> viewModel.moveMonth(1));
         root.findViewById(R.id.report_export_csv).setOnClickListener(v -> export(false));
         root.findViewById(R.id.report_export_pdf).setOnClickListener(v -> export(true));
+        MaterialButtonToggleGroup period = root.findViewById(R.id.report_period);
+        period.check(viewModel.isWeekly() ? R.id.report_period_week : R.id.report_period_day);
+        period.addOnButtonCheckedListener((group, buttonId, checked) -> {
+            if (checked) {
+                viewModel.setWeekly(buttonId == R.id.report_period_week);
+                render();
+            }
+        });
         render();
     }
 
@@ -99,8 +108,14 @@ public class ReportScreen {
                     activity.getString(R.string.empty_report_title),
                     activity.getString(R.string.empty_report_message));
         } else {
+            List<String> bullets = new ArrayList<>();
+            for (String insight : ReportInsights.describe(activity, report)) {
+                bullets.add(activity.getString(R.string.report_bullet, insight));
+            }
+            ((TextView) root.findViewById(R.id.report_insights)).setText(
+                    String.join(System.lineSeparator(), bullets));
             renderCategories(root.findViewById(R.id.report_category_chart), report);
-            renderDays(root.findViewById(R.id.report_daily_chart), report);
+            renderSpending(root.findViewById(R.id.report_daily_chart), report, viewModel.isWeekly());
         }
         renderMonths(root.findViewById(R.id.report_month_chart), report);
     }
@@ -144,17 +159,30 @@ public class ReportScreen {
         chart.invalidate();
     }
 
-    private void renderDays(BarChart chart, MonthReport report) {
+    private void renderSpending(BarChart chart, MonthReport report, boolean weekly) {
+        long[] totals = weekly ? report.weeklyExpense : report.dailyExpense;
+        int days = report.dailyExpense.length;
         List<BarEntry> entries = new ArrayList<>();
-        for (int day = 0; day < report.dailyExpense.length; day++) {
-            entries.add(new BarEntry(day + 1, report.dailyExpense[day]));
+        String[] labels = new String[totals.length];
+        for (int i = 0; i < totals.length; i++) {
+            entries.add(new BarEntry(i, totals[i]));
+            labels[i] = weekly
+                    ? activity.getString(R.string.report_week_range, i * 7 + 1, Math.min(i * 7 + 7, days))
+                    : String.valueOf(i + 1);
         }
         BarDataSet set = new BarDataSet(entries, activity.getString(R.string.dashboard_expense));
         set.setColor(color(R.color.expense));
         set.setDrawValues(false);
         BarData data = new BarData(set);
-        data.setBarWidth(0.7f);
+        data.setBarWidth(weekly ? 0.5f : 0.7f);
         styleAxes(chart);
+        chart.getXAxis().setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                int index = Math.round(value);
+                return index >= 0 && index < labels.length ? labels[index] : "";
+            }
+        });
         chart.getLegend().setEnabled(false);
         chart.setData(data);
         chart.invalidate();

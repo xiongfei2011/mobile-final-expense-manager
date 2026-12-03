@@ -87,9 +87,24 @@
     <string name="budget_alert_warning_title">%1$s đã dùng %2$d%% ngân sách</string>
     <string name="budget_alert_over_title">%1$s đã vượt ngân sách</string>
     <string name="budget_alert_text">Đã chi %1$s / %2$s trong tháng</string>
+    <string name="budget_advice_daily">Nên chi tối đa %1$s/ngày đến hết tháng</string>
+    <string name="budget_advice_stop">Đã hết hạn mức, nên tạm dừng chi cho mục này đến hết tháng</string>
 
     <string name="report_by_category">Chi tiêu theo danh mục</string>
-    <string name="report_by_day">Chi tiêu theo ngày</string>
+    <string name="report_by_time">Chi tiêu trong tháng</string>
+    <string name="report_by_day">Theo ngày</string>
+    <string name="report_by_week">Theo tuần</string>
+    <string name="report_week_range">%1$d–%2$d</string>
+    <string name="report_insights">Nhận xét</string>
+    <string name="report_bullet">• %1$s</string>
+    <string name="report_insight_more">Chi tiêu tăng %1$d%% so với tháng trước.</string>
+    <string name="report_insight_less">Chi tiêu giảm %1$d%% so với tháng trước. Tiếp tục giữ nhé!</string>
+    <string name="report_insight_same">Chi tiêu gần bằng tháng trước.</string>
+    <string name="report_insight_rising">%1$s tăng nhiều nhất, thêm %2$s so với tháng trước. Nên xem lại các khoản này hoặc đặt ngân sách cho danh mục.</string>
+    <string name="report_insight_saving_good">Bạn để dành được %1$d%% thu nhập, đạt mức 20%% thường được khuyên.</string>
+    <string name="report_insight_saving_low">Bạn chỉ để dành được %1$d%% thu nhập, dưới mức 20%% thường được khuyên. Thử giảm chi ở %2$s, danh mục chi nhiều nhất.</string>
+    <string name="report_insight_overspent">Chi nhiều hơn thu %1$s. Cần giảm chi hoặc tăng thu ở tháng sau.</string>
+    <string name="report_insight_no_income">Tháng này chưa ghi khoản thu nào nên chưa tính được tỷ lệ để dành.</string>
     <string name="report_by_month">Thu chi 6 tháng gần nhất</string>
     <string name="report_month_short">%1$d/%2$02d</string>
     <string name="report_export_csv">Xuất CSV</string>

@@ -153,6 +153,37 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.ExpenseManager.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_medium">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:text="@string/report_insights"
+                            android:textSize="@dimen/text_body"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/report_insights"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_extra_small"
+                            android:lineSpacingExtra="4dp"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="@dimen/text_caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -196,7 +227,31 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_medium"
                     android:accessibilityHeading="true"
-                    android:text="@string/report_by_day" />
+                    android:text="@string/report_by_time" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/report_period"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_extra_small"
+                    app:checkedButton="@id/report_period_day"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/report_period_day"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/report_by_day" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/report_period_week"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/report_by_week" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <com.github.mikephil.charting.charts.BarChart
                     android:id="@+id/report_daily_chart"

@@ -61,12 +61,16 @@ public final class BudgetNotifier {
             String title = progress.remaining() <= 0
                     ? context.getString(R.string.budget_alert_over_title, name)
                     : context.getString(R.string.budget_alert_warning_title, name, progress.percent());
+            String text = context.getString(R.string.budget_alert_text,
+                    CurrencyFormatter.formatVND(progress.spent),
+                    CurrencyFormatter.formatVND(progress.budget.limitAmount));
+            String advice = BudgetAdapter.adviceOf(context, progress);
             Notification notification = new Notification.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_budget)
                     .setContentTitle(title)
-                    .setContentText(context.getString(R.string.budget_alert_text,
-                            CurrencyFormatter.formatVND(progress.spent),
-                            CurrencyFormatter.formatVND(progress.budget.limitAmount)))
+                    .setContentText(text)
+                    // Expanded, the alert also says how much is left to spend per day.
+                    .setStyle(new Notification.BigTextStyle().bigText(advice == null ? text : text + System.lineSeparator() + advice))
                     .setContentIntent(tap)
                     .setAutoCancel(true)
                     .build();

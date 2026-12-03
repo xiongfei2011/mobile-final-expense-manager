@@ -39,6 +39,8 @@ public class MonthReportTest {
         assertEquals(30, report.dailyExpense.length);
         assertEquals(100_000, report.dailyExpense[0]);
         assertEquals(350_000, report.dailyExpense[14]);
+        assertArrayEquals("Days 1-7, 8-14, 15-21, 22-28, 29-30", new long[]{100_000, 0, 350_000, 0, 0},
+                report.weeklyExpense);
 
         assertEquals("Đi lại", report.expenseByCategory.get(0).name);
         assertEquals(300_000, report.expenseByCategory.get(0).total);
@@ -53,6 +55,25 @@ public class MonthReportTest {
         assertEquals("The shared file leaves hidden ones out", 3, report.exported.size());
         assertEquals(1, report.hiddenCount);
         assertFalse(report.isEmpty());
+
+        // October spent 70.000 on food only: travel grew by 300.000, food by 80.000.
+        assertEquals("Đi lại", report.risingCategory);
+        assertEquals(300_000, report.risingAmount);
+        assertEquals(Integer.valueOf(543), report.expenseChangePercent()); // 450 vs 70
+        assertEquals(Integer.valueOf(95), report.savingsPercent());
+    }
+
+    @Test
+    public void spendingLessThanLastMonthWithoutIncomeGivesNoRisingCategoryOrSavings() {
+        MonthReport report = new MonthReport(NOVEMBER, Arrays.asList(
+                row(TransactionType.EXPENSE, "Ăn uống", 200_000, OCT_31_LATE, false),
+                row(TransactionType.EXPENSE, "Ăn uống", 50_000, NOV_15, false)));
+        assertEquals(null, report.risingCategory);
+        assertEquals(Integer.valueOf(-75), report.expenseChangePercent());
+        assertEquals(null, report.savingsPercent());
+        assertEquals("No previous month to compare with", null,
+                new MonthReport(NOVEMBER, Collections.singletonList(
+                        row(TransactionType.EXPENSE, "Ăn uống", 50_000, NOV_15, false))).expenseChangePercent());
     }
 
     @Test

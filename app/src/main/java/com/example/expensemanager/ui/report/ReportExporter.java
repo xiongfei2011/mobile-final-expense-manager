@@ -91,6 +91,12 @@ final class ReportExporter {
             }
 
             pages.gap();
+            pages.line(context.getString(R.string.report_insights), null, pages.heading);
+            for (String insight : ReportInsights.describe(context, report)) {
+                pages.paragraph(context.getString(R.string.report_bullet, insight), pages.text);
+            }
+
+            pages.gap();
             pages.line(context.getString(R.string.report_by_category), null, pages.heading);
             for (MonthReport.CategoryTotal category : report.expenseByCategory) {
                 pages.line(category.name + " (" + Math.round(100.0 * category.total / report.expense) + "%)",
@@ -151,6 +157,21 @@ final class ReportExporter {
                     MARGIN, y, paint);
             if (right != null) {
                 canvas.drawText(right, WIDTH - MARGIN - paint.measureText(right), y, paint);
+            }
+        }
+
+        /** Long text wrapped over as many lines as it needs, breaking at spaces. */
+        void paragraph(String text, Paint paint) {
+            String rest = text;
+            while (!rest.isEmpty()) {
+                int fits = paint.breakText(rest, true, WIDTH - 2 * MARGIN, null);
+                int end = fits;
+                if (fits < rest.length()) {
+                    int space = rest.lastIndexOf(' ', fits);
+                    end = space > 0 ? space : fits;
+                }
+                line(rest.substring(0, end), null, paint);
+                rest = rest.substring(end).trim();
             }
         }
 

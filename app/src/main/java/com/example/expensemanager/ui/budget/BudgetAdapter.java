@@ -16,8 +16,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.BudgetProgress;
 import com.example.expensemanager.util.CurrencyFormatter;
+import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -64,12 +66,24 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
         return progress.categoryName != null ? progress.categoryName : context.getString(R.string.budget_whole_month);
     }
 
+    /** How to stay within the budget for the rest of this month; null for other months. */
+    @Nullable
+    static String adviceOf(Context context, BudgetProgress progress) {
+        long perDay = progress.dailyAllowance(LocalDate.now(DateRanges.ZONE));
+        if (perDay < 0) {
+            return null;
+        }
+        return perDay == 0 ? context.getString(R.string.budget_advice_stop)
+                : context.getString(R.string.budget_advice_daily, CurrencyFormatter.formatVND(perDay));
+    }
+
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
         private final TextView name;
         private final TextView percent;
         private final LinearProgressIndicator bar;
         private final TextView spent;
         private final TextView remaining;
+        private final TextView advice;
         private final View edit;
         private final View delete;
 
@@ -80,6 +94,7 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
             bar = itemView.findViewById(R.id.progressBudget);
             spent = itemView.findViewById(R.id.tvBudgetSpent);
             remaining = itemView.findViewById(R.id.tvBudgetRemaining);
+            advice = itemView.findViewById(R.id.tvBudgetAdvice);
             edit = itemView.findViewById(R.id.btnEditBudget);
             delete = itemView.findViewById(R.id.btnDeleteBudget);
         }
@@ -101,6 +116,9 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
             remaining.setText(context.getString(R.string.budget_remaining, CurrencyFormatter.formatVND(item.remaining())));
             remaining.setTextColor(item.remaining() < 0 ? color
                     : ContextCompat.getColor(context, R.color.on_surface));
+            String adviceText = adviceOf(context, item);
+            advice.setText(adviceText);
+            advice.setVisibility(adviceText == null ? View.GONE : View.VISIBLE);
 
             // Null actions (the read-only list on the overview) hide their buttons.
             edit.setVisibility(onEdit == null ? View.GONE : View.VISIBLE);

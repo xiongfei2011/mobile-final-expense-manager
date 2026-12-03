@@ -17,6 +17,8 @@ import java.time.YearMonth;
 public class ReportViewModel extends AndroidViewModel {
     private final MutableLiveData<YearMonth> month = new MutableLiveData<>(YearMonth.now(DateRanges.ZONE));
     private final LiveData<MonthReport> report;
+    /** Whether the spending chart groups the month by week instead of by day. */
+    private boolean weekly;
 
     public ReportViewModel(@NonNull Application application) {
         super(application);
@@ -31,6 +33,14 @@ public class ReportViewModel extends AndroidViewModel {
 
     public LiveData<MonthReport> getReport() {
         return report;
+    }
+
+    public boolean isWeekly() {
+        return weekly;
+    }
+
+    public void setWeekly(boolean weekly) {
+        this.weekly = weekly;
     }
 
     public void moveMonth(int months) {

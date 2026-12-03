@@ -13,6 +13,8 @@
 >
 > **Cập nhật 03/12/2026 (lần 5):** #9 Tổng quan **đã merge vào `dev`** qua PR #14. **Báo cáo & biểu đồ** xong phần code trên nhánh `feat/report` (**chưa commit**): tab Báo cáo theo tháng, 3 biểu đồ MPAndroidChart, xuất CSV/PDF và gửi qua bảng chia sẻ. `MonthReportTest` 3/3 qua, đã kiểm tra tay trên điện thoại.
 >
+> **Cập nhật 03/12/2026 (lần 6):** Báo cáo & biểu đồ **đã merge vào `dev`** qua PR #15. Làm nốt nhóm 3 trên nhánh `feat/report-insights` (**chưa push**): biểu đồ chi theo tuần, gợi ý mức chi mỗi ngày để giữ ngân sách, nhận xét tài chính trong tab Báo cáo và file PDF. **Nhóm 3 (Ngân sách, Thống kê & báo cáo) là nhóm đầu tiên xong hết.**
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -21,8 +23,8 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ và xuất CSV/PDF** (trên `feat/report`, chưa commit). Phần lớn các yêu cầu cơ bản còn lại **chưa làm**. |
-| **Làm gì ngay** | 1) Tạo issue "Báo cáo & biểu đồ", commit `feat/report` (3 commit, xem mục 5 bước 3), mở PR vào `dev` kèm ảnh chụp, merge, rồi tự đóng issue. 2) Tự đóng #9 nếu PR #14 chưa đóng nó. 3) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 4) Test tay #12 và tự đóng #12. 5) Đóng #2. 6) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan và Báo cáo nên có thể conflict nhẹ. |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách** (phần tuần, nhận xét, gợi ý nằm trên `feat/report-insights`, chưa push). Phần lớn các yêu cầu cơ bản còn lại **chưa làm**. |
+| **Làm gì ngay** | 1) Push `feat/report-insights`, mở PR vào `dev` kèm ảnh chụp, merge. Nếu chưa có issue "Báo cáo & biểu đồ" thì tạo rồi đóng luôn, ghi PR #15 và PR mới. 2) Tự đóng #9 nếu PR #14 chưa đóng nó. 3) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 4) Test tay #12 và tự đóng #12. 5) Đóng #2. 6) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan và Báo cáo nên có thể conflict nhẹ. |
 | **Issue tiếp theo của bạn** | **Nợ & khoản vay** (chưa có issue, cần tạo). |
 
 ---
@@ -80,7 +82,7 @@ Test chỉ kiểm tra tầng dữ liệu. Phần giao diện (bấm dấu × tr�
 | #7 Gợi ý danh mục từ nội dung | Open | Chưa có | |
 | #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open | Chỉ có `MoneyUtils.toVnd` và test | Chưa có bảng `exchange_rates`, chưa gọi API tỷ giá. |
 | #9 Màn hình Tổng quan | Open (bạn) | Đã merge vào `dev` (PR #14) | ✅ Code xong (xem mục 5, bước 2). Đã kiểm tra bằng ảnh chụp trên máy thật. Còn tự đóng #9 nếu PR chưa đóng nó. |
-| Báo cáo & biểu đồ | **Chưa tạo** (bạn) | Có trên `feat/report`, chưa commit | ✅ Code xong (xem mục 5, bước 3). `MonthReportTest` 3/3, đã kiểm tra tay trên máy thật. Còn tạo issue, commit, PR vào `dev`, rồi đóng issue. |
+| Báo cáo & biểu đồ | Bạn (kiểm tra đã tạo issue chưa) | Đã merge vào `dev` (PR #15); phần tuần, nhận xét, gợi ý trên `feat/report-insights` | ✅ Code xong (xem mục 5, bước 3 và 4). `MonthReportTest`, `BudgetProgressTest` qua, đã kiểm tra tay trên máy thật. Còn PR `feat/report-insights`, rồi đóng issue. |
 
 ---
 
@@ -100,10 +102,10 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 2 | Nợ & khoản vay: lãi suất, lịch sử trả, nhắc hạn | ❌ | Chỉ có thiết kế bảng `debts`, `debt_payments` trong tài liệu. **Chưa có issue.** |
 | 3 | Ngân sách theo danh mục, tính số còn lại | ✅ | Issue #12, đã merge vào `dev` (PR #13). Tab Ngân sách: chọn tháng, ngân sách tổng tháng hoặc theo danh mục, thanh tiến độ, số còn lại, thêm/sửa/xóa. Tab Tổng quan (#9) cũng hiện các ngân sách ≥ 80%. |
 | 3 | Cảnh báo khi gần/vượt ngân sách | ✅ | Issue #12, đã merge. Thanh tiến độ đổi màu cam ở 80%, đỏ ở 100%. Thông báo Android khi một khoản chi vừa đẩy ngân sách qua ngưỡng, bấm vào mở tab Ngân sách. Sửa/xóa giao dịch chưa báo (chờ #5). |
-| 3 | Đề xuất điều chỉnh chi tiêu để giữ ngân sách | ❌ | Ví dụ: "Còn 12 ngày, nên chi tối đa 150.000 ₫/ngày cho Ăn uống" = số còn lại ÷ số ngày còn lại. Có thể hiện trong thông báo và trên thẻ ngân sách. |
-| 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | 🟡 | Tab Báo cáo (`feat/report`, chưa commit), dùng MPAndroidChart: biểu đồ tròn chi theo danh mục, cột chi theo **ngày** trong tháng, cột nhóm thu/chi **6 tháng** gần nhất. Còn thiếu xem theo **tuần**. |
+| 3 | Đề xuất điều chỉnh chi tiêu để giữ ngân sách | ✅ | `feat/report-insights`. Thẻ ngân sách tháng hiện tại có dòng "Nên chi tối đa X ₫/ngày đến hết tháng" (số còn lại ÷ số ngày còn lại, tính cả hôm nay), hết hạn mức thì "nên tạm dừng chi". Thông báo cảnh báo cũng có dòng này khi kéo ra. |
+| 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | ✅ | Tab Báo cáo, dùng MPAndroidChart: biểu đồ tròn chi theo danh mục; cột chi trong tháng có nút **Theo ngày / Theo tuần** (`feat/report-insights`); cột nhóm thu/chi **6 tháng** gần nhất. Tuần tính theo khối 7 ngày từ ngày 1 (1–7, 8–14, …), không theo tuần lịch thứ Hai–Chủ nhật. |
 | 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ✅ | Tab Báo cáo chọn được tháng bất kỳ, có tổng thu/chi/số dư. Nút "Xuất CSV" (UTF-8 có BOM, Excel mở không lỗi font) và "Xuất PDF" (A4, tự sang trang) mở bảng chia sẻ để gửi qua Gmail, Drive, Zalo… Giao dịch đã ẩn không có trong file xuất. |
-| 3 | Nhận xét, gợi ý cải thiện tài chính dựa trên thu chi | ❌ | Bản đơn giản không cần AI: so với tháng trước (chi tăng/giảm bao nhiêu %, danh mục tăng mạnh nhất), tỷ lệ tiết kiệm = (thu − chi) ÷ thu. Hiện ở tab Báo cáo và trong file PDF. |
+| 3 | Nhận xét, gợi ý cải thiện tài chính dựa trên thu chi | ✅ | `feat/report-insights`. Thẻ "Nhận xét" ở tab Báo cáo và mục "Nhận xét" trong PDF: chi tăng/giảm bao nhiêu % so với tháng trước, danh mục tăng chi nhiều nhất, tỷ lệ để dành so với mức 20% (hoặc cảnh báo chi nhiều hơn thu, kèm gợi ý giảm ở danh mục chi nhiều nhất). Quy tắc cố định, không dùng AI. |
 | 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ❌ | **Chưa có issue.** |
 | 5 | Đồng bộ Google/Firebase | ❌ | **Chưa có issue.** |
 | 5 | Xuất dữ liệu PDF/Excel | 🟡 | Gộp với báo cáo: xuất được giao dịch **từng tháng** ra CSV/PDF. Chưa xuất toàn bộ dữ liệu một lần. |
@@ -139,7 +141,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 
 **Thứ tự gợi ý khi đến phần III:** phát hiện bất thường → 50/30/20 → OCR → dự đoán chi tiêu → đầu tư → các mục AI còn lại → liên kết ngân hàng.
 
-**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhưng nhóm 5, 6, 8 mới chỉ có phần rất nhỏ (offline sẵn nhờ Room, có `values-night`, có cột `isHidden`). Nhóm 3 gần xong: ngân sách, cảnh báo, báo cáo tháng và xuất file đã có, chỉ còn thiếu biểu đồ theo tuần. Chưa nhóm nào xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
+**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhưng nhóm 5, 6, 8 mới chỉ có phần rất nhỏ (offline sẵn nhờ Room, có `values-night`, có cột `isHidden`). **Nhóm 3 đã xong hết** (ngân sách, cảnh báo, gợi ý điều chỉnh, biểu đồ ngày/tuần/tháng, báo cáo, xuất file, nhận xét) sau khi merge `feat/report-insights`. Các nhóm khác chưa xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
 
 ---
 
@@ -287,7 +289,7 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 **Chưa làm (ngoài phạm vi):** chọn tháng ở Tổng quan (luôn là tháng hiện tại), biểu đồ nhỏ.
 **Nợ kỹ thuật:** "Giao dịch gần nhất" tải mọi giao dịch rồi lấy 5 (có comment `shortcut:` trong `DashboardViewModel`); thêm query `LIMIT` khi dữ liệu nhiều.
 
-### Bước 3 — **Báo cáo & biểu đồ** (issue mới) · ✅ code xong trên `feat/report`, chưa commit
+### Bước 3 — **Báo cáo & biểu đồ** (issue mới) · ✅ đã merge vào `dev` (PR #15)
 
 **Đã làm:**
 
@@ -300,19 +302,34 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 **Kiểm tra:** build, unit test, lint qua; `MonthReportTest` 3/3. Trên điện thoại: ảnh chụp tab Báo cáo ở chế độ tối; đã kiểm tra tay biểu đồ 6 tháng, đổi tháng, tháng trống, xuất CSV (mở bằng Excel/Sheets đúng tiếng Việt), xuất PDF, xoay màn hình.
 
 **Còn lại:**
-1. [ ] Tạo issue "Báo cáo & biểu đồ" trên GitHub.
-2. [ ] Commit theo 3 commit trên, push `feat/report`, mở PR vào `dev` kèm ảnh chụp, merge, rồi đóng issue.
+1. [ ] Tạo issue "Báo cáo & biểu đồ" trên GitHub nếu chưa có.
+2. [x] Commit 3 commit trên, push `feat/report`, merge vào `dev` (PR #15).
 3. [ ] Chạy `NavigationTest` trên máy ảo (MIUI chặn bấm tự động).
 
-**Chưa làm (ngoài phạm vi):** biểu đồ theo tuần, xuất toàn bộ dữ liệu một lần, gửi email tự động (đang dùng bảng chia sẻ của Android).
+**Chưa làm (ngoài phạm vi):** xuất toàn bộ dữ liệu một lần, gửi email tự động (đang dùng bảng chia sẻ của Android).
 **Lưu ý:** tổng trong PDF có tính cả giao dịch đã ẩn, còn danh sách thì không liệt kê chúng (PDF có ghi chú). Nếu muốn giấu hẳn thì đổi tổng trong file xuất sang chỉ tính giao dịch không ẩn.
+
+### Bước 4 — Làm nốt nhóm 3 · ✅ code xong trên `feat/report-insights`, chưa push
+
+**Đã làm:**
+
+| Commit | Nội dung |
+|---|---|
+| `feat(budget): gợi ý mức chi tối đa mỗi ngày` | `BudgetProgress.dailyAllowance(today)`: số còn lại ÷ số ngày còn lại của tháng (tính cả hôm nay), 0 khi đã hết hạn mức, −1 khi không phải tháng hiện tại. Thẻ ngân sách hiện dòng gợi ý; thông báo cảnh báo thêm dòng này khi kéo ra. Kèm test trong `BudgetProgressTest`. |
+| `feat(report): biểu đồ theo tuần và nhận xét` | `MonthReport` thêm chi theo tuần (khối 7 ngày), danh mục tăng chi nhiều nhất so với tháng trước, % thay đổi chi, tỷ lệ để dành. `ReportInsights` viết thành câu nhận xét (dùng chung cho màn hình và PDF). Nút Theo ngày / Theo tuần, giữ lựa chọn khi xoay màn hình. PDF có mục "Nhận xét", câu dài tự xuống dòng. Kèm test trong `MonthReportTest`. |
+
+**Kiểm tra:** build, unit test, lint qua. Trên điện thoại: ảnh chụp thẻ Nhận xét và dòng gợi ý trên ngân sách đúng số (1.000.000 ÷ 29 ngày = 34.482 ₫); đã kiểm tra tay nút Theo tuần, xoay màn hình, PDF có mục Nhận xét, thông báo có dòng gợi ý.
+
+**Còn lại:**
+1. [ ] Push `feat/report-insights`, mở PR vào `dev`, merge.
+2. [ ] Hỏi giảng viên: "theo tuần" tính theo khối 7 ngày trong tháng có được không, hay phải theo tuần lịch thứ Hai–Chủ nhật.
 
 ### Thứ tự sau đó
 
 | Thứ tự | Issue | Ai | Vì sao |
 |---|---|---|---|
 | 2 | #9 Tổng quan · ✅ code xong | Bạn | Hóa ra không cần chờ #5: chỉ đọc dữ liệu đã có. Xem bước 2. |
-| 3 | Báo cáo & biểu đồ (**issue mới**) · ✅ code xong | Bạn | Xem bước 3. |
+| 3 | Báo cáo & biểu đồ (**issue mới**) · ✅ xong, nhóm 3 xong hết | Bạn | Xem bước 3 và 4. |
 | 2–3 | #7 Gợi ý danh mục | Partner | Đụng form thêm/sửa giao dịch mà partner đang nắm. Bản đơn giản: so từ khóa trong ghi chú với lịch sử. |
 | 3–4 | #8 Đa tiền tệ | Partner | Cũng đụng form giao dịch. `MoneyUtils.toVnd` đã có. |
 | 4 | Nợ & khoản vay (**issue mới**) · **tiếp theo** | Bạn hoặc partner | Thiết kế bảng có sẵn trong tài liệu (mục 3.7, 3.8, 7.3). |
