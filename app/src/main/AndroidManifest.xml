@@ -21,6 +21,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.category.CategoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.transaction.AddEditTransactionActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

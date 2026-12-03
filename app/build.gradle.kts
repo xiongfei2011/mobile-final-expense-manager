@@ -17,8 +17,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Room writes one JSON file per database version into app/schemas.
-        // These files must be committed: migrations and migration tests are built from them.
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments += mapOf("room.schemaLocation" to "$projectDir/schemas")
@@ -27,7 +25,6 @@ android {
     }
 
     sourceSets {
-        // Lets MigrationTestHelper read the exported schemas in instrumented tests.
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
@@ -49,9 +46,16 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+
+    // Room Database
     implementation(libs.room.runtime)
-    implementation(libs.lifecycle.livedata)
     annotationProcessor(libs.room.compiler)
+
+    // ViewModel & LiveData
+    implementation(libs.lifecycle.livedata)
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.4")
+
+    // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

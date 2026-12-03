@@ -1,58 +1,68 @@
 package com.example.expensemanager.data.local;
 
 import android.content.Context;
-
 import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
-
-import com.example.expensemanager.data.model.BudgetEntity;
-import com.example.expensemanager.data.model.CategoryEntity;
-import com.example.expensemanager.data.model.TransactionEntity;
-
+import com.example.expensemanager.data.local.dao.CategoryDao;
+import com.example.expensemanager.data.local.dao.TagDao;
+import com.example.expensemanager.data.local.dao.TransactionDao;
+import com.example.expensemanager.data.local.entity.Category;
+import com.example.expensemanager.data.local.entity.Tag;
+import com.example.expensemanager.data.local.entity.Transaction;
+import com.example.expensemanager.data.local.entity.TransactionTagCrossRef;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Database(
-        entities = {CategoryEntity.class, TransactionEntity.class, BudgetEntity.class},
-        version = AppDatabase.VERSION,
-        exportSchema = true)
+        entities = {Category.class, Tag.class, Transaction.class, TransactionTagCrossRef.class},
+        version = 1,
+        exportSchema = false
+)
 public abstract class AppDatabase extends RoomDatabase {
-    public static final int VERSION = 1;
-    public static final String NAME = "expense_manager.db";
-
-    private static volatile AppDatabase instance;
-
     public abstract CategoryDao categoryDao();
-
+    public abstract TagDao tagDao();
     public abstract TransactionDao transactionDao();
 
-    public abstract BudgetDao budgetDao();
+    private static volatile AppDatabase INSTANCE;
+    public static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(4);
 
-    public static AppDatabase getInstance(Context context) {
-        if (instance == null) {
+    public static AppDatabase getDatabase(final Context context) {
+        if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
-                if (instance == null) {
-                    instance = configure(Room.databaseBuilder(
-                            context.getApplicationContext(), AppDatabase.class, NAME)).build();
+                if (INSTANCE == null) {
+                    INSTANCE = Room.databaseBuilder(
+                                    context.getApplicationContext(),
+                                    AppDatabase.class,
+                                    "expense_manager_db"
+                            )
+                            .addCallback(sRoomDatabaseCallback)
+                            .build();
                 }
             }
         }
-        return instance;
+        return INSTANCE;
     }
 
-    /**
-     * Shared setup for the real database and for tests, so both get the same
-     * default categories and migrations.
-     */
-    public static RoomDatabase.Builder<AppDatabase> configure(RoomDatabase.Builder<AppDatabase> builder) {
-        return builder
-                .addMigrations(Migrations.ALL)
-                .addCallback(new RoomDatabase.Callback() {
-                    @Override
-                    public void onCreate(@NonNull SupportSQLiteDatabase db) {
-                        DefaultCategories.insertAll(db, System.currentTimeMillis());
-                    }
-                });
-    }
+    private static final RoomDatabase.Callback sRoomDatabaseCallback = new RoomDatabase.Callback() {
+        @Override
+        public void onCreate(@NonNull SupportSQLiteDatabase db) {
+            super.onCreate(db);
+            databaseWriteExecutor.execute(() -> {
+                CategoryDao dao = INSTANCE.categoryDao();
+                dao.insert(new Category("Ăn uống", "EXPENSE", true));
+                dao.insert(new Category("Di chuyển", "EXPENSE", true));
+                dao.insert(new Category("Mua sắm", "EXPENSE", true));
+                dao.insert(new Category("Hóa đơn", "EXPENSE", true));
+                dao.insert(new Category("Khác (Chi)", "EXPENSE", true));
+
+                dao.insert(new Category("Lương", "INCOME", true));
+                dao.insert(new Category("Thưởng", "INCOME", true));
+                dao.insert(new Category("Đầu tư", "INCOME", true));
+                dao.insert(new Category("Khác (Thu)", "INCOME", true));
+            });
+        }
+    };
 }

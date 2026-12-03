@@ -1,106 +1,95 @@
 package com.example.expensemanager.data.repository;
 
-import android.content.Context;
-
-import androidx.annotation.Nullable;
+import android.app.Application;
 import androidx.lifecycle.LiveData;
-
 import com.example.expensemanager.data.local.AppDatabase;
-import com.example.expensemanager.data.local.CategoryDao;
-import com.example.expensemanager.data.local.DefaultCategories;
-import com.example.expensemanager.data.model.CategoryEntity;
-import com.example.expensemanager.data.model.LocalUser;
-import com.example.expensemanager.data.model.TransactionType;
-import com.example.expensemanager.util.AppExecutors;
-
+import com.example.expensemanager.data.local.dao.CategoryDao;
+import com.example.expensemanager.data.local.entity.Category;
 import java.util.List;
-import java.util.Locale;
 
-public class CategoryRepository extends BaseRepository {
-    private static final Locale VIETNAMESE = Locale.forLanguageTag("vi-VN");
-    private static volatile CategoryRepository instance;
+public class CategoryRepository {
+    private final CategoryDao categoryDao;
 
-    private final CategoryDao dao;
-
-    public CategoryRepository(AppDatabase db, AppExecutors executors) {
-        super(db, executors);
-        this.dao = db.categoryDao();
+    public interface OperationCallback {
+        void onSuccess();
+        void onError(String message);
     }
 
-    public static CategoryRepository getInstance(Context context) {
-        if (instance == null) {
-            synchronized (CategoryRepository.class) {
-                if (instance == null) {
-                    instance = new CategoryRepository(
-                            AppDatabase.getInstance(context), AppExecutors.getInstance());
-                }
+    public interface DeleteCheckCallback {
+        void onCanDeleteDirectly();
+        void onRequireMigration(int transactionCount);
+    }
+
+    public CategoryRepository(Application application) {
+        AppDatabase db = AppDatabase.getDatabase(application);
+        this.categoryDao = db.categoryDao();
+    }
+
+    public LiveData<List<Category>> getCategoriesByType(String type) {
+        return categoryDao.getCategoriesByType(type);
+    }
+
+    public void addCategory(String rawName, String type, OperationCallback callback) {
+        String name = rawName == null ? "" : rawName.trim();
+        if (name.isEmpty()) {
+            callback.onError("Tên danh mục không được để trống.");
+            return;
+        }
+
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            if (categoryDao.countDuplicateName(name, type, -1) > 0) {
+                callback.onError("Danh mục '" + name + "' đã tồn tại trong mục này.");
+            } else {
+                categoryDao.insert(new Category(name, type, false));
+                callback.onSuccess();
             }
+        });
+    }
+
+    public void renameCategory(Category category, String newRawName, OperationCallback callback) {
+        String newName = newRawName == null ? "" : newRawName.trim();
+        if (newName.isEmpty()) {
+            callback.onError("Tên danh mục không được để trống.");
+            return;
         }
-        return instance;
+
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            if (categoryDao.countDuplicateName(newName, category.type, category.id) > 0) {
+                callback.onError("Tên danh mục '" + newName + "' đã được sử dụng.");
+            } else {
+                category.name = newName;
+                categoryDao.update(category);
+                callback.onSuccess();
+            }
+        });
     }
 
-    public LiveData<List<CategoryEntity>> observeByType(String type) {
-        return dao.observeByType(LocalUser.ID, type);
+    public void checkBeforeDelete(Category category, DeleteCheckCallback callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            int count = categoryDao.countTransactionsInCategory(category.id);
+            if (count > 0) {
+                callback.onRequireMigration(count);
+            } else {
+                callback.onCanDeleteDirectly();
+            }
+        });
     }
 
-    public void add(CategoryEntity category, @Nullable RepositoryCallback<CategoryEntity> callback) {
-        long now = now();
-        category.id = newId();
-        category.userId = LocalUser.ID;
-        category.name = category.name.trim();
-        category.createdAt = now;
-        category.updatedAt = now;
-        category.isDeleted = false;
-        runInBackground(() -> {
-            validate(category);
-            dao.insert(category);
-            return category;
-        }, callback);
+    public void deleteCategoryDirectly(Category category, OperationCallback callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            categoryDao.delete(category);
+            callback.onSuccess();
+        });
     }
 
-    public void update(CategoryEntity category, @Nullable RepositoryCallback<CategoryEntity> callback) {
-        category.name = category.name.trim();
-        category.updatedAt = now();
-        runInBackground(() -> {
-            CategoryEntity saved = requireEditable(category.id);
-            require(saved.type.equals(category.type), "Không thể đổi loại thu/chi của danh mục.");
-            category.userId = saved.userId;
-            category.createdAt = saved.createdAt;
-            category.isDeleted = false;
-            validate(category);
-            dao.update(category);
-            return category;
-        }, callback);
-    }
-
-    public void delete(String categoryId, @Nullable RepositoryCallback<Void> callback) {
-        runInBackground(() -> {
-            CategoryEntity category = requireEditable(categoryId);
-            long now = now();
-            db.transactionDao().moveToCategory(categoryId, DefaultCategories.otherFor(category.type), now);
-            db.budgetDao().softDeleteByCategory(categoryId, now);
-            category.isDeleted = true;
-            category.updatedAt = now;
-            dao.update(category);
-            return null;
-        }, callback);
-    }
-
-    private CategoryEntity requireEditable(String categoryId) {
-        CategoryEntity saved = dao.findById(categoryId);
-        require(saved != null && !saved.isDeleted, "Danh mục không tồn tại.");
-        require(!saved.isDefault(), "Không thể sửa hoặc xóa danh mục mặc định.");
-        return saved;
-    }
-
-    private void validate(CategoryEntity category) {
-        require(TransactionType.isValid(category.type), "Loại danh mục không hợp lệ.");
-        require(!category.name.isEmpty() && category.name.length() <= 30,
-                "Tên danh mục phải có từ 1 đến 30 ký tự.");
-        String name = category.name.toLowerCase(VIETNAMESE);
-        for (CategoryEntity other : dao.getByType(LocalUser.ID, category.type)) {
-            require(other.id.equals(category.id) || !other.name.toLowerCase(VIETNAMESE).equals(name),
-                    "Đã có danh mục tên \"" + category.name + "\".");
+    public void migrateAndDelete(Category oldCategory, long targetCategoryId, OperationCallback callback) {
+        if (oldCategory.id == targetCategoryId) {
+            callback.onError("Vui lòng chọn danh mục thay thế khác.");
+            return;
         }
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            categoryDao.migrateAndDeleteCategory(oldCategory, targetCategoryId);
+            callback.onSuccess();
+        });
     }
 }
