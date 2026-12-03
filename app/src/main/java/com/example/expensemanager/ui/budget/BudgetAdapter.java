@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -21,10 +22,12 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.BudgetViewHolder> {
+    @Nullable
     private final Consumer<BudgetProgress> onEdit;
+    @Nullable
     private final Consumer<BudgetProgress> onDelete;
 
-    public BudgetAdapter(Consumer<BudgetProgress> onEdit, Consumer<BudgetProgress> onDelete) {
+    public BudgetAdapter(@Nullable Consumer<BudgetProgress> onEdit, @Nullable Consumer<BudgetProgress> onDelete) {
         super(DIFF_CALLBACK);
         this.onEdit = onEdit;
         this.onDelete = onDelete;
@@ -81,7 +84,8 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
             delete = itemView.findViewById(R.id.btnDeleteBudget);
         }
 
-        void bind(BudgetProgress item, Consumer<BudgetProgress> onEdit, Consumer<BudgetProgress> onDelete) {
+        void bind(BudgetProgress item, @Nullable Consumer<BudgetProgress> onEdit,
+                  @Nullable Consumer<BudgetProgress> onDelete) {
             Context context = itemView.getContext();
             int usedPercent = item.percent();
             int color = ContextCompat.getColor(context, usedPercent >= 100 ? R.color.expense
@@ -98,8 +102,11 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
             remaining.setTextColor(item.remaining() < 0 ? color
                     : ContextCompat.getColor(context, R.color.on_surface));
 
-            edit.setOnClickListener(v -> onEdit.accept(item));
-            delete.setOnClickListener(v -> onDelete.accept(item));
+            // Null actions (the read-only list on the overview) hide their buttons.
+            edit.setVisibility(onEdit == null ? View.GONE : View.VISIBLE);
+            delete.setVisibility(onDelete == null ? View.GONE : View.VISIBLE);
+            edit.setOnClickListener(onEdit == null ? null : v -> onEdit.accept(item));
+            delete.setOnClickListener(onDelete == null ? null : v -> onDelete.accept(item));
         }
     }
 }

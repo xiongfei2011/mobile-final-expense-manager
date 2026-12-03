@@ -7,7 +7,9 @@
 >
 > **Cập nhật 03/12/2026 (lần 2):** issue **#12 Ngân sách** xong trong 4 commit `e9b3280`…`5c62a35`, **đã merge vào `dev`** qua PR #13.
 >
-> **Cập nhật 03/12/2026 (lần 3):** đối chiếu #4 Danh mục và #6 Thẻ với nội dung issue. Mọi điều kiện đều đã có trong code. Đã thêm 3 test cho phần minh chứng còn thiếu, `RepositoryTest` chạy trên điện thoại: **13/13 qua** (test mới **chưa commit**). Còn thiếu ảnh chụp màn hình.
+> **Cập nhật 03/12/2026 (lần 3):** đối chiếu #4 Danh mục và #6 Thẻ với nội dung issue. Mọi điều kiện đều đã có trong code. Đã thêm 3 test cho phần minh chứng còn thiếu, `RepositoryTest` chạy trên điện thoại: **13/13 qua** (commit `054b2ab`, đã lên `dev`). Còn thiếu ảnh chụp màn hình.
+>
+> **Cập nhật 03/12/2026 (lần 4):** issue **#9 Tổng quan** xong phần code trong 2 commit `9a06937`, `f15c773` trên nhánh `feat/dashboard` (**chưa push**). Đã kiểm tra bằng ảnh chụp trên điện thoại. `NavigationTest` chưa chạy được vì MIUI chặn bấm tự động.
 >
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
@@ -17,9 +19,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android** (trên `feat/budget`). Phần lớn các yêu cầu cơ bản còn lại **chưa làm**. |
-| **Làm gì ngay** | 1) Commit 3 test mới trong `RepositoryTest`. 2) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 3) Test tay #12 và tự đóng #12. 4) Đóng #2. 5) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`. |
-| **Issue tiếp theo của bạn** | **#9 Tổng quan**, làm sau khi #5 vào `dev`. Tổng thu/chi (`observeTotal`) và ngân sách (`observeProgress`) đã có sẵn. |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan** (trên `feat/dashboard`, chưa merge). Phần lớn các yêu cầu cơ bản còn lại **chưa làm**. |
+| **Làm gì ngay** | 1) Push `feat/dashboard`, mở PR vào `dev` kèm ảnh chụp Tổng quan, merge, rồi tự đóng #9. 2) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 3) Test tay #12 và tự đóng #12. 4) Đóng #2. 5) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan nên có thể conflict nhẹ. |
+| **Issue tiếp theo của bạn** | **Báo cáo & biểu đồ** (chưa có issue, cần tạo). |
 
 ---
 
@@ -75,7 +77,7 @@ Kết quả `RepositoryTest` trên Xiaomi 2201117TG: **13/13 qua**.
 Test chỉ kiểm tra tầng dữ liệu. Phần giao diện (bấm dấu × trên chip, hàng chip lọc) thì chỉ có ảnh chụp mới chứng minh được.
 | #7 Gợi ý danh mục từ nội dung | Open | Chưa có | |
 | #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open | Chỉ có `MoneyUtils.toVnd` và test | Chưa có bảng `exchange_rates`, chưa gọi API tỷ giá. |
-| #9 Màn hình Tổng quan | Open | Chưa có | `TransactionDao.observeTotal` (PR #10) đã sẵn để tính tổng thu/chi. |
+| #9 Màn hình Tổng quan | Open (bạn) | Có trên `feat/dashboard`, chưa push | ✅ Code xong (xem mục 5, bước 2). Đã kiểm tra bằng ảnh chụp trên máy thật. Còn push, PR vào `dev`, rồi tự đóng #9. |
 
 ---
 
@@ -93,16 +95,16 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 1 | Tự gợi ý danh mục từ nội dung | ❌ | Issue #7. |
 | 1 | Nhiều tiền tệ, tỷ giá tự cập nhật | ❌ | Issue #8. Mới có hàm quy đổi. |
 | 2 | Nợ & khoản vay: lãi suất, lịch sử trả, nhắc hạn | ❌ | Chỉ có thiết kế bảng `debts`, `debt_payments` trong tài liệu. **Chưa có issue.** |
-| 3 | Ngân sách theo danh mục, tính số còn lại | ✅ | Issue #12, nhánh `feat/budget`. Tab Ngân sách: chọn tháng, ngân sách tổng tháng hoặc theo danh mục, thanh tiến độ, số còn lại, thêm/sửa/xóa. Chưa merge vào `dev`. |
-| 3 | Cảnh báo khi gần/vượt ngân sách | ✅ | Issue #12. Thanh tiến độ đổi màu cam ở 80%, đỏ ở 100%. Thông báo Android khi một khoản chi vừa đẩy ngân sách qua ngưỡng, bấm vào mở tab Ngân sách. Sửa/xóa giao dịch chưa báo (chờ #5). |
-| 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | ❌ | Chưa có thư viện biểu đồ. **Chưa có issue.** |
-| 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ❌ | **Chưa có issue.** |
+| 3 | Ngân sách theo danh mục, tính số còn lại | ✅ | Issue #12, đã merge vào `dev` (PR #13). Tab Ngân sách: chọn tháng, ngân sách tổng tháng hoặc theo danh mục, thanh tiến độ, số còn lại, thêm/sửa/xóa. Tab Tổng quan (#9) cũng hiện các ngân sách ≥ 80%. |
+| 3 | Cảnh báo khi gần/vượt ngân sách | ✅ | Issue #12, đã merge. Thanh tiến độ đổi màu cam ở 80%, đỏ ở 100%. Thông báo Android khi một khoản chi vừa đẩy ngân sách qua ngưỡng, bấm vào mở tab Ngân sách. Sửa/xóa giao dịch chưa báo (chờ #5). |
+| 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | ❌ | Chưa có thư viện biểu đồ. **Chưa có issue.** Tổng quan (#9) chỉ có số liệu, không có biểu đồ. |
+| 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | 🟡 | Tab Tổng quan (#9, `feat/dashboard`, chưa merge) có tổng thu, tổng chi, số dư của **tháng hiện tại**. Chưa có báo cáo theo tháng tùy chọn, chưa xuất PDF/Excel, chưa gửi email. **Chưa có issue.** |
 | 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ❌ | **Chưa có issue.** |
 | 5 | Đồng bộ Google/Firebase | ❌ | **Chưa có issue.** |
 | 5 | Xuất dữ liệu PDF/Excel | ❌ | Gộp với báo cáo. |
 | 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
 | 6 | Giao diện tùy chỉnh, dark mode | 🟡 | Có `values-night/`. Chưa có nút chuyển trong cài đặt. |
-| 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`. Nhiều chuỗi viết thẳng trong Java. |
+| 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`, chưa có `values-en/`. Chuỗi của Ngân sách và Tổng quan đã nằm trong `strings.xml`; phần danh mục, thẻ, giao dịch còn viết thẳng trong Java (lỗi 7, mục 4). |
 | 6 | Nhập bằng giọng nói | ❌ | |
 | 7 | Quản lý tài chính nhóm, chia tiền | ❌ | Thiết kế bảng có trong tài liệu. |
 | 7 | Chatbot AI | ❌ | |
@@ -110,11 +112,13 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 8 | Ẩn giao dịch riêng tư | 🟡 | Cột `isHidden` đã có lại trong `TransactionEntity`, danh sách đã lọc bỏ. Chưa có nút ẩn/hiện. |
 | 8 | Sao lưu và khôi phục | ❌ | |
 
+**Về tab Tổng quan (#9):** đề bài không có dòng "Tổng quan" riêng trong mục II. Màn hình này gom số liệu của nhóm 1 và nhóm 3, và là màn hình đầu tiên khi mở app, nên chủ yếu ăn điểm **Giao diện** (2 điểm) và một phần mục "Báo cáo tháng" ở trên.
+
 ### III. Chức năng mở rộng (AI, OCR, liên kết ngân hàng, đầu tư)
 
 Tất cả ❌. Đây là điểm cộng, chỉ nên làm khi phần II đã xong.
 
-**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhưng nhóm 5, 6, 8 mới chỉ có phần rất nhỏ (offline sẵn nhờ Room, có `values-night`, có cột `isHidden`). Trong nhóm 3, phần ngân sách và cảnh báo đã xong, còn biểu đồ và báo cáo thì chưa. Chưa nhóm nào xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
+**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhưng nhóm 5, 6, 8 mới chỉ có phần rất nhỏ (offline sẵn nhờ Room, có `values-night`, có cột `isHidden`). Trong nhóm 3, phần ngân sách và cảnh báo đã xong, báo cáo tháng mới có phần tổng thu/chi ở Tổng quan, còn biểu đồ và xuất file thì chưa. Chưa nhóm nào xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
 
 ---
 
@@ -243,12 +247,31 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 - Thêm/sửa/xóa ngân sách (tổng tháng hoặc theo danh mục chi).
 - Cảnh báo khi đạt 80% và 100%: tô màu trên màn hình + thông báo Android khi lưu giao dịch làm vượt mức.
 
+### Bước 2 — Issue #9: **Tổng quan** · ✅ code xong trên `feat/dashboard`, chưa push
+
+**Đã làm** (2 commit trên `feat/dashboard`):
+
+| Commit | Nội dung |
+|---|---|
+| `9a06937` | `BudgetAdapter` ẩn nút sửa/xóa khi không truyền hành động, để dùng lại danh sách ngân sách ở chế độ chỉ xem. |
+| `f15c773` | Tab Tổng quan (`ui/dashboard/`): số dư tháng (đỏ khi âm), tổng thu và tổng chi; "Ngân sách cần chú ý" (ngân sách ≥ 80%, tự ẩn khi không có); 5 giao dịch gần nhất; hai nút "Xem tất cả" mở tab Ngân sách và tab Giao dịch; nút + thêm giao dịch; trạng thái trống. Không thêm query mới, không đụng `TransactionDao`/`TransactionRepository`. `NavigationTest` chuyển phần kiểm tra trạng thái trống sang tab Báo cáo. |
+
+**Kiểm tra:** build, unit test, lint qua; `RepositoryTest` 13/13 trên máy thật; ảnh chụp tab Tổng quan trên điện thoại hiện đúng số dư, thu/chi, giao dịch gần nhất ở chế độ tối.
+
+**Còn lại:**
+1. [ ] Kiểm tra tay phần ảnh chụp chưa thể hiện: mục ngân sách cần chú ý (cam/đỏ), hai nút "Xem tất cả", chỉ hiện 5 giao dịch, xoay màn hình.
+2. [ ] Push `feat/dashboard`, mở PR vào `dev` kèm ảnh chụp, merge, rồi tự đóng #9.
+3. [ ] Chạy `NavigationTest` trên máy ảo: trên Xiaomi bị MIUI chặn bấm tự động (`INJECT_EVENTS`), chưa bật được "Gỡ lỗi USB (Cài đặt bảo mật)".
+
+**Chưa làm (ngoài phạm vi):** chọn tháng ở Tổng quan (luôn là tháng hiện tại), biểu đồ nhỏ.
+**Nợ kỹ thuật:** "Giao dịch gần nhất" tải mọi giao dịch rồi lấy 5 (có comment `shortcut:` trong `DashboardViewModel`); thêm query `LIMIT` khi dữ liệu nhiều.
+
 ### Thứ tự sau đó
 
 | Thứ tự | Issue | Ai | Vì sao |
 |---|---|---|---|
-| 2 | #9 Tổng quan · **tiếp theo** | Bạn | Làm sau khi #5 vào `dev`. Dùng lại `observeTotal` (tổng thu/chi) và `BudgetRepository.observeProgress` (ngân sách sắp vượt). Là màn hình đầu tiên giáo viên thấy. |
-| 3 | Báo cáo & biểu đồ (**issue mới**) | Bạn | Biểu đồ tròn theo danh mục, cột theo ngày/tuần/tháng, so sánh các tháng (thư viện MPAndroidChart). Xuất PDF bằng `android.graphics.pdf.PdfDocument` có sẵn, xuất CSV mở được bằng Excel. |
+| 2 | #9 Tổng quan · ✅ code xong | Bạn | Hóa ra không cần chờ #5: chỉ đọc dữ liệu đã có. Xem bước 2. |
+| 3 | Báo cáo & biểu đồ (**issue mới**) · **tiếp theo** | Bạn | Biểu đồ tròn theo danh mục, cột theo ngày/tuần/tháng, so sánh các tháng (thư viện MPAndroidChart). Xuất PDF bằng `android.graphics.pdf.PdfDocument` có sẵn, xuất CSV mở được bằng Excel. |
 | 2–3 | #7 Gợi ý danh mục | Partner | Đụng form thêm/sửa giao dịch mà partner đang nắm. Bản đơn giản: so từ khóa trong ghi chú với lịch sử. |
 | 3–4 | #8 Đa tiền tệ | Partner | Cũng đụng form giao dịch. `MoneyUtils.toVnd` đã có. |
 | 4 | Nợ & khoản vay (**issue mới**) | Bạn hoặc partner | Thiết kế bảng có sẵn trong tài liệu (mục 3.7, 3.8, 7.3). |
