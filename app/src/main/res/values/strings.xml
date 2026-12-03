@@ -116,4 +116,16 @@
     <string name="report_csv_header">Ngày,Loại,Danh mục,Số tiền (VND),Ghi chú</string>
     <string name="report_pdf_transactions">Giao dịch</string>
     <string name="report_pdf_hidden_note">Tổng có tính giao dịch đã ẩn; danh sách không liệt kê chúng.</string>
+
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_theme_system">Theo máy</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
+    <string name="settings_security">Bảo mật</string>
+    <string name="settings_app_lock">Khóa ứng dụng</string>
+    <string name="settings_app_lock_label">Khóa ứng dụng bằng vân tay, khuôn mặt hoặc mã khóa màn hình</string>
+    <string name="settings_app_lock_unavailable">Máy chưa cài khóa màn hình (mã PIN, hình vẽ, vân tay hoặc khuôn mặt). Hãy cài trong Cài đặt của điện thoại rồi bật lại.</string>
+    <string name="settings_app_lock_confirm">Xác thực để thay đổi khóa ứng dụng</string>
+    <string name="app_lock_title">Quản lý chi tiêu đang khóa</string>
+    <string name="app_lock_subtitle">Xác thực để xem dữ liệu thu chi</string>
 </resources>
