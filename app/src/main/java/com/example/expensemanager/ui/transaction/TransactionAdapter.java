@@ -11,9 +11,12 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.expensemanager.R;
-import com.example.expensemanager.data.local.entity.Tag;
-import com.example.expensemanager.data.local.entity.TransactionWithDetails;
-import com.example.expensemanager.util.Constants;
+import com.example.expensemanager.data.model.TagEntity;
+import com.example.expensemanager.data.model.TransactionWithDetails;
+import com.example.expensemanager.data.model.TransactionType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import com.example.expensemanager.util.CurrencyFormatter;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -21,7 +24,7 @@ import com.google.android.material.chip.ChipGroup;
 public class TransactionAdapter extends ListAdapter<TransactionWithDetails, TransactionAdapter.TransactionViewHolder> {
 
     public interface OnTagDetachListener {
-        void onDetachTag(long transactionId, long tagId);
+        void onDetachTag(String transactionId, String tagId);
     }
 
     private final OnTagDetachListener tagDetachListener;
@@ -35,16 +38,29 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
             new DiffUtil.ItemCallback<TransactionWithDetails>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull TransactionWithDetails oldItem, @NonNull TransactionWithDetails newItem) {
-                    return oldItem.transaction.id == newItem.transaction.id;
+                    return oldItem.transaction.id.equals(newItem.transaction.id);
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull TransactionWithDetails oldItem, @NonNull TransactionWithDetails newItem) {
-                    return oldItem.transaction.amount == newItem.transaction.amount
-                            && oldItem.tags.size() == newItem.tags.size()
-                            && oldItem.category.id == newItem.category.id;
+                    // Everything the row shows: an edit bumps updatedAt; renames change the names.
+                    return oldItem.transaction.updatedAt == newItem.transaction.updatedAt
+                            && Objects.equals(categoryName(oldItem), categoryName(newItem))
+                            && shownTags(oldItem).equals(shownTags(newItem));
                 }
             };
+
+    private static String categoryName(TransactionWithDetails item) {
+        return item.category != null ? item.category.name : null;
+    }
+
+    private static List<String> shownTags(TransactionWithDetails item) {
+        List<String> shown = new ArrayList<>();
+        for (TagEntity tag : item.tags) {
+            shown.add(tag.id + "#" + tag.name);
+        }
+        return shown;
+    }
 
     @NonNull
     @Override
@@ -78,17 +94,17 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
             tvCategoryName.setText(item.category != null ? item.category.name : "Chưa phân loại");
             tvNote.setText(item.transaction.note != null && !item.transaction.note.isEmpty()
                     ? item.transaction.note : "Không có ghi chú");
-            tvDate.setText(CurrencyFormatter.formatDate(item.transaction.timestamp));
+            tvDate.setText(CurrencyFormatter.formatDate(item.transaction.date));
 
-            boolean isExpense = Constants.TYPE_EXPENSE.equals(item.transaction.type);
+            boolean isExpense = TransactionType.EXPENSE.equals(item.transaction.type);
             String prefix = isExpense ? "-" : "+";
-            tvAmount.setText(prefix + CurrencyFormatter.formatVND(item.transaction.amount));
+            tvAmount.setText(prefix + CurrencyFormatter.formatVND(item.transaction.amountVnd));
             int colorRes = isExpense ? android.R.color.holo_red_dark : android.R.color.holo_green_dark;
             tvAmount.setTextColor(ContextCompat.getColor(itemView.getContext(), colorRes));
 
             chipGroupTags.removeAllViews();
             if (item.tags != null) {
-                for (Tag tag : item.tags) {
+                for (TagEntity tag : item.tags) {
                     Chip chip = new Chip(itemView.getContext());
                     chip.setText("#" + tag.name);
                     chip.setCloseIconVisible(true);

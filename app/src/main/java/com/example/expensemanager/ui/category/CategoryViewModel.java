@@ -1,26 +1,30 @@
 package com.example.expensemanager.ui.category;
 
 import android.app.Application;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
-import com.example.expensemanager.data.local.entity.Category;
+
+import com.example.expensemanager.data.model.CategoryEntity;
+import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.data.repository.CategoryRepository;
-import com.example.expensemanager.util.Constants;
+import com.example.expensemanager.data.repository.RepositoryCallback;
+
 import java.util.List;
 
 public class CategoryViewModel extends AndroidViewModel {
     private final CategoryRepository repository;
-    private final MutableLiveData<String> currentType = new MutableLiveData<>(Constants.TYPE_EXPENSE);
-    private final LiveData<List<Category>> categories;
+    private final MutableLiveData<String> currentType = new MutableLiveData<>(TransactionType.EXPENSE);
+    private final LiveData<List<CategoryEntity>> categories;
     private final MutableLiveData<String> toastMessage = new MutableLiveData<>();
 
     public CategoryViewModel(@NonNull Application application) {
         super(application);
-        repository = new CategoryRepository(application);
-        categories = Transformations.switchMap(currentType, repository::getCategoriesByType);
+        repository = CategoryRepository.getInstance(application);
+        categories = Transformations.switchMap(currentType, repository::observeByType);
     }
 
     public void setCategoryType(String type) {
@@ -28,10 +32,10 @@ public class CategoryViewModel extends AndroidViewModel {
     }
 
     public String getCurrentTypeValue() {
-        return currentType.getValue() != null ? currentType.getValue() : Constants.TYPE_EXPENSE;
+        return currentType.getValue() != null ? currentType.getValue() : TransactionType.EXPENSE;
     }
 
-    public LiveData<List<Category>> getCategories() {
+    public LiveData<List<CategoryEntity>> getCategories() {
         return categories;
     }
 
@@ -40,62 +44,41 @@ public class CategoryViewModel extends AndroidViewModel {
     }
 
     public void addCategory(String name) {
-        repository.addCategory(name, getCurrentTypeValue(), new CategoryRepository.OperationCallback() {
-            @Override
-            public void onSuccess() {
-                toastMessage.postValue("Đã thêm danh mục thành công");
-            }
-
-            @Override
-            public void onError(String message) {
-                toastMessage.postValue(message);
-            }
-        });
+        CategoryEntity category = new CategoryEntity();
+        category.name = name;
+        category.type = getCurrentTypeValue();
+        category.icon = "ic_category_other";
+        category.color = "#94A3B8";
+        repository.add(category, report("Đã thêm danh mục thành công"));
     }
 
-    public void renameCategory(Category category, String newName) {
-        repository.renameCategory(category, newName, new CategoryRepository.OperationCallback() {
-            @Override
-            public void onSuccess() {
-                toastMessage.postValue("Đã cập nhật tên danh mục");
-            }
-
-            @Override
-            public void onError(String message) {
-                toastMessage.postValue(message);
-            }
-        });
+    public void renameCategory(CategoryEntity category, String newName) {
+        // A copy, so the item the list still shows is not changed before the database is.
+        CategoryEntity renamed = new CategoryEntity();
+        renamed.id = category.id;
+        renamed.type = category.type;
+        renamed.icon = category.icon;
+        renamed.color = category.color;
+        renamed.name = newName;
+        repository.update(renamed, report("Đã cập nhật tên danh mục"));
     }
 
-    public void checkDeleteCategory(Category category, CategoryRepository.DeleteCheckCallback callback) {
-        repository.checkBeforeDelete(category, callback);
+    /** Moves its transactions to "Khác" and removes its budgets (docs/data-model.md, section 4.2). */
+    public void deleteCategory(CategoryEntity category) {
+        repository.delete(category.id, report("Đã xóa danh mục"));
     }
 
-    public void deleteDirectly(Category category) {
-        repository.deleteCategoryDirectly(category, new CategoryRepository.OperationCallback() {
+    private <T> RepositoryCallback<T> report(String successMessage) {
+        return new RepositoryCallback<T>() {
             @Override
-            public void onSuccess() {
-                toastMessage.postValue("Đã xóa danh mục");
+            public void onSuccess(T result) {
+                toastMessage.setValue(successMessage);
             }
 
             @Override
-            public void onError(String message) {
-                toastMessage.postValue(message);
+            public void onError(Exception error) {
+                toastMessage.setValue(error.getMessage());
             }
-        });
-    }
-
-    public void migrateAndDelete(Category oldCategory, long targetCategoryId) {
-        repository.migrateAndDelete(oldCategory, targetCategoryId, new CategoryRepository.OperationCallback() {
-            @Override
-            public void onSuccess() {
-                toastMessage.postValue("Đã chuyển giao dịch và xóa danh mục");
-            }
-
-            @Override
-            public void onError(String message) {
-                toastMessage.postValue(message);
-            }
-        });
+        };
     }
 }

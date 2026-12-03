@@ -10,14 +10,14 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.expensemanager.R;
-import com.example.expensemanager.data.local.entity.Category;
+import com.example.expensemanager.data.model.CategoryEntity;
 import com.google.android.material.chip.Chip;
 
-public class CategoryAdapter extends ListAdapter<Category, CategoryAdapter.CategoryViewHolder> {
+public class CategoryAdapter extends ListAdapter<CategoryEntity, CategoryAdapter.CategoryViewHolder> {
 
     public interface OnCategoryActionListener {
-        void onRenameClick(Category category);
-        void onDeleteClick(Category category);
+        void onRenameClick(CategoryEntity category);
+        void onDeleteClick(CategoryEntity category);
     }
 
     private final OnCategoryActionListener listener;
@@ -27,17 +27,17 @@ public class CategoryAdapter extends ListAdapter<Category, CategoryAdapter.Categ
         this.listener = listener;
     }
 
-    private static final DiffUtil.ItemCallback<Category> DIFF_CALLBACK = new DiffUtil.ItemCallback<Category>() {
+    private static final DiffUtil.ItemCallback<CategoryEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<CategoryEntity>() {
         @Override
-        public boolean areItemsTheSame(@NonNull Category oldItem, @NonNull Category newItem) {
-            return oldItem.id == newItem.id;
+        public boolean areItemsTheSame(@NonNull CategoryEntity oldItem, @NonNull CategoryEntity newItem) {
+            return oldItem.id.equals(newItem.id);
         }
 
         @Override
-        public boolean areContentsTheSame(@NonNull Category oldItem, @NonNull Category newItem) {
+        public boolean areContentsTheSame(@NonNull CategoryEntity oldItem, @NonNull CategoryEntity newItem) {
             return oldItem.name.equals(newItem.name)
                     && oldItem.type.equals(newItem.type)
-                    && oldItem.isDefault == newItem.isDefault;
+                    && oldItem.isDefault() == newItem.isDefault();
         }
     };
 
@@ -67,10 +67,11 @@ public class CategoryAdapter extends ListAdapter<Category, CategoryAdapter.Categ
             btnDelete = itemView.findViewById(R.id.btnDeleteCategory);
         }
 
-        public void bind(Category category, OnCategoryActionListener listener) {
+        public void bind(CategoryEntity category, OnCategoryActionListener listener) {
             tvName.setText(category.name);
-            chipDefault.setVisibility(category.isDefault ? View.VISIBLE : View.GONE);
-            btnDelete.setVisibility(category.isDefault ? View.GONE : View.VISIBLE);
+            chipDefault.setVisibility(category.isDefault() ? View.VISIBLE : View.GONE);
+            btnEdit.setVisibility(category.isDefault() ? View.GONE : View.VISIBLE);
+            btnDelete.setVisibility(category.isDefault() ? View.GONE : View.VISIBLE);
 
             btnEdit.setOnClickListener(v -> listener.onRenameClick(category));
             btnDelete.setOnClickListener(v -> listener.onDeleteClick(category));
