@@ -15,9 +15,11 @@ import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.data.repository.RepositoryCallback;
+import com.example.expensemanager.ui.budget.BudgetNotifier;
 import com.example.expensemanager.ui.category.CategoryViewModel;
 import com.example.expensemanager.ui.tag.TagManagementBottomSheet;
 import com.example.expensemanager.ui.tag.TagViewModel;
+import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -87,7 +89,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
                 .show(getSupportFragmentManager(), "TagBottomSheet"));
 
         btnSave.setOnClickListener(v -> {
-            long amount = parseAmount(edtAmount.getText().toString().trim());
+            long amount = MoneyUtils.parseVnd(edtAmount.getText().toString());
             if (amount <= 0) {
                 edtAmount.setError("Số tiền phải là số nguyên lớn hơn 0");
                 return;
@@ -112,6 +114,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             transactionViewModel.saveTransaction(transaction, tagIds, new RepositoryCallback<TransactionEntity>() {
                 @Override
                 public void onSuccess(TransactionEntity result) {
+                    BudgetNotifier.checkAfterSave(AddEditTransactionActivity.this, result);
                     Toast.makeText(AddEditTransactionActivity.this, "Đã lưu giao dịch", Toast.LENGTH_SHORT).show();
                     finish();
                 }
@@ -122,15 +125,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
                 }
             });
         });
-    }
-
-    /** The amount in whole đồng, or 0 when the text is empty, not a number or too large. */
-    static long parseAmount(String text) {
-        try {
-            return Long.parseLong(text);
-        } catch (NumberFormatException error) {
-            return 0;
-        }
     }
 
     @Override
