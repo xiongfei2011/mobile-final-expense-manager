@@ -37,6 +37,8 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public abstract TagDao tagDao();
 
+    public abstract ReportDao reportDao();
+
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {
             synchronized (AppDatabase.class) {
