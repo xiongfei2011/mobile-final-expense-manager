@@ -1,0 +1,105 @@
+package com.example.expensemanager.ui.budget;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.expensemanager.R;
+import com.example.expensemanager.data.model.BudgetProgress;
+import com.example.expensemanager.util.CurrencyFormatter;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
+
+import java.util.Objects;
+import java.util.function.Consumer;
+
+public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.BudgetViewHolder> {
+    private final Consumer<BudgetProgress> onEdit;
+    private final Consumer<BudgetProgress> onDelete;
+
+    public BudgetAdapter(Consumer<BudgetProgress> onEdit, Consumer<BudgetProgress> onDelete) {
+        super(DIFF_CALLBACK);
+        this.onEdit = onEdit;
+        this.onDelete = onDelete;
+    }
+
+    private static final DiffUtil.ItemCallback<BudgetProgress> DIFF_CALLBACK = new DiffUtil.ItemCallback<BudgetProgress>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull BudgetProgress oldItem, @NonNull BudgetProgress newItem) {
+            return oldItem.budget.id.equals(newItem.budget.id);
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull BudgetProgress oldItem, @NonNull BudgetProgress newItem) {
+            return oldItem.spent == newItem.spent
+                    && oldItem.budget.limitAmount == newItem.budget.limitAmount
+                    && Objects.equals(oldItem.categoryName, newItem.categoryName);
+        }
+    };
+
+    @NonNull
+    @Override
+    public BudgetViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_budget, parent, false);
+        return new BudgetViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull BudgetViewHolder holder, int position) {
+        holder.bind(getItem(position), onEdit, onDelete);
+    }
+
+    /** The budget's name, with the whole-month budget named in the user's language. */
+    static String nameOf(Context context, BudgetProgress progress) {
+        return progress.categoryName != null ? progress.categoryName : context.getString(R.string.budget_whole_month);
+    }
+
+    static class BudgetViewHolder extends RecyclerView.ViewHolder {
+        private final TextView name;
+        private final TextView percent;
+        private final LinearProgressIndicator bar;
+        private final TextView spent;
+        private final TextView remaining;
+        private final View edit;
+        private final View delete;
+
+        BudgetViewHolder(@NonNull View itemView) {
+            super(itemView);
+            name = itemView.findViewById(R.id.tvBudgetName);
+            percent = itemView.findViewById(R.id.tvBudgetPercent);
+            bar = itemView.findViewById(R.id.progressBudget);
+            spent = itemView.findViewById(R.id.tvBudgetSpent);
+            remaining = itemView.findViewById(R.id.tvBudgetRemaining);
+            edit = itemView.findViewById(R.id.btnEditBudget);
+            delete = itemView.findViewById(R.id.btnDeleteBudget);
+        }
+
+        void bind(BudgetProgress item, Consumer<BudgetProgress> onEdit, Consumer<BudgetProgress> onDelete) {
+            Context context = itemView.getContext();
+            int usedPercent = item.percent();
+            int color = ContextCompat.getColor(context, usedPercent >= 100 ? R.color.expense
+                    : usedPercent >= BudgetProgress.WARNING_PERCENT ? R.color.warning : R.color.primary);
+
+            name.setText(nameOf(context, item));
+            percent.setText(context.getString(R.string.budget_percent, usedPercent));
+            percent.setTextColor(color);
+            bar.setProgress(Math.min(usedPercent, 100));
+            bar.setIndicatorColor(color);
+            spent.setText(context.getString(R.string.budget_spent_of_limit,
+                    CurrencyFormatter.formatVND(item.spent), CurrencyFormatter.formatVND(item.budget.limitAmount)));
+            remaining.setText(context.getString(R.string.budget_remaining, CurrencyFormatter.formatVND(item.remaining())));
+            remaining.setTextColor(item.remaining() < 0 ? color
+                    : ContextCompat.getColor(context, R.color.on_surface));
+
+            edit.setOnClickListener(v -> onEdit.accept(item));
+            delete.setOnClickListener(v -> onDelete.accept(item));
+        }
+    }
+}
