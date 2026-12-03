@@ -87,4 +87,18 @@
     <string name="budget_alert_warning_title">%1$s đã dùng %2$d%% ngân sách</string>
     <string name="budget_alert_over_title">%1$s đã vượt ngân sách</string>
     <string name="budget_alert_text">Đã chi %1$s / %2$s trong tháng</string>
+
+    <string name="report_by_category">Chi tiêu theo danh mục</string>
+    <string name="report_by_day">Chi tiêu theo ngày</string>
+    <string name="report_by_month">Thu chi 6 tháng gần nhất</string>
+    <string name="report_month_short">%1$d/%2$02d</string>
+    <string name="report_export_csv">Xuất CSV</string>
+    <string name="report_export_pdf">Xuất PDF</string>
+    <string name="report_share">Gửi báo cáo</string>
+    <string name="report_export_failed">Không xuất được báo cáo</string>
+    <string name="report_title">Báo cáo thu chi tháng %1$d/%2$d</string>
+    <string name="report_file_name">bao-cao-%1$d-%2$02d</string>
+    <string name="report_csv_header">Ngày,Loại,Danh mục,Số tiền (VND),Ghi chú</string>
+    <string name="report_pdf_transactions">Giao dịch</string>
+    <string name="report_pdf_hidden_note">Tổng có tính giao dịch đã ẩn; danh sách không liệt kê chúng.</string>
 </resources>
