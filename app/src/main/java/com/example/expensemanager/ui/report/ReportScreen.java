@@ -1,0 +1,244 @@
+package com.example.expensemanager.ui.report;
+
+import android.graphics.Color;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.example.expensemanager.R;
+import com.example.expensemanager.ui.common.UiStateView;
+import com.example.expensemanager.util.CurrencyFormatter;
+import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.components.Legend;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.formatter.ValueFormatter;
+
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The Report tab. Created once in MainActivity.onCreate; {@link #bind} runs each time the tab's
+ * layout is inflated and {@link #unbind} before it is removed.
+ */
+public class ReportScreen {
+    private static final float GROUP_SPACE = 0.2f;
+    private static final float BAR_SPACE = 0.04f;
+    private static final float BAR_WIDTH = 0.36f; // (0.36 + 0.04) * 2 + 0.2 = one month per x unit
+
+    private final AppCompatActivity activity;
+    private final ReportViewModel viewModel;
+    @Nullable
+    private View root;
+
+    public ReportScreen(AppCompatActivity activity) {
+        this.activity = activity;
+        viewModel = new ViewModelProvider(activity).get(ReportViewModel.class);
+        viewModel.getReport().observe(activity, report -> render());
+        viewModel.getMonth().observe(activity, month -> render());
+    }
+
+    public void bind(View screenRoot) {
+        root = screenRoot;
+        root.findViewById(R.id.report_previous_month).setOnClickListener(v -> viewModel.moveMonth(-1));
+        root.findViewById(R.id.report_next_month).setOnClickListener(v -> viewModel.moveMonth(1));
+        root.findViewById(R.id.report_export_csv).setOnClickListener(v -> export(false));
+        root.findViewById(R.id.report_export_pdf).setOnClickListener(v -> export(true));
+        render();
+    }
+
+    public void unbind() {
+        root = null;
+    }
+
+    private void export(boolean pdf) {
+        MonthReport report = viewModel.getReport().getValue();
+        if (report != null) {
+            ReportExporter.share(activity, report, pdf);
+        }
+    }
+
+    private void render() {
+        if (root == null) {
+            return;
+        }
+        YearMonth month = viewModel.getMonth().getValue();
+        ((TextView) root.findViewById(R.id.report_month)).setText(
+                activity.getString(R.string.budget_month_label, month.getMonthValue(), month.getYear()));
+        MonthReport report = viewModel.getReport().getValue();
+        // Until Room answers for the newly chosen month, keep showing nothing rather than the old month.
+        if (report == null || !report.month.equals(month)) {
+            return;
+        }
+        long balance = report.income - report.expense;
+        ((TextView) root.findViewById(R.id.report_income)).setText(CurrencyFormatter.formatVND(report.income));
+        ((TextView) root.findViewById(R.id.report_expense)).setText(CurrencyFormatter.formatVND(report.expense));
+        TextView balanceView = root.findViewById(R.id.report_balance);
+        balanceView.setText(CurrencyFormatter.formatVND(balance));
+        balanceView.setTextColor(color(balance < 0 ? R.color.expense : R.color.on_surface));
+
+        boolean empty = report.isEmpty();
+        root.findViewById(R.id.report_content).setVisibility(empty ? View.GONE : View.VISIBLE);
+        root.findViewById(R.id.report_empty_card).setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            ((UiStateView) root.findViewById(R.id.report_state)).showEmpty(
+                    activity.getString(R.string.empty_report_title),
+                    activity.getString(R.string.empty_report_message));
+        } else {
+            renderCategories(root.findViewById(R.id.report_category_chart), report);
+            renderDays(root.findViewById(R.id.report_daily_chart), report);
+        }
+        renderMonths(root.findViewById(R.id.report_month_chart), report);
+    }
+
+    private void renderCategories(PieChart chart, MonthReport report) {
+        List<PieEntry> entries = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        for (MonthReport.CategoryTotal category : report.expenseByCategory) {
+            entries.add(new PieEntry(category.total,
+                    category.name + "  " + CurrencyFormatter.formatVND(category.total)));
+            colors.add(parseColor(category.color));
+        }
+        PieDataSet set = new PieDataSet(entries, "");
+        set.setColors(colors);
+        set.setSliceSpace(2f);
+        set.setValueTextColor(Color.WHITE);
+        set.setValueTextSize(11f);
+        PieData data = new PieData(set);
+        data.setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float percent) {
+                return percent < 5 ? "" : Math.round(percent) + "%"; // small slices stay readable in the legend
+            }
+        });
+        chart.setUsePercentValues(true);
+        chart.setDrawEntryLabels(false);
+        chart.setHoleColor(Color.TRANSPARENT);
+        chart.setTransparentCircleAlpha(0); // the default light ring looks like a stray border on dark mode
+        chart.setCenterText(CurrencyFormatter.formatVND(report.expense));
+        chart.setCenterTextColor(color(R.color.on_surface));
+        chart.setCenterTextSize(16f);
+        chart.getDescription().setEnabled(false);
+        Legend legend = chart.getLegend();
+        legend.setOrientation(Legend.LegendOrientation.VERTICAL);
+        legend.setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
+        legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.LEFT);
+        legend.setDrawInside(false);
+        legend.setTextColor(color(R.color.on_surface));
+        legend.setTextSize(12f);
+        chart.setData(data);
+        chart.invalidate();
+    }
+
+    private void renderDays(BarChart chart, MonthReport report) {
+        List<BarEntry> entries = new ArrayList<>();
+        for (int day = 0; day < report.dailyExpense.length; day++) {
+            entries.add(new BarEntry(day + 1, report.dailyExpense[day]));
+        }
+        BarDataSet set = new BarDataSet(entries, activity.getString(R.string.dashboard_expense));
+        set.setColor(color(R.color.expense));
+        set.setDrawValues(false);
+        BarData data = new BarData(set);
+        data.setBarWidth(0.7f);
+        styleAxes(chart);
+        chart.getLegend().setEnabled(false);
+        chart.setData(data);
+        chart.invalidate();
+    }
+
+    private void renderMonths(BarChart chart, MonthReport report) {
+        List<BarEntry> income = new ArrayList<>();
+        List<BarEntry> expense = new ArrayList<>();
+        String[] labels = new String[report.comparedMonths.length];
+        for (int i = 0; i < labels.length; i++) {
+            income.add(new BarEntry(i, report.comparedIncome[i]));
+            expense.add(new BarEntry(i, report.comparedExpense[i]));
+            YearMonth month = report.comparedMonths[i];
+            labels[i] = activity.getString(R.string.report_month_short, month.getMonthValue(), month.getYear() % 100);
+        }
+        BarDataSet incomeSet = new BarDataSet(income, activity.getString(R.string.dashboard_income));
+        incomeSet.setColor(color(R.color.income));
+        incomeSet.setDrawValues(false);
+        BarDataSet expenseSet = new BarDataSet(expense, activity.getString(R.string.dashboard_expense));
+        expenseSet.setColor(color(R.color.expense));
+        expenseSet.setDrawValues(false);
+        BarData data = new BarData(incomeSet, expenseSet);
+        data.setBarWidth(BAR_WIDTH);
+        styleAxes(chart);
+        XAxis x = chart.getXAxis();
+        x.setCenterAxisLabels(true);
+        x.setAxisMinimum(0);
+        x.setAxisMaximum(labels.length);
+        x.setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                // Centred labels sit at 0.5, 1.5, ...: the bar group they belong to is the floor.
+                int index = (int) Math.floor(value);
+                return index >= 0 && index < labels.length ? labels[index] : "";
+            }
+        });
+        chart.getLegend().setTextColor(color(R.color.on_surface));
+        chart.setData(data);
+        chart.groupBars(0, GROUP_SPACE, BAR_SPACE);
+        chart.invalidate();
+    }
+
+    private void styleAxes(BarChart chart) {
+        int textColor = color(R.color.on_surface_variant);
+        chart.getDescription().setEnabled(false);
+        chart.setScaleEnabled(false);
+        chart.getAxisRight().setEnabled(false);
+        XAxis x = chart.getXAxis();
+        x.setPosition(XAxis.XAxisPosition.BOTTOM);
+        x.setGranularity(1f);
+        x.setDrawGridLines(false);
+        x.setTextColor(textColor);
+        chart.getAxisLeft().setAxisMinimum(0);
+        chart.getAxisLeft().setTextColor(textColor);
+        chart.getAxisLeft().setGridColor(color(R.color.outline_variant));
+        chart.getAxisLeft().setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                return shortAmount(value);
+            }
+        });
+    }
+
+    /** Axis labels must fit in a few characters: 1.500.000 becomes "1,5tr". */
+    static String shortAmount(float value) {
+        DecimalFormat format = new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.forLanguageTag("vi")));
+        if (value >= 1_000_000) {
+            return format.format(value / 1_000_000) + "tr";
+        }
+        if (value >= 1_000) {
+            return format.format(value / 1_000) + "k";
+        }
+        return format.format(value);
+    }
+
+    private int color(int colorRes) {
+        return ContextCompat.getColor(activity, colorRes);
+    }
+
+    private int parseColor(String hex) {
+        try {
+            return Color.parseColor(hex);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return color(R.color.outline); // a category saved without a valid colour still gets a slice
+        }
+    }
+}

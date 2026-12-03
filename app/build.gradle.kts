@@ -55,6 +55,9 @@ dependencies {
     implementation(libs.lifecycle.livedata)
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.4")
 
+    // Charts on the Report tab
+    implementation(libs.mpandroidchart)
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)

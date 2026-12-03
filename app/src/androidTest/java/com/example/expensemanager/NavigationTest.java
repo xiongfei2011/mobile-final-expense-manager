@@ -118,9 +118,10 @@ public class NavigationTest {
     public void sharedStatesRenderAndRetryOnlyRunsCallback() throws IOException {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             AtomicInteger retries = new AtomicInteger();
-            // The overview now has its own layout; Report still uses the shared placeholder.
-            onView(withId(R.id.navigation_report)).perform(click());
-            onView(withId(R.id.state_title)).check(matches(withText(R.string.empty_report_title)));
+            // Overview, Budget and Report have their own layouts; Debt still uses the shared placeholder.
+            onView(withId(R.id.navigation_more)).perform(click());
+            onView(withId(R.id.more_debt)).perform(scrollTo(), click());
+            onView(withId(R.id.state_title)).check(matches(withText(R.string.empty_debt_title)));
             scenario.onActivity(activity -> state(activity).showLoading());
             onView(withId(R.id.state_progress)).check(matches(isDisplayed()));
             onView(withId(R.id.state_title)).check(matches(withText(R.string.state_loading_title)));
