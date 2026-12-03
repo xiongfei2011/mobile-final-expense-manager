@@ -5,7 +5,9 @@
 >
 > **Cập nhật 03/12/2026 (lần 1):** bước 0 xong trong 6 commit `8fe46f3`…`205f299`, **đã push lên `origin/dev`**.
 >
-> **Cập nhật 03/12/2026 (lần 2):** issue **#12 Ngân sách** xong phần code trong 4 commit `e9b3280`…`5c62a35` trên nhánh `feat/budget` (đã push, **chưa merge vào `dev`**).
+> **Cập nhật 03/12/2026 (lần 2):** issue **#12 Ngân sách** xong trong 4 commit `e9b3280`…`5c62a35`, **đã merge vào `dev`** qua PR #13.
+>
+> **Cập nhật 03/12/2026 (lần 3):** đối chiếu #4 Danh mục và #6 Thẻ với nội dung issue. Mọi điều kiện đều đã có trong code. Đã thêm 3 test cho phần minh chứng còn thiếu, `RepositoryTest` chạy trên điện thoại: **13/13 qua** (test mới **chưa commit**). Còn thiếu ảnh chụp màn hình.
 >
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
@@ -13,10 +15,10 @@
 
 | | |
 |---|---|
-| **Build** | ✅ Build, unit test và lint đều qua trên `feat/budget`. `RepositoryTest` chạy trên điện thoại thật: **10/10 qua**. Chưa chạy đủ `connectedAndroidTest`. |
+| **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
 | **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android** (trên `feat/budget`). Phần lớn các yêu cầu cơ bản còn lại **chưa làm**. |
-| **Làm gì ngay** | 1) Test tay issue #12 theo mục "Xong khi" (màu, thông báo, xoay màn hình). 2) Mở PR `feat/budget` → `dev`, merge, rồi tự đóng #12. 3) Báo partner hai việc: #5 dùng `TransactionEntity`, và sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`. 4) Đóng #2, #4, #6 nếu chưa đóng. |
+| **Làm gì ngay** | 1) Commit 3 test mới trong `RepositoryTest`. 2) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 3) Test tay #12 và tự đóng #12. 4) Đóng #2. 5) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`. |
 | **Issue tiếp theo của bạn** | **#9 Tổng quan**, làm sau khi #5 vào `dev`. Tổng thu/chi (`observeTotal`) và ngân sách (`observeProgress`) đã có sẵn. |
 
 ---
@@ -43,10 +45,34 @@
 |---|---|---|---|
 | 2 issue đã đóng | Closed | Khung giao diện + điều hướng (bottom nav, `Screen`, `UiStateView`) và lưu trữ cục bộ (Room, PR #10) | ✅ Khung điều hướng đã khôi phục (`23d2eef`). |
 | #2 Thiết kế mô hình dữ liệu | Open | `docs/data-model.md` đã viết đầy đủ | ✅ Code đã theo tài liệu và đã có trên `dev`. **Đóng được.** |
-| #4 Quản lý danh mục | Đang làm | Có màn hình thêm/sửa/xóa, khi xóa thì chuyển giao dịch sang danh mục "Khác" | ✅ Đã chuyển sang `CategoryEntity` (UUID, xóa mềm) và đã có trên `dev`. **Đóng được.** |
+| #4 Quản lý danh mục | Đang làm | Có màn hình thêm/sửa/xóa, khi xóa thì chuyển giao dịch sang danh mục "Khác" | ✅ Đủ 6/6 điều kiện, có test cho từng điều kiện (xem bảng minh chứng bên dưới). **Còn thiếu ảnh chụp**, rồi đóng. |
 | #5 Xem, sửa, xóa, tìm kiếm giao dịch | Đang làm (partner) | Chưa có trên `dev` | ⚠️ Bộ `Transaction`/`dao/TransactionDao` cũ đã bị xóa. Partner phải viết trên `TransactionEntity`, `data/local/TransactionDao`, `TransactionRepository`. Sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`. |
-| #6 Gắn thẻ và lọc theo thẻ | Đang làm | Có bottom sheet chọn thẻ, chip lọc, gỡ thẻ khỏi giao dịch | ✅ Đã chuyển sang `TagEntity` + `transaction_tags`, không crash khi xoay màn hình, đã có trên `dev`. **Đóng được.** |
-| #12 Ngân sách và cảnh báo vượt mức | Open (bạn) | Có trên `feat/budget`, chưa merge | ✅ Phần code xong (xem mục 5, bước 1). Còn test tay, rồi PR vào `dev`. |
+| #6 Gắn thẻ và lọc theo thẻ | Đang làm | Có bottom sheet chọn thẻ, chip lọc, gỡ thẻ khỏi giao dịch | ✅ Đủ 7/7 điều kiện, có test (xem bảng minh chứng bên dưới). **Còn thiếu ảnh chụp**, rồi đóng. Chỉ gắn thẻ được lúc tạo giao dịch; gắn thêm vào giao dịch đã có thì cần màn hình sửa của #5. |
+| #12 Ngân sách và cảnh báo vượt mức | Open (bạn) | Đã merge vào `dev` (PR #13) | ✅ Code xong, `RepositoryTest` qua. Còn test tay, rồi tự đóng #12 (merge vào `dev` không tự đóng issue). |
+
+### Minh chứng cho #4 và #6
+
+Kết quả `RepositoryTest` trên Xiaomi 2201117TG: **13/13 qua**.
+
+| Issue | Điều kiện | Test |
+|---|---|---|
+| #4 | Danh mục mặc định thu/chi | `defaultCategoriesAreCreatedWithTheDatabase` (10 danh mục chi, 5 danh mục thu) |
+| #4 | Tạo, đổi tên | `categoryAddRenameAndDuplicateName` |
+| #4 | Trùng tên trong cùng loại bị chặn, khác loại thì được | `categoryAddRenameAndDuplicateName`, `categoryNameOnlyHasToBeUniqueWithinItsType` |
+| #4 | Tên trống bị chặn (khi tạo và khi đổi tên) | `emptyCategoryAndTagNamesAreRejected` |
+| #4 | Không sửa/xóa được danh mục mặc định | `defaultCategoryCannotBeChanged` |
+| #4 | Xóa danh mục đang dùng: giao dịch chuyển sang "Khác", tổng chi giữ nguyên | `deletingCategoryInUseMovesTransactionsAndDeletesBudgets` |
+| #6 | Tạo thẻ, chặn tên trùng | `tagsAreSavedWithTransactionAndDeletingATagKeepsTheTransaction` |
+| #6 | Chặn tên trống | `emptyCategoryAndTagNamesAreRejected` |
+| #6 | Nhiều thẻ trên một giao dịch, lọc theo thẻ, bỏ thẻ mà giữ giao dịch | `transactionWithSeveralTagsCanBeFilteredAndUntagged` |
+| #6 | Xóa thẻ, giữ giao dịch | `tagsAreSavedWithTransactionAndDeletingATagKeepsTheTransaction` |
+
+**Ảnh cần chụp (chưa có):**
+- [ ] Màn hình Danh mục ở 2 tab, lỗi khi nhập tên trùng, hộp thoại xóa danh mục đang được dùng.
+- [ ] Một giao dịch có nhiều thẻ, danh sách đang lọc theo thẻ.
+- [ ] Mở lại app sau khi tắt hẳn: thẻ vẫn còn trên giao dịch.
+
+Test chỉ kiểm tra tầng dữ liệu. Phần giao diện (bấm dấu × trên chip, hàng chip lọc) thì chỉ có ảnh chụp mới chứng minh được.
 | #7 Gợi ý danh mục từ nội dung | Open | Chưa có | |
 | #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open | Chỉ có `MoneyUtils.toVnd` và test | Chưa có bảng `exchange_rates`, chưa gọi API tỷ giá. |
 | #9 Màn hình Tổng quan | Open | Chưa có | `TransactionDao.observeTotal` (PR #10) đã sẵn để tính tổng thu/chi. |
@@ -63,7 +89,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 |---|---|---|---|
 | 1 | Nhập thu/chi có số tiền và mô tả | 🟡 | `AddEditTransactionActivity` có, tiền lưu `long`. Chưa chọn được ngày, chưa sửa/xóa (#5). |
 | 1 | Phân loại theo danh mục, tạo danh mục riêng | ✅ | `CategoryActivity`, mở từ tab Thêm. Chưa chọn icon/màu cho danh mục tự tạo. |
-| 1 | Gắn thẻ (du lịch, công việc…) | 🟡 | `TagManagementBottomSheet`, lọc ở `MainActivity`. |
+| 1 | Gắn thẻ (du lịch, công việc…) | ✅ | `TagManagementBottomSheet` chọn nhiều thẻ, lọc ở tab Giao dịch, bỏ thẻ bằng dấu × trên chip. Gắn thẻ cho giao dịch đã có thì chờ #5. |
 | 1 | Tự gợi ý danh mục từ nội dung | ❌ | Issue #7. |
 | 1 | Nhiều tiền tệ, tỷ giá tự cập nhật | ❌ | Issue #8. Mới có hàm quy đổi. |
 | 2 | Nợ & khoản vay: lãi suất, lịch sử trả, nhắc hạn | ❌ | Chỉ có thiết kế bảng `debts`, `debt_payments` trong tài liệu. **Chưa có issue.** |
@@ -167,7 +193,7 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
    - Seed danh mục trong `AppDatabase.onCreate` trùng `DefaultCategories`: giữ `DefaultCategories` (có id cố định, icon, màu).
 
 **Kết luận review:** ~~sửa 1, 2, 3, 4 trước khi làm chức năng mới~~ ✅ đã sửa 1–6. Còn 7 (chuỗi) và một phần 8.
-**Đã kiểm tra thêm:** `RepositoryTest` chạy trên điện thoại thật (Xiaomi): 10/10 qua.
+**Đã kiểm tra thêm:** `RepositoryTest` chạy trên điện thoại thật (Xiaomi): 13/13 qua.
 **Chưa kiểm tra:** chưa chạy `NavigationTest`, `MigrationTest`, `PersistenceAndThreadingTest`, `TagSheetRecreationTest` trên máy. Chưa đọc được nội dung issue (repo private). Code của #5 trên máy partner chưa xem.
 
 ---
@@ -186,11 +212,11 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 5. [x] Sửa lỗi số 4 (nhập số tiền).
 6. [ ] **Xong khi:** `./gradlew assembleDebug` và `./gradlew connectedAndroidTest` đều qua, app mở lên có 5 tab. *(Build qua, `RepositoryTest` qua trên máy thật. Các test giao diện chưa chạy.)*
 7. [x] Push `dev`.
-8. [ ] Đóng #2, #4, #6 trên GitHub *(chưa xác nhận được vì repo private)*.
+8. [ ] Đóng #2 trên GitHub. #4, #6 đóng sau khi có ảnh minh chứng (mục 2). *(Chưa xác nhận được trạng thái vì repo private.)*
 
-### Bước 1 — Issue #12: **Ngân sách theo danh mục** · ✅ code xong trên `feat/budget`, chưa merge
+### Bước 1 — Issue #12: **Ngân sách theo danh mục** · ✅ đã merge vào `dev` (PR #13)
 
-**Đã làm** (4 commit trên `feat/budget`):
+**Đã làm** (4 commit, merge qua PR #13):
 
 | Commit | Nội dung |
 |---|---|
@@ -201,8 +227,9 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 
 **Còn lại:**
 1. [ ] Test tay theo mục "Xong khi" của issue: màu 80%/100%, thông báo, xoay màn hình.
-2. [ ] Mở PR `feat/budget` → `dev`, merge, rồi tự đóng #12 (PR vào `dev` không tự đóng issue).
-3. [ ] Báo partner: khi #5 có phần sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave(context, transaction)` sau khi lưu.
+2. [x] PR `feat/budget` → `dev` (PR #13) đã merge.
+3. [ ] Tự đóng #12 (merge vào `dev` không tự đóng issue).
+4. [ ] Báo partner: khi #5 có phần sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave(context, transaction)` sau khi lưu.
 
 **Chưa làm (ngoài phạm vi #12):** ngân sách nhóm, ngân sách tự lặp sang tháng sau, thông báo khi hạ hạn mức xuống dưới số đã chi.
 

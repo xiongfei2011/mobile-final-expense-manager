@@ -9,9 +9,12 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.database.Cursor;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.expensemanager.data.local.AppDatabase;
 import com.example.expensemanager.data.local.DefaultCategories;
@@ -22,6 +25,7 @@ import com.example.expensemanager.data.model.LocalUser;
 import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.model.TransactionWithDetails;
 import com.example.expensemanager.data.repository.BudgetRepository;
 import com.example.expensemanager.data.repository.CategoryRepository;
 import com.example.expensemanager.data.repository.TagRepository;
@@ -36,8 +40,12 @@ import org.junit.runner.RunWith;
 
 import java.time.Instant;
 import java.time.YearMonth;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Add, read, update and delete through the repositories, with the rules from docs/data-model.md. */
 @RunWith(AndroidJUnit4.class)
@@ -159,6 +167,31 @@ public class RepositoryTest {
     }
 
     @Test
+    public void emptyCategoryAndTagNamesAreRejected() throws Exception {
+        TestCallback<CategoryEntity> emptyCategory = new TestCallback<>();
+        categories.add(category("   "), emptyCategory);
+        assertEquals("Tên danh mục phải có từ 1 đến 30 ký tự.", emptyCategory.awaitError().getMessage());
+
+        CategoryEntity pets = addCategory("Nuôi mèo");
+        pets.name = "";
+        TestCallback<CategoryEntity> renamedEmpty = new TestCallback<>();
+        categories.update(pets, renamedEmpty);
+        renamedEmpty.awaitError();
+        assertEquals("Nuôi mèo", db.categoryDao().findById(pets.id).name);
+
+        TestCallback<TagEntity> emptyTag = new TestCallback<>();
+        tags.add("   ", emptyTag);
+        assertEquals("Tên thẻ phải có từ 1 đến 20 ký tự.", emptyTag.awaitError().getMessage());
+    }
+
+    @Test
+    public void categoryNameOnlyHasToBeUniqueWithinItsType() throws Exception {
+        // "Lương" is a default income category; an expense category may use the same name.
+        CategoryEntity expenseSalary = addCategory("Lương");
+        assertEquals(TransactionType.EXPENSE, expenseSalary.type);
+    }
+
+    @Test
     public void defaultCategoryCannotBeChanged() throws Exception {
         TestCallback<Void> delete = new TestCallback<>();
         categories.delete("sys_food", delete);
@@ -270,6 +303,57 @@ public class RepositoryTest {
                 Collections.singletonList(travel.id), withDeletedTag);
         withDeletedTag.awaitError();
         assertEquals(1, visibleInNovember().size());
+    }
+
+    @Test
+    public void transactionWithSeveralTagsCanBeFilteredAndUntagged() throws Exception {
+        TagEntity travel = addTag("Du lịch");
+        TagEntity work = addTag("Công tác");
+        TestCallback<TransactionEntity> added = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_transport", 500_000, NOV_3),
+                Arrays.asList(travel.id, work.id), added);
+        TransactionEntity trip = added.awaitSuccess();
+        TransactionEntity lunch = add(transaction(TransactionType.EXPENSE, "sys_food", 80_000, NOV_3));
+        assertEquals(2, tagLinks(trip.id));
+
+        List<TransactionWithDetails> all = firstValue(transactions.observeWithDetails(null));
+        assertEquals(2, all.size());
+        List<TransactionWithDetails> byTravel = firstValue(transactions.observeWithDetails(travel.id));
+        assertEquals(1, byTravel.size());
+        assertEquals(trip.id, byTravel.get(0).transaction.id);
+        assertEquals(2, byTravel.get(0).tags.size());
+
+        TestCallback<Void> untagged = new TestCallback<>();
+        tags.detach(trip.id, work.id, untagged);
+        untagged.awaitSuccess();
+        assertEquals(1, tagLinks(trip.id));
+        assertTrue("Untagging keeps the transaction", firstValue(transactions.observeWithDetails(work.id)).isEmpty());
+        assertEquals(1, firstValue(transactions.observeWithDetails(travel.id)).size());
+        assertEquals(2, visibleInNovember().size());
+        assertNotNull(db.transactionDao().findById(lunch.id));
+    }
+
+    private TagEntity addTag(String name) throws InterruptedException {
+        TestCallback<TagEntity> callback = new TestCallback<>();
+        tags.add(name, callback);
+        return callback.awaitSuccess();
+    }
+
+    /** The first value a Room LiveData query emits; Room runs the query on its own thread. */
+    private static <T> T firstValue(LiveData<T> live) throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<T> value = new AtomicReference<>();
+        Observer<T> observer = emitted -> {
+            value.set(emitted);
+            latch.countDown();
+        };
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> live.observeForever(observer));
+        try {
+            assertTrue("LiveData emitted nothing", latch.await(5, TimeUnit.SECONDS));
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> live.removeObserver(observer));
+        }
+        return value.get();
     }
 
     private int tagLinks(String transactionId) {
