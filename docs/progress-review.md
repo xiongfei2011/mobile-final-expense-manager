@@ -15,6 +15,8 @@
 >
 > **Cập nhật 03/12/2026 (lần 6):** Báo cáo & biểu đồ **đã merge vào `dev`** qua PR #15. Làm nốt nhóm 3 trên nhánh `feat/report-insights` (**chưa push**): biểu đồ chi theo tuần, gợi ý mức chi mỗi ngày để giữ ngân sách, nhận xét tài chính trong tab Báo cáo và file PDF. **Nhóm 3 (Ngân sách, Thống kê & báo cáo) là nhóm đầu tiên xong hết.**
 >
+> **Cập nhật 03/12/2026 (lần 7):** phần làm nốt nhóm 3 **đã merge vào `dev`** qua PR #16. Làm màn hình **Cài đặt** trên nhánh `feat/settings` (**chưa push**): chế độ màu Theo máy/Sáng/Tối và khóa ứng dụng bằng vân tay/khuôn mặt/mã khóa máy. Đã kiểm tra tay trên điện thoại.
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -23,9 +25,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách** (phần tuần, nhận xét, gợi ý nằm trên `feat/report-insights`, chưa push). Phần lớn các yêu cầu cơ bản còn lại **chưa làm**. |
-| **Làm gì ngay** | 1) Push `feat/report-insights`, mở PR vào `dev` kèm ảnh chụp, merge. Nếu chưa có issue "Báo cáo & biểu đồ" thì tạo rồi đóng luôn, ghi PR #15 và PR mới. 2) Tự đóng #9 nếu PR #14 chưa đóng nó. 3) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 4) Test tay #12 và tự đóng #12. 5) Đóng #2. 6) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan và Báo cáo nên có thể conflict nhẹ. |
-| **Issue tiếp theo của bạn** | **Nợ & khoản vay** (chưa có issue, cần tạo). |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy và khóa ứng dụng** (trên `feat/settings`, chưa push). Phần lớn các yêu cầu cơ bản còn lại **chưa làm**. |
+| **Làm gì ngay** | 1) Tạo issue "Cài đặt & bảo mật", push `feat/settings`, mở PR vào `dev`, merge. Báo partner: manifest có thêm `android:name=".ExpenseApp"`, đừng tạo lớp `Application` khác. Nếu chưa có issue "Báo cáo & biểu đồ" thì tạo rồi đóng luôn, ghi PR #15 và #16. 2) Tự đóng #9 nếu PR #14 chưa đóng nó. 3) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 4) Test tay #12 và tự đóng #12. 5) Đóng #2. 6) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan và Báo cáo nên có thể conflict nhẹ. |
+| **Issue tiếp theo của bạn** | **Sao lưu & khôi phục** (phần còn lại của Cài đặt, không đổi database), sau đó **Nợ & khoản vay** (cần database version 3, thống nhất với partner trước). |
 
 ---
 
@@ -82,7 +84,8 @@ Test chỉ kiểm tra tầng dữ liệu. Phần giao diện (bấm dấu × tr�
 | #7 Gợi ý danh mục từ nội dung | Open | Chưa có | |
 | #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open | Chỉ có `MoneyUtils.toVnd` và test | Chưa có bảng `exchange_rates`, chưa gọi API tỷ giá. |
 | #9 Màn hình Tổng quan | Open (bạn) | Đã merge vào `dev` (PR #14) | ✅ Code xong (xem mục 5, bước 2). Đã kiểm tra bằng ảnh chụp trên máy thật. Còn tự đóng #9 nếu PR chưa đóng nó. |
-| Báo cáo & biểu đồ | Bạn (kiểm tra đã tạo issue chưa) | Đã merge vào `dev` (PR #15); phần tuần, nhận xét, gợi ý trên `feat/report-insights` | ✅ Code xong (xem mục 5, bước 3 và 4). `MonthReportTest`, `BudgetProgressTest` qua, đã kiểm tra tay trên máy thật. Còn PR `feat/report-insights`, rồi đóng issue. |
+| Báo cáo & biểu đồ | Bạn (kiểm tra đã tạo issue chưa) | Đã merge vào `dev` (PR #15, #16) | ✅ Xong (xem mục 5, bước 3 và 4). `MonthReportTest`, `BudgetProgressTest` qua, đã kiểm tra tay trên máy thật. Còn đóng issue. |
+| Cài đặt & bảo mật | **Chưa tạo** (bạn) | Có trên `feat/settings`, chưa push | ✅ Phần chế độ màu và khóa app xong (xem mục 5, bước 5). Còn sao lưu/khôi phục và chọn màu chủ đạo. |
 
 ---
 
@@ -111,13 +114,14 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 5 | Xuất dữ liệu PDF/Excel | 🟡 | Gộp với báo cáo: xuất được giao dịch **từng tháng** ra CSV/PDF. Chưa xuất toàn bộ dữ liệu một lần. |
 | 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
 | 6 | Chọn theme và màu theo sở thích | ❌ | Chưa có. Bản đơn giản: vài màu chủ đạo cho người dùng chọn trong Cài đặt. |
-| 6 | Dark mode | 🟡 | Có `values-night/`, app tự theo chế độ của máy. Chưa có nút chuyển trong cài đặt. |
+| 6 | Dark mode | ✅ | `feat/settings`. Cài đặt → Giao diện: Theo máy / Sáng / Tối, áp dụng ngay, mở lại app vẫn giữ. |
 | 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`, chưa có `values-en/`. Chuỗi của Ngân sách và Tổng quan đã nằm trong `strings.xml`; phần danh mục, thẻ, giao dịch còn viết thẳng trong Java (lỗi 7, mục 4). |
 | 6 | Nhập bằng giọng nói | ❌ | |
 | 7 | Quản lý tài chính nhóm, chia tiền | ❌ | Thiết kế bảng có trong tài liệu. |
 | 7 | Chia sẻ ngân sách với gia đình, bạn bè | ❌ | Cần đồng bộ online (Firebase, nhóm 5) trước. |
 | 7 | Chatbot AI | ❌ | |
-| 8 | Vân tay/Face ID/OTP, khóa app | ❌ | |
+| 8 | Vân tay/Face ID, khóa app | ✅ | `feat/settings`. Cài đặt → Bảo mật: khóa bằng vân tay, khuôn mặt hoặc mã PIN/hình vẽ của máy; hỏi khi mở app và khi quay lại từ nền, nội dung bị ẩn tới khi mở khóa. Bật/tắt khóa cũng phải xác thực. |
+| 8 | Xác thực OTP | ❌ | Cần đăng nhập Firebase (gộp với đồng bộ). |
 | 8 | Ẩn giao dịch riêng tư | 🟡 | Cột `isHidden` đã có lại trong `TransactionEntity`, danh sách đã lọc bỏ. Chưa có nút ẩn/hiện. |
 | 8 | Sao lưu và khôi phục | ❌ | |
 
@@ -141,7 +145,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 
 **Thứ tự gợi ý khi đến phần III:** phát hiện bất thường → 50/30/20 → OCR → dự đoán chi tiêu → đầu tư → các mục AI còn lại → liên kết ngân hàng.
 
-**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhưng nhóm 5, 6, 8 mới chỉ có phần rất nhỏ (offline sẵn nhờ Room, có `values-night`, có cột `isHidden`). **Nhóm 3 đã xong hết** (ngân sách, cảnh báo, gợi ý điều chỉnh, biểu đồ ngày/tuần/tháng, báo cáo, xuất file, nhận xét) sau khi merge `feat/report-insights`. Các nhóm khác chưa xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
+**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhóm 6 có dark mode, nhóm 8 có khóa app (`feat/settings`); nhóm 5 mới có offline sẵn nhờ Room. **Nhóm 3 đã xong hết** (ngân sách, cảnh báo, gợi ý điều chỉnh, biểu đồ ngày/tuần/tháng, báo cáo, xuất file, nhận xét) sau khi merge `feat/report-insights`. Các nhóm khác chưa xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
 
 ---
 
@@ -309,7 +313,7 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 **Chưa làm (ngoài phạm vi):** xuất toàn bộ dữ liệu một lần, gửi email tự động (đang dùng bảng chia sẻ của Android).
 **Lưu ý:** tổng trong PDF có tính cả giao dịch đã ẩn, còn danh sách thì không liệt kê chúng (PDF có ghi chú). Nếu muốn giấu hẳn thì đổi tổng trong file xuất sang chỉ tính giao dịch không ẩn.
 
-### Bước 4 — Làm nốt nhóm 3 · ✅ code xong trên `feat/report-insights`, chưa push
+### Bước 4 — Làm nốt nhóm 3 · ✅ đã merge vào `dev` (PR #16)
 
 **Đã làm:**
 
@@ -321,8 +325,28 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 **Kiểm tra:** build, unit test, lint qua. Trên điện thoại: ảnh chụp thẻ Nhận xét và dòng gợi ý trên ngân sách đúng số (1.000.000 ÷ 29 ngày = 34.482 ₫); đã kiểm tra tay nút Theo tuần, xoay màn hình, PDF có mục Nhận xét, thông báo có dòng gợi ý.
 
 **Còn lại:**
-1. [ ] Push `feat/report-insights`, mở PR vào `dev`, merge.
+1. [x] Push `feat/report-insights`, mở PR vào `dev`, merge (PR #16).
 2. [ ] Hỏi giảng viên: "theo tuần" tính theo khối 7 ngày trong tháng có được không, hay phải theo tuần lịch thứ Hai–Chủ nhật.
+
+### Bước 5 — **Cài đặt & bảo mật** (issue mới) · ✅ phần 1–2 code xong trên `feat/settings`, chưa push
+
+**Đã làm:**
+
+| Commit | Nội dung |
+|---|---|
+| `build: thêm androidx.biometric và lifecycle-process` | `biometric` 1.4.0 cho lời nhắc vân tay/khuôn mặt/mã khóa máy; `lifecycle-process` để biết khi cả app ra nền. |
+| `feat(settings): màn hình Cài đặt` | `ui/settings/`: `AppSettings` lưu cài đặt bằng SharedPreferences (cài đặt theo từng máy, không đổi database); `SettingsScreen` thay placeholder Cài đặt; `AppLock` hỏi xác thực khi mở app và khi quay lại từ nền cho **mọi** màn hình (không phải sửa từng Activity). `ExpenseApp` (lớp `Application`, khai báo trong manifest) áp dụng chế độ màu và khóa trước khi mở màn hình. `MainActivity` thêm 4 dòng. |
+
+**Cách khóa hoạt động:** xác thực bằng vân tay hoặc khuôn mặt, có mã PIN/hình vẽ của máy làm dự phòng. Bấm Back ở lời nhắc thì đóng app. Máy chưa có khóa màn hình thì không cho bật. Nếu sau này người dùng gỡ khóa màn hình của máy thì app tự mở, để không khóa luôn người dùng ở ngoài.
+
+**Kiểm tra:** build, unit test, lint qua. Trên điện thoại: ảnh chụp màn hình Cài đặt ở chế độ tối và sáng; lời nhắc hiện khi mở lại từ nền; đã kiểm tra tay xác thực, bấm Back, đổi Sáng/Tối/Theo máy, bật/tắt khóa, khóa khi quay lại từ màn hình Danh mục, xoay màn hình khi lời nhắc đang hiện.
+
+**Còn lại:**
+1. [ ] Tạo issue "Cài đặt & bảo mật", push `feat/settings`, PR vào `dev`, merge.
+2. [ ] Sao lưu và khôi phục (nhóm 8): xuất file database qua bảng chia sẻ, nhập lại có hộp thoại xác nhận và kiểm tra version.
+3. [ ] Chọn màu chủ đạo (nhóm 6), nếu còn thời gian.
+
+**Chưa làm:** test tự động cho khóa app (phụ thuộc phần cứng vân tay). Ảnh thu nhỏ trong danh sách app gần đây vẫn thấy nội dung, chưa dùng `FLAG_SECURE` để còn chụp màn hình được khi demo.
 
 ### Thứ tự sau đó
 
@@ -332,9 +356,9 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 | 3 | Báo cáo & biểu đồ (**issue mới**) · ✅ xong, nhóm 3 xong hết | Bạn | Xem bước 3 và 4. |
 | 2–3 | #7 Gợi ý danh mục | Partner | Đụng form thêm/sửa giao dịch mà partner đang nắm. Bản đơn giản: so từ khóa trong ghi chú với lịch sử. |
 | 3–4 | #8 Đa tiền tệ | Partner | Cũng đụng form giao dịch. `MoneyUtils.toVnd` đã có. |
-| 4 | Nợ & khoản vay (**issue mới**) · **tiếp theo** | Bạn hoặc partner | Thiết kế bảng có sẵn trong tài liệu (mục 3.7, 3.8, 7.3). |
+| 4 | Nợ & khoản vay (**issue mới**) | Bạn hoặc partner | Thiết kế bảng có sẵn trong tài liệu (mục 3.7, 3.8, 7.3). |
 | 5 | Nhắc thanh toán (**issue mới**) | | WorkManager + thông báo. Dùng chung cho nhắc hạn trả nợ. |
-| 6 | Cài đặt: dark mode, ngôn ngữ Anh, khóa vân tay (**issue mới**) | | Rẻ mà dễ thấy khi demo. `BiometricPrompt` chỉ cần vài chục dòng. |
+| 3b | Cài đặt & bảo mật (**issue mới**) · ✅ dark mode, khóa app xong · **tiếp theo: sao lưu/khôi phục** | Bạn | Xem bước 5. Ngôn ngữ Anh để sau vì đụng chuỗi trong file của partner. |
 | 7 | Đồng bộ Firebase + sao lưu (**issue mới**) | | Tốn công nhất. Cần UUID (đã có sau bước 0). |
 | 8 | Nhóm/chia tiền, chia sẻ ngân sách, chatbot AI (vẫn thuộc phần II) | | Cần đồng bộ online trước. |
 | 9 | **Phần III – mở rộng** (AI dự đoán, OCR, 50/30/20, đầu tư, liên kết ngân hàng) | | ⏸️ Chỉ làm sau khi phần II xong. Xem bảng ở mục 3, phần III. |
