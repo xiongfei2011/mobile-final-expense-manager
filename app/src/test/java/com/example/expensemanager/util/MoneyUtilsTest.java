@@ -23,6 +23,14 @@ public class MoneyUtilsTest {
     }
 
     @Test
+    public void typedAmountIsWholeDongOrZero() {
+        assertEquals(850_000L, MoneyUtils.parseVnd(" 850000 "));
+        assertEquals(0L, MoneyUtils.parseVnd(""));
+        assertEquals(0L, MoneyUtils.parseVnd("."));
+        assertEquals(0L, MoneyUtils.parseVnd("99999999999999999999"));
+    }
+
+    @Test
     public void currencyWithoutDecimalsIsConvertedDirectly() {
         assertEquals(247_800L, MoneyUtils.toVnd(1_500L, "JPY", "165.2"));
     }

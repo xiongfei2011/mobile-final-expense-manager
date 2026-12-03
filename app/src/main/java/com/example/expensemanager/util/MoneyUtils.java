@@ -14,6 +14,15 @@ public final class MoneyUtils {
     private MoneyUtils() {
     }
 
+    /** Whole đồng typed by the user, or 0 when the text is empty, not a number or too large. */
+    public static long parseVnd(String text) {
+        try {
+            return Long.parseLong(text.trim());
+        } catch (NumberFormatException error) {
+            return 0;
+        }
+    }
+
     /**
      * Converts an amount to VND, rounding half up.
      *
