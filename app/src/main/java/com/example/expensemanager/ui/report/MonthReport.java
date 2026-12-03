@@ -1,5 +1,7 @@
 package com.example.expensemanager.ui.report;
 
+import androidx.annotation.Nullable;
+
 import com.example.expensemanager.data.model.ReportRow;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.data.repository.ReportRepository;
@@ -11,6 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +25,8 @@ public final class MonthReport {
     public final long expense;
     /** Index 0 is day 1 of the month. */
     public final long[] dailyExpense;
+    /** Index 0 is days 1-7, index 1 days 8-14, ...; the last week holds what is left of the month. */
+    public final long[] weeklyExpense;
     /** Largest first. */
     public final List<CategoryTotal> expenseByCategory;
     /** Oldest first, ending with {@link #month}. */
@@ -32,6 +37,10 @@ public final class MonthReport {
     public final List<ReportRow> exported = new ArrayList<>();
     /** How many of the month's transactions {@link #exported} leaves out. */
     public final int hiddenCount;
+    /** The category whose spending grew the most since the previous month; null when none grew. */
+    @Nullable
+    public final String risingCategory;
+    public final long risingAmount;
 
     public static final class CategoryTotal {
         public final String name;
@@ -48,6 +57,7 @@ public final class MonthReport {
     public MonthReport(YearMonth month, List<ReportRow> rows) {
         this.month = month;
         dailyExpense = new long[month.lengthOfMonth()];
+        weeklyExpense = new long[(month.lengthOfMonth() + 6) / 7];
         for (int i = 0; i < comparedMonths.length; i++) {
             comparedMonths[i] = month.minusMonths(comparedMonths.length - 1 - i);
         }
@@ -55,6 +65,8 @@ public final class MonthReport {
         long monthExpense = 0;
         int hidden = 0;
         Map<String, CategoryTotal> byCategory = new LinkedHashMap<>();
+        Map<String, Long> previousByCategory = new HashMap<>();
+        YearMonth previousMonth = month.minusMonths(1);
         for (ReportRow row : rows) {
             YearMonth rowMonth = DateRanges.monthOf(row.date);
             boolean isExpense = TransactionType.EXPENSE.equals(row.type);
@@ -65,6 +77,9 @@ public final class MonthReport {
                 } else {
                     comparedIncome[compared] += row.amountVnd;
                 }
+            }
+            if (isExpense && rowMonth.equals(previousMonth)) {
+                previousByCategory.merge(row.categoryName, row.amountVnd, Long::sum);
             }
             if (!rowMonth.equals(month)) {
                 continue;
@@ -79,7 +94,9 @@ public final class MonthReport {
                 continue;
             }
             monthExpense += row.amountVnd;
-            dailyExpense[Instant.ofEpochMilli(row.date).atZone(DateRanges.ZONE).getDayOfMonth() - 1] += row.amountVnd;
+            int day = Instant.ofEpochMilli(row.date).atZone(DateRanges.ZONE).getDayOfMonth();
+            dailyExpense[day - 1] += row.amountVnd;
+            weeklyExpense[(day - 1) / 7] += row.amountVnd;
             CategoryTotal old = byCategory.get(row.categoryName);
             byCategory.put(row.categoryName, new CategoryTotal(row.categoryName, row.categoryColor,
                     (old == null ? 0 : old.total) + row.amountVnd));
@@ -90,6 +107,31 @@ public final class MonthReport {
         List<CategoryTotal> sorted = new ArrayList<>(byCategory.values());
         sorted.sort((a, b) -> Long.compare(b.total, a.total));
         expenseByCategory = Collections.unmodifiableList(sorted);
+
+        String rising = null;
+        long risingBy = 0;
+        for (CategoryTotal category : sorted) {
+            long grew = category.total - previousByCategory.getOrDefault(category.name, 0L);
+            if (grew > risingBy) {
+                rising = category.name;
+                risingBy = grew;
+            }
+        }
+        risingCategory = rising;
+        risingAmount = risingBy;
+    }
+
+    /** Rounded change of spending against the previous month; null when that month had none. */
+    @Nullable
+    public Integer expenseChangePercent() {
+        long previous = comparedExpense[comparedExpense.length - 2];
+        return previous == 0 ? null : (int) Math.round((expense - previous) * 100.0 / previous);
+    }
+
+    /** Share of income left after spending (negative when spending was higher); null without income. */
+    @Nullable
+    public Integer savingsPercent() {
+        return income == 0 ? null : (int) ((income - expense) * 100 / income);
     }
 
     public boolean isEmpty() {
