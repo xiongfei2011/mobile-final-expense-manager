@@ -1,0 +1,199 @@
+# Đánh giá tiến độ và đề xuất issue tiếp theo
+
+> Ngày đánh giá: 03/12/2026 · Nhánh: `dev` tại commit `5a61b9a` (sau khi merge PR #11)
+> Đối chiếu với: đề bài *Project 02 – Expense Management Application* và *Rubric Assessment – Final Project*.
+
+## 0. Tóm tắt nhanh
+
+| | |
+|---|---|
+| **Build** | ❌ `dev` **không build được**: 4 lỗi biên dịch trong `BudgetRepository.java` (đã chạy thử `compileDebugJavaWithJavac`). |
+| **Nguyên nhân** | Lúc merge PR #11, `AppDatabase`, `MainActivity` và `activity_main.xml` bị **ghi đè**. Lớp dữ liệu của PR #10 và thanh điều hướng dưới (bottom navigation) bị mất. |
+| **Chức năng** | Mới có: thêm giao dịch (bản đơn giản), quản lý danh mục, gắn thẻ và lọc theo thẻ. Phần lớn yêu cầu cơ bản của đề bài **chưa làm**. |
+| **Làm gì ngay** | Sửa lại `dev` sau merge PR #11 (mục 5, bước 0). **Phải bàn với partner trước**, vì issue #5 của partner đụng đúng các file giao dịch. |
+| **Issue tiếp theo của bạn** | **Ngân sách** (issue mới). Lớp dữ liệu và test đã có sẵn, không đụng file của #5, và là chức năng cốt lõi trong đề. |
+
+---
+
+## 1. Rubric chấm gì
+
+| Tiêu chí | Điểm | Điều cần nhớ |
+|---|---|---|
+| Hình thức báo cáo | 1.5 | Bố cục, mục lục, danh mục hình/bảng, trích dẫn, ≤ 3 lỗi chính tả. |
+| Nội dung báo cáo | 1.5 | Bị trừ 25–100% nếu viết bằng Google Translate/ChatGPT hoặc làm cho có. |
+| Giao diện app | 2.0 | Đẹp, bố cục hợp lý, màu hài hòa. |
+| **Chức năng app** | **5.0** | Mức 3–5 điểm: **hơn một nửa** chức năng xong. Mức 5–7: **tất cả** chức năng xong, ít lỗi. |
+| Vấn đáp | trừ 20–100% | Mỗi người phải giải thích được code mình làm. **Chia việc không đều bị trừ điểm** (ví dụ một người code, một người viết báo cáo). |
+
+**Hệ quả:** phần Chức năng nặng nhất. Mục tiêu tối thiểu là làm xong **hơn một nửa** nhóm chức năng cơ bản ở mục II của đề. Cả hai người đều phải code, và phải có phần mình hiểu rõ để trả lời vấn đáp.
+
+---
+
+## 2. Trạng thái các issue trên GitHub
+
+> Repo là private nên mình không đọc được nội dung issue. Bảng dưới dựa vào ảnh chụp danh sách issue và code thật trên `dev`.
+
+| Issue | Trên GitHub | Thực tế trong code | Ghi chú |
+|---|---|---|---|
+| 2 issue đã đóng | Closed | Khung giao diện + điều hướng (bottom nav, `Screen`, `UiStateView`) và lưu trữ cục bộ (Room, PR #10) | **Khung điều hướng đã bị mất** sau merge PR #11 (mục 4, số 2). |
+| #2 Thiết kế mô hình dữ liệu | Open | `docs/data-model.md` đã viết đầy đủ | Có thể đóng. Nhưng code của PR #11 **không theo** tài liệu này. |
+| #4 Quản lý danh mục | Đang làm | Có màn hình thêm/sửa/xóa, khi xóa thì chuyển giao dịch sang danh mục khác | Chạy trên bảng không theo tài liệu: id `long` thay vì UUID, xóa cứng thay vì xóa mềm, không có icon/màu, không có `userId`. |
+| #5 Xem, sửa, xóa, tìm kiếm giao dịch | Đang làm (partner) | Chưa có trên `dev` | Đụng đúng `Transaction`, `TransactionDao`, `TransactionRepository`. |
+| #6 Gắn thẻ và lọc theo thẻ | Đang làm | Có bottom sheet chọn thẻ, chip lọc, gỡ thẻ khỏi giao dịch | Cùng vấn đề schema như #4. |
+| #7 Gợi ý danh mục từ nội dung | Open | Chưa có | |
+| #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open | Chỉ có `MoneyUtils.toVnd` và test | Chưa có bảng `exchange_rates`, chưa gọi API tỷ giá. |
+| #9 Màn hình Tổng quan | Open | Chưa có | `TransactionDao.observeTotal` (PR #10) đã sẵn để tính tổng thu/chi. |
+
+---
+
+## 3. Đối chiếu với đề bài
+
+Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
+
+### II. Chức năng cơ bản
+
+| # | Yêu cầu trong đề | Trạng thái | Bằng chứng / còn thiếu |
+|---|---|---|---|
+| 1 | Nhập thu/chi có số tiền và mô tả | 🟡 | `AddEditTransactionActivity` có. Chưa chọn được ngày, tiền lưu bằng `double`. |
+| 1 | Phân loại theo danh mục, tạo danh mục riêng | 🟡 | `CategoryActivity`. Schema không theo tài liệu. |
+| 1 | Gắn thẻ (du lịch, công việc…) | 🟡 | `TagManagementBottomSheet`, lọc ở `MainActivity`. |
+| 1 | Tự gợi ý danh mục từ nội dung | ❌ | Issue #7. |
+| 1 | Nhiều tiền tệ, tỷ giá tự cập nhật | ❌ | Issue #8. Mới có hàm quy đổi. |
+| 2 | Nợ & khoản vay: lãi suất, lịch sử trả, nhắc hạn | ❌ | Chỉ có thiết kế bảng `debts`, `debt_payments` trong tài liệu. **Chưa có issue.** |
+| 3 | Ngân sách theo danh mục, tính số còn lại | 🟡 | `BudgetRepository` + test có từ PR #10 nhưng **hiện không biên dịch được**. Chưa có màn hình. **Chưa có issue.** |
+| 3 | Cảnh báo khi gần/vượt ngân sách | ❌ | **Chưa có issue.** |
+| 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | ❌ | Chưa có thư viện biểu đồ. **Chưa có issue.** |
+| 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ❌ | **Chưa có issue.** |
+| 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ❌ | **Chưa có issue.** |
+| 5 | Đồng bộ Google/Firebase | ❌ | **Chưa có issue.** |
+| 5 | Xuất dữ liệu PDF/Excel | ❌ | Gộp với báo cáo. |
+| 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
+| 6 | Giao diện tùy chỉnh, dark mode | 🟡 | Có `values-night/`. Chưa có nút chuyển trong cài đặt. |
+| 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`. Nhiều chuỗi viết thẳng trong Java. |
+| 6 | Nhập bằng giọng nói | ❌ | |
+| 7 | Quản lý tài chính nhóm, chia tiền | ❌ | Thiết kế bảng có trong tài liệu. |
+| 7 | Chatbot AI | ❌ | |
+| 8 | Vân tay/Face ID/OTP, khóa app | ❌ | |
+| 8 | Ẩn giao dịch riêng tư | 🟡 | Cột `isHidden` có trong `TransactionEntity` (PR #10), **mất sau merge**. |
+| 8 | Sao lưu và khôi phục | ❌ | |
+
+### III. Chức năng mở rộng (AI, OCR, liên kết ngân hàng, đầu tư)
+
+Tất cả ❌. Đây là điểm cộng, chỉ nên làm khi phần II đã xong.
+
+**Ước lượng:** xong khoảng 3/8 nhóm chức năng cơ bản ở mức một phần, chưa nhóm nào xong hẳn. Nếu nộp hôm nay, phần Chức năng nằm ở mức thấp nhất (0–3 điểm), vì app còn không build được.
+
+---
+
+## 4. Lỗi và rủi ro trong code hiện tại
+
+**Code này làm gì:** PR #10 dựng lớp dữ liệu Room theo `docs/data-model.md` (UUID, tiền `long`, xóa mềm, ngân sách, có test). PR #11 thêm màn hình danh mục, thẻ và thêm giao dịch. Nhưng PR #11 mang theo **một bộ entity/DAO riêng** cho cùng các bảng, và ghi đè `AppDatabase` cùng `MainActivity` của bản trước.
+
+### Phải sửa
+
+1. **`dev` không build được** (`app/src/main/java/com/example/expensemanager/data/repository/BudgetRepository.java:28, 36, 49, 106`)
+   - **Đây là gì:** Repository ngân sách từ PR #10.
+   - **Vấn đề:** Nó gọi `db.budgetDao()`, `AppDatabase.getInstance()`, `transactionDao().observeExpense()` và `categoryDao().findById()`. `AppDatabase` mới (từ PR #11) không còn mấy hàm này. Gradle báo 4 lỗi `cannot find symbol`.
+   - **Cách sửa:** Làm bước 0 ở mục 5. Đừng sửa riêng file này, vì lỗi gốc là có hai lớp dữ liệu.
+   - **Nếu bỏ qua:** Không ai chạy được app từ `dev`. Partner merge #5 vào cũng không chạy.
+
+2. **Mất thanh điều hướng dưới** (`MainActivity.java`, `res/layout/activity_main.xml`)
+   - **Đây là gì:** App có 5 tab (Tổng quan, Giao dịch, Ngân sách, Báo cáo, Thêm) do issue đã đóng làm ra.
+   - **Vấn đề:** Merge PR #11 thay `MainActivity` bằng một danh sách giao dịch. `Screen.java` và `UiStateView` không còn ai dùng. `NavigationTest` sẽ fail vì không tìm thấy `BottomNavigationView`.
+   - **Cách sửa:** Lấy lại `MainActivity` và `activity_main.xml` từ commit `c9a46d0`. Đặt danh sách giao dịch vào tab Giao dịch, mở màn hình Danh mục từ tab Thêm.
+   - **Nếu bỏ qua:** Mất phần khung giao diện đã làm (2 điểm Giao diện). Các màn hình sau (Tổng quan, Ngân sách, Báo cáo) không có chỗ để gắn vào.
+
+3. **Hai lớp dữ liệu cho cùng một bảng** (`data/model/*` + `data/local/*Dao.java` so với `data/local/entity/*` + `data/local/dao/*`)
+   - **Đây là gì:** Cả `CategoryEntity` và `Category` đều là bảng `categories`. Cả `TransactionEntity` và `Transaction` đều là bảng `transactions`.
+   - **Vấn đề:** `AppDatabase` chỉ dùng bộ của PR #11. Bộ này dùng id `long` thay vì UUID, tiền `double`, xóa cứng (`@Delete`), không có `userId`, `currency`, `amountVnd`, `isHidden`, `isDeleted`. Tức là trái với `docs/data-model.md` mà cả nhóm đã chốt ở issue #2. Bộ của PR #10 thì đúng tài liệu và có test, nhưng bị bỏ rơi.
+   - **Cách sửa:** Giữ **một** bộ. Nên giữ bộ PR #10, vì nó đúng tài liệu, có test, và các issue #8, ngân sách, nợ đều cần `amountVnd` và UUID. Thêm `Tag` và bảng nối `transaction_tags` (UUID) vào bộ đó. Chuyển UI của PR #11 sang dùng nó. Xóa `data/local/entity/` và `data/local/dao/`.
+   - **Nếu bỏ qua:** Mỗi issue sau phải chọn dùng bộ nào. Đến lúc làm đa tiền tệ hay đồng bộ Firebase, id `long` tự tăng sẽ trùng giữa các máy.
+
+4. **App crash khi chỉ gõ dấu chấm ở ô số tiền** (`ui/transaction/AddEditTransactionActivity.java:84`)
+   - **Đây là gì:** Nút Lưu đọc số tiền bằng `Double.parseDouble`.
+   - **Vấn đề:** Ô nhập có `inputType="numberDecimal"`, nên người dùng gõ được `.` một mình. `Double.parseDouble(".")` ném `NumberFormatException`, không ai bắt, app đóng. Ngoài ra tiền lưu bằng `double`, trái quy tắc ở mục 5.1 của tài liệu.
+   - **Cách sửa:** Đọc bằng `new BigDecimal(text)` trong `try/catch`, báo lỗi ngay trên ô nhập, rồi lưu `long` (dùng `MoneyUtils`).
+   - **Nếu bỏ qua:** Giáo viên thử nhập sai là app crash ngay lúc demo. Rubric trừ điểm Chức năng khi app "crash không rõ lý do".
+
+### Nên sửa
+
+5. **Lưu giao dịch và thẻ không nằm trong một transaction** (`data/repository/TransactionRepository.java:31-42`, `data/repository/TagRepository.java:52-59`)
+   - **Đây là gì:** Thêm giao dịch rồi gắn từng thẻ. Đổi thẻ thì xóa hết thẻ cũ rồi gắn lại.
+   - **Vấn đề:** Nếu app bị tắt giữa chừng (sau khi xóa, trước khi gắn lại), giao dịch mất hết thẻ.
+   - **Cách sửa:** Dùng `BaseRepository.runInBackground` có sẵn. Nó đã bọc mọi thao tác trong `db.runInTransaction`.
+   - **Nếu bỏ qua:** Hiếm gặp, nhưng mất dữ liệu người dùng mà không báo lỗi.
+
+6. **Đổi schema nhưng không tăng version** (`data/local/AppDatabase.java:21-22`)
+   - **Đây là gì:** Database vẫn là `version = 1`, nhưng cấu trúc bảng đã khác bản PR #10. `exportSchema = false` nên `schemas/1.json` không còn được cập nhật.
+   - **Vấn đề:** Máy nào đã cài bản PR #10 sẽ crash khi mở app: Room báo không kiểm tra được dữ liệu.
+   - **Cách sửa:** Trong bước 0, bật lại `exportSchema = true`. Vì app chưa phát hành, gỡ app trên máy test là đủ. Từ đó về sau làm theo `docs/database-migration.md`.
+   - **Nếu bỏ qua:** Partner và bạn sẽ gặp crash khi đổi nhánh qua lại và mất thời gian tìm lỗi.
+
+7. **Chuỗi tiếng Việt viết thẳng trong Java** (`MainActivity.java:53`, `CategoryViewModel.java`, `TagViewModel.java`, `CategoryRepository.java`, `AddEditTransactionActivity.java`…)
+   - **Đây là gì:** Các thông báo như "Tất cả" và "Đã lưu giao dịch".
+   - **Vấn đề:** Đề yêu cầu đa ngôn ngữ (II.6). Chuỗi trong Java không dịch được bằng `values-en/strings.xml`.
+   - **Cách sửa:** Chuyển sang `strings.xml` ngay bây giờ, khi còn ít chuỗi.
+   - **Nếu bỏ qua:** Để cuối kỳ mới làm thì phải sửa ở rất nhiều file.
+
+### Gọn code (làm luôn trong bước 0)
+
+8. **Code trùng nhau** — xóa được khoảng 200 dòng
+   - `util/Constants.TYPE_*` trùng `data/model/TransactionType`: giữ `TransactionType`.
+   - `util/CurrencyFormatter.formatVND(double)` trùng vai trò với `MoneyUtils`: giữ một chỗ định dạng tiền, nhận `long`.
+   - `AppDatabase.databaseWriteExecutor` (4 luồng) trùng `AppExecutors.io()` (1 luồng, giữ đúng thứ tự ghi): giữ `AppExecutors`.
+   - Hai interface `OperationCallback` riêng trong `CategoryRepository` và `TagRepository`, cộng `RepositoryCallback`: giữ `RepositoryCallback`.
+   - Seed danh mục trong `AppDatabase.onCreate` trùng `DefaultCategories`: giữ `DefaultCategories` (có id cố định, icon, màu).
+
+**Kết luận review:** sửa 1, 2, 3, 4 trước khi làm chức năng mới.
+**Gọn:** có thể xóa khoảng 200 dòng.
+**Chưa kiểm tra:** chưa chạy app trên máy ảo, chưa chạy `androidTest`, chưa đọc được nội dung issue (repo private). Code của #5 trên máy partner chưa xem.
+
+---
+
+## 5. Đề xuất làm gì tiếp theo
+
+### Bước 0 — Sửa lại `dev` sau merge PR #11 (tạo issue mới, làm ngay)
+
+**Tại sao trước tiên:** Không build được thì không làm gì khác được. Partner đang làm #5 trên đúng `Transaction`/`TransactionDao`. Nếu partner viết tiếp trên bộ `Transaction(double, long id)` thì sau này phải viết lại.
+
+**Việc cần làm:**
+1. **Nhắn partner trước**: thống nhất giữ bộ dữ liệu PR #10. Partner tạm dừng phần đụng DAO, hoặc làm phần giao diện của #5 trước.
+2. Một lớp dữ liệu duy nhất theo `docs/data-model.md`, thêm `TagEntity` và `transaction_tags`.
+3. Lấy lại bottom navigation. Danh sách giao dịch vào tab Giao dịch, Danh mục mở từ tab Thêm.
+4. Chuyển màn hình danh mục và thẻ (#4, #6) sang lớp dữ liệu mới, xóa mềm theo mục 4.2 của tài liệu.
+5. Sửa lỗi số 4 (nhập số tiền).
+6. **Xong khi:** `./gradlew assembleDebug` và `./gradlew connectedAndroidTest` đều qua, app mở lên có 5 tab.
+
+Sau bước này, đóng #2, #4, #6 trên GitHub.
+
+### Bước 1 — Issue của bạn: **Ngân sách theo danh mục** (tạo issue mới)
+
+**Tại sao chọn cái này:**
+- **Không đụng file của partner.** #5 làm màn hình giao dịch, ngân sách là tab riêng (`Screen.BUDGET` đã có).
+- **Nửa việc đã xong.** `BudgetRepository`, `BudgetDao`, kiểm tra trùng, tính số đã chi (`observeSpent`) và test đều có từ PR #10.
+- **Có trong mục tiêu chính của đề** (I và II.3) và mở đường cho #9 Tổng quan.
+
+**Phạm vi:**
+- Tab Ngân sách: chọn tháng, danh sách ngân sách, mỗi dòng có thanh tiến độ đã chi/hạn mức và số còn lại.
+- Thêm/sửa/xóa ngân sách (tổng tháng hoặc theo danh mục chi).
+- Cảnh báo khi đạt 80% và 100%: tô màu trên màn hình + thông báo Android khi lưu giao dịch làm vượt mức.
+
+### Thứ tự sau đó
+
+| Thứ tự | Issue | Ai | Vì sao |
+|---|---|---|---|
+| 2 | #9 Tổng quan | Bạn | Làm sau khi #5 vào `dev`. Cần danh sách giao dịch + ngân sách. Là màn hình đầu tiên giáo viên thấy. |
+| 3 | Báo cáo & biểu đồ (**issue mới**) | Bạn | Biểu đồ tròn theo danh mục, cột theo ngày/tuần/tháng, so sánh các tháng (thư viện MPAndroidChart). Xuất PDF bằng `android.graphics.pdf.PdfDocument` có sẵn, xuất CSV mở được bằng Excel. |
+| 2–3 | #7 Gợi ý danh mục | Partner | Đụng form thêm/sửa giao dịch mà partner đang nắm. Bản đơn giản: so từ khóa trong ghi chú với lịch sử. |
+| 3–4 | #8 Đa tiền tệ | Partner | Cũng đụng form giao dịch. `MoneyUtils.toVnd` đã có. |
+| 4 | Nợ & khoản vay (**issue mới**) | Bạn hoặc partner | Thiết kế bảng có sẵn trong tài liệu (mục 3.7, 3.8, 7.3). |
+| 5 | Nhắc thanh toán (**issue mới**) | | WorkManager + thông báo. Dùng chung cho nhắc hạn trả nợ. |
+| 6 | Cài đặt: dark mode, ngôn ngữ Anh, khóa vân tay (**issue mới**) | | Rẻ mà dễ thấy khi demo. `BiometricPrompt` chỉ cần vài chục dòng. |
+| 7 | Đồng bộ Firebase + sao lưu (**issue mới**) | | Tốn công nhất. Cần UUID (đã có sau bước 0). |
+| 8 | Nhóm/chia tiền, AI, OCR | | Chỉ làm khi còn thời gian. |
+
+**Các issue nên tạo thêm trên GitHub:** Sửa lại dev sau PR #11, Ngân sách, Báo cáo & biểu đồ, Nợ & khoản vay, Nhắc thanh toán, Cài đặt & bảo mật, Đồng bộ & sao lưu. Hiện tại danh sách issue mới phủ khoảng 1/3 đề bài.
+
+### Lưu ý về chia việc (rubric phần vấn đáp)
+
+Chia như bảng trên thì mỗi người có một mảng rõ ràng: partner nắm **giao dịch** (#5, #7, #8), bạn nắm **ngân sách – tổng quan – báo cáo**. Cả hai đều code, ít đụng file nhau, và mỗi người tự giải thích được phần mình. Báo cáo (3 điểm) nên viết dần song song, mỗi người viết phần chức năng mình làm, không để dồn cuối kỳ.
