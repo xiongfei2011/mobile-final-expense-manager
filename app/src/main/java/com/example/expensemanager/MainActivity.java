@@ -2,75 +2,187 @@ package com.example.expensemanager;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.example.expensemanager.data.local.entity.Tag;
+
+import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.ui.category.CategoryActivity;
+import com.example.expensemanager.ui.common.UiStateView;
+import com.example.expensemanager.ui.navigation.Screen;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
 import com.example.expensemanager.ui.transaction.TransactionAdapter;
 import com.example.expensemanager.ui.transaction.TransactionViewModel;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.util.Collections;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-
+    private static final String KEY_SCREEN = "current_screen";
+    private MaterialToolbar toolbar;
+    private BottomNavigationView bottomNavigation;
+    private FrameLayout screenContainer;
+    private Screen currentScreen = Screen.DASHBOARD;
+    private OnBackPressedCallback backCallback;
     private TransactionViewModel transactionViewModel;
     private TagViewModel tagViewModel;
     private TransactionAdapter transactionAdapter;
+    private List<TagEntity> tags = Collections.emptyList();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
+            Insets safeArea = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
+            // The root owns insets so Material views do not apply them a second time.
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(findViewById(R.id.main));
+
+        toolbar = findViewById(R.id.toolbar);
+        bottomNavigation = findViewById(R.id.bottom_navigation);
+        screenContainer = findViewById(R.id.screen_container);
+        backCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                showScreen(currentScreen.isChild() ? Screen.MORE : Screen.DASHBOARD);
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
 
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         tagViewModel = new ViewModelProvider(this).get(TagViewModel.class);
-
-        Button btnManageCategories = findViewById(R.id.btnOpenCategories);
-        ChipGroup chipGroupFilter = findViewById(R.id.chipGroupFilterTags);
-        RecyclerView rvTransactions = findViewById(R.id.rvTransactions);
-        FloatingActionButton fabAddTx = findViewById(R.id.fabAddTransaction);
-
-        transactionAdapter = new TransactionAdapter((transactionId, tagId) ->
-                tagViewModel.detachTagFromTransaction(transactionId, tagId)
-        );
-        rvTransactions.setLayoutManager(new LinearLayoutManager(this));
-        rvTransactions.setAdapter(transactionAdapter);
-
-        transactionViewModel.getDisplayedTransactions().observe(this, transactions ->
-                transactionAdapter.submitList(transactions)
-        );
-
-        tagViewModel.getAllTags().observe(this, tags -> {
-            chipGroupFilter.removeAllViews();
-
-            Chip allChip = new Chip(this);
-            allChip.setText("Tất cả");
-            allChip.setCheckable(true);
-            allChip.setChecked(true);
-            allChip.setOnClickListener(v -> transactionViewModel.filterByTag(null));
-            chipGroupFilter.addView(allChip);
-
-            for (Tag tag : tags) {
-                Chip tagChip = new Chip(this);
-                tagChip.setText("#" + tag.name);
-                tagChip.setCheckable(true);
-                tagChip.setOnClickListener(v -> transactionViewModel.filterByTag(tag.id));
-                chipGroupFilter.addView(tagChip);
+        transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction);
+        // Observed for the whole activity so the list is ready whenever its tab is shown.
+        transactionViewModel.getDisplayedTransactions().observe(this, transactionAdapter::submitList);
+        tagViewModel.getAllTags().observe(this, list -> {
+            tags = list;
+            if (currentScreen == Screen.TRANSACTION) {
+                renderTagFilter();
             }
         });
 
-        btnManageCategories.setOnClickListener(v ->
-                startActivity(new Intent(this, CategoryActivity.class))
-        );
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            showScreen(Screen.fromMenuId(item.getItemId()));
+            return true;
+        });
+        bottomNavigation.setOnItemReselectedListener(item -> {
+            // Keep the current view; reselecting a tab must not recreate a screen.
+        });
+        toolbar.setNavigationOnClickListener(view -> showScreen(Screen.MORE));
 
-        fabAddTx.setOnClickListener(v ->
-                startActivity(new Intent(this, AddEditTransactionActivity.class))
-        );
+        Screen restoredScreen = Screen.DASHBOARD;
+        if (savedInstanceState != null) {
+            restoredScreen = Screen.fromSavedName(savedInstanceState.getString(KEY_SCREEN));
+        }
+        showScreen(restoredScreen);
+    }
+
+    private void showScreen(Screen screen) {
+        if (currentScreen == screen && screenContainer.getChildCount() > 0) {
+            return;
+        }
+        currentScreen = screen;
+        toolbar.setTitle(screen.titleRes);
+        if (screen.isChild()) {
+            toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
+        } else {
+            toolbar.setNavigationIcon(null);
+        }
+        toolbar.setNavigationContentDescription(R.string.navigate_back);
+        bottomNavigation.setVisibility(screen.isChild() ? View.GONE : View.VISIBLE);
+        bottomNavigation.getMenu().findItem(screen.menuId).setChecked(true);
+        // At the overview the disabled callback leaves Android's default exit behavior intact.
+        backCallback.setEnabled(screen != Screen.DASHBOARD);
+
+        RecyclerView oldList = screenContainer.findViewById(R.id.rvTransactions);
+        if (oldList != null) {
+            oldList.setAdapter(null); // the shared adapter must not keep the removed list alive
+        }
+        screenContainer.removeAllViews();
+        if (screen == Screen.TRANSACTION) {
+            getLayoutInflater().inflate(R.layout.screen_transactions, screenContainer, true);
+            RecyclerView list = findViewById(R.id.rvTransactions);
+            list.setLayoutManager(new LinearLayoutManager(this));
+            list.setAdapter(transactionAdapter);
+            findViewById(R.id.fabAddTransaction).setOnClickListener(view ->
+                    startActivity(new Intent(this, AddEditTransactionActivity.class)));
+            renderTagFilter();
+        } else if (screen == Screen.MORE) {
+            getLayoutInflater().inflate(R.layout.screen_more, screenContainer, true);
+            findViewById(R.id.more_categories).setOnClickListener(view ->
+                    startActivity(new Intent(this, CategoryActivity.class)));
+            bindMoreItem(R.id.more_debt, Screen.DEBT);
+            bindMoreItem(R.id.more_reminder, Screen.REMINDER);
+            bindMoreItem(R.id.more_group, Screen.GROUP);
+            bindMoreItem(R.id.more_settings, Screen.SETTINGS);
+        } else {
+            getLayoutInflater().inflate(R.layout.screen_placeholder, screenContainer, true);
+            ((ImageView) findViewById(R.id.screen_icon)).setImageResource(screen.iconRes);
+            ((TextView) findViewById(R.id.screen_heading)).setText(screen.headingRes);
+            ((TextView) findViewById(R.id.screen_description)).setText(screen.descriptionRes);
+            UiStateView stateView = findViewById(R.id.screen_state);
+            stateView.showEmpty(getString(screen.emptyTitleRes), getString(screen.emptyMessageRes));
+        }
+    }
+
+    private void renderTagFilter() {
+        ChipGroup group = findViewById(R.id.chipGroupFilterTags);
+        group.removeAllViews();
+        String selected = transactionViewModel.getTagFilter();
+        boolean selectedExists = false;
+        for (TagEntity tag : tags) {
+            selectedExists |= tag.id.equals(selected);
+        }
+        if (selected != null && !selectedExists) {
+            // The filtered tag was deleted: fall back to every transaction.
+            selected = null;
+            transactionViewModel.filterByTag(null);
+        }
+        group.addView(filterChip("Tất cả", null, selected == null));
+        for (TagEntity tag : tags) {
+            group.addView(filterChip("#" + tag.name, tag.id, tag.id.equals(selected)));
+        }
+    }
+
+    private Chip filterChip(String text, @Nullable String tagId, boolean checked) {
+        Chip chip = new Chip(this);
+        chip.setText(text);
+        chip.setCheckable(true);
+        chip.setChecked(checked);
+        chip.setOnClickListener(view -> transactionViewModel.filterByTag(tagId));
+        return chip;
+    }
+
+    private void bindMoreItem(int viewId, Screen screen) {
+        findViewById(viewId).setOnClickListener(view -> showScreen(screen));
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putString(KEY_SCREEN, currentScreen.name());
+        super.onSaveInstanceState(outState);
     }
 }
