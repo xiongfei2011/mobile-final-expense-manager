@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.database.Cursor;
 
 import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
@@ -16,10 +17,12 @@ import com.example.expensemanager.data.local.DefaultCategories;
 import com.example.expensemanager.data.model.BudgetEntity;
 import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.model.LocalUser;
+import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.data.repository.BudgetRepository;
 import com.example.expensemanager.data.repository.CategoryRepository;
+import com.example.expensemanager.data.repository.TagRepository;
 import com.example.expensemanager.data.repository.TransactionRepository;
 import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.DateRanges;
@@ -31,6 +34,7 @@ import org.junit.runner.RunWith;
 
 import java.time.Instant;
 import java.time.YearMonth;
+import java.util.Collections;
 import java.util.List;
 
 /** Add, read, update and delete through the repositories, with the rules from docs/data-model.md. */
@@ -44,6 +48,7 @@ public class RepositoryTest {
     private CategoryRepository categories;
     private TransactionRepository transactions;
     private BudgetRepository budgets;
+    private TagRepository tags;
 
     @Before
     public void setUp() {
@@ -54,6 +59,7 @@ public class RepositoryTest {
         categories = new CategoryRepository(db, direct);
         transactions = new TransactionRepository(db, direct);
         budgets = new BudgetRepository(db, direct);
+        tags = new TagRepository(db, direct);
     }
 
     @After
@@ -206,6 +212,44 @@ public class RepositoryTest {
 
         // After the old budget is deleted, the same category can get a new one.
         addBudget("sys_food", 1_000_000);
+    }
+
+    @Test
+    public void tagsAreSavedWithTransactionAndDeletingATagKeepsTheTransaction() throws Exception {
+        TestCallback<TagEntity> travelAdded = new TestCallback<>();
+        tags.add("Du lịch", travelAdded);
+        TagEntity travel = travelAdded.awaitSuccess();
+
+        TestCallback<TagEntity> duplicate = new TestCallback<>();
+        tags.add("  DU LỊCH ", duplicate);
+        duplicate.awaitError();
+
+        TestCallback<TransactionEntity> added = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 120_000, NOV_3),
+                Collections.singletonList(travel.id), added);
+        TransactionEntity saved = added.awaitSuccess();
+        assertEquals(1, tagLinks(saved.id));
+
+        TestCallback<Void> deleted = new TestCallback<>();
+        tags.delete(travel.id, deleted);
+        deleted.awaitSuccess();
+        assertEquals(0, tagLinks(saved.id));
+        assertEquals(1, visibleInNovember().size());
+
+        // The tag check fails after the insert, so this proves the insert is rolled back too.
+        TestCallback<TransactionEntity> withDeletedTag = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 50_000, NOV_3),
+                Collections.singletonList(travel.id), withDeletedTag);
+        withDeletedTag.awaitError();
+        assertEquals(1, visibleInNovember().size());
+    }
+
+    private int tagLinks(String transactionId) {
+        try (Cursor cursor = db.query("SELECT COUNT(*) FROM transaction_tags WHERE transactionId = ?",
+                new Object[]{transactionId})) {
+            cursor.moveToFirst();
+            return cursor.getInt(0);
+        }
     }
 
     private List<TransactionEntity> visibleInNovember() {

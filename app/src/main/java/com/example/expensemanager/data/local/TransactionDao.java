@@ -9,6 +9,7 @@ import androidx.room.Query;
 import androidx.room.Update;
 
 import com.example.expensemanager.data.model.TransactionEntity;
+import com.example.expensemanager.data.model.TransactionWithDetails;
 
 import java.util.List;
 
@@ -31,6 +32,17 @@ public interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE userId = :userId AND isDeleted = 0 AND isHidden = 0"
             + " AND date >= :from AND date < :to ORDER BY date DESC, createdAt DESC")
     List<TransactionEntity> getVisibleInRange(String userId, long from, long to);
+
+    @androidx.room.Transaction
+    @Query("SELECT * FROM transactions WHERE userId = :userId AND isDeleted = 0 AND isHidden = 0"
+            + " ORDER BY date DESC, createdAt DESC")
+    LiveData<List<TransactionWithDetails>> observeVisibleWithDetails(String userId);
+
+    @androidx.room.Transaction
+    @Query("SELECT t.* FROM transactions t JOIN transaction_tags tt ON tt.transactionId = t.id"
+            + " WHERE t.userId = :userId AND t.isDeleted = 0 AND t.isHidden = 0 AND tt.tagId = :tagId"
+            + " ORDER BY t.date DESC, t.createdAt DESC")
+    LiveData<List<TransactionWithDetails>> observeVisibleWithDetailsByTag(String userId, String tagId);
 
     @Query("SELECT COALESCE(SUM(amountVnd), 0) FROM transactions WHERE userId = :userId"
             + " AND type = :type AND isDeleted = 0 AND date >= :from AND date < :to")

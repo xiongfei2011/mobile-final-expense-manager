@@ -1,66 +1,83 @@
 package com.example.expensemanager.data.repository;
 
-import android.app.Application;
+import android.content.Context;
+
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
+
 import com.example.expensemanager.data.local.AppDatabase;
-import com.example.expensemanager.data.local.dao.TagDao;
-import com.example.expensemanager.data.local.entity.Tag;
-import com.example.expensemanager.data.local.entity.TransactionTagCrossRef;
+import com.example.expensemanager.data.local.TagDao;
+import com.example.expensemanager.data.model.LocalUser;
+import com.example.expensemanager.data.model.TagEntity;
+import com.example.expensemanager.util.AppExecutors;
+
 import java.util.List;
+import java.util.Locale;
 
-public class TagRepository {
-    private final TagDao tagDao;
+public class TagRepository extends BaseRepository {
+    private static final Locale VIETNAMESE = Locale.forLanguageTag("vi-VN");
+    private static volatile TagRepository instance;
 
-    public interface OperationCallback {
-        void onSuccess();
-        void onError(String message);
+    private final TagDao dao;
+
+    public TagRepository(AppDatabase db, AppExecutors executors) {
+        super(db, executors);
+        this.dao = db.tagDao();
     }
 
-    public TagRepository(Application application) {
-        AppDatabase db = AppDatabase.getDatabase(application);
-        this.tagDao = db.tagDao();
-    }
-
-    public LiveData<List<Tag>> getAllTags() {
-        return tagDao.getAllTags();
-    }
-
-    public void createTag(String rawName, OperationCallback callback) {
-        String name = rawName == null ? "" : rawName.trim();
-        if (name.isEmpty()) {
-            callback.onError("Tên thẻ không được để trống.");
-            return;
+    public static TagRepository getInstance(Context context) {
+        if (instance == null) {
+            synchronized (TagRepository.class) {
+                if (instance == null) {
+                    instance = new TagRepository(
+                            AppDatabase.getInstance(context), AppExecutors.getInstance());
+                }
+            }
         }
+        return instance;
+    }
 
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            if (tagDao.countDuplicateTag(name) > 0) {
-                callback.onError("Thẻ '#" + name + "' đã tồn tại.");
-            } else {
-                tagDao.insertTag(new Tag(name));
-                callback.onSuccess();
+    public LiveData<List<TagEntity>> observeAll() {
+        return dao.observeAll(LocalUser.ID);
+    }
+
+    public void add(String rawName, @Nullable RepositoryCallback<TagEntity> callback) {
+        long now = now();
+        TagEntity tag = new TagEntity();
+        tag.id = newId();
+        tag.userId = LocalUser.ID;
+        tag.name = rawName == null ? "" : rawName.trim();
+        tag.createdAt = now;
+        tag.updatedAt = now;
+        runInBackground(() -> {
+            require(!tag.name.isEmpty() && tag.name.length() <= 20, "Tên thẻ phải có từ 1 đến 20 ký tự.");
+            String name = tag.name.toLowerCase(VIETNAMESE);
+            for (TagEntity other : dao.getAll(LocalUser.ID)) {
+                require(!other.name.toLowerCase(VIETNAMESE).equals(name),
+                        "Đã có thẻ #" + tag.name + ".");
             }
-        });
+            dao.insert(tag);
+            return tag;
+        }, callback);
     }
 
-    public void deleteTag(Tag tag, OperationCallback callback) {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            tagDao.deleteTag(tag);
-            callback.onSuccess();
-        });
+    /** Removes the tag from every transaction; the transactions themselves stay (section 4.2). */
+    public void delete(String tagId, @Nullable RepositoryCallback<Void> callback) {
+        runInBackground(() -> {
+            TagEntity tag = dao.findById(tagId);
+            require(tag != null && !tag.isDeleted && LocalUser.ID.equals(tag.userId), "Thẻ không tồn tại.");
+            tag.isDeleted = true;
+            tag.updatedAt = now();
+            dao.update(tag);
+            dao.detachFromAllTransactions(tagId);
+            return null;
+        }, callback);
     }
 
-    public void setTagsForTransaction(long transactionId, List<Long> tagIds) {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            tagDao.clearTagsForTransaction(transactionId);
-            for (Long tagId : tagIds) {
-                tagDao.attachTagToTransaction(new TransactionTagCrossRef(transactionId, tagId));
-            }
-        });
-    }
-
-    public void removeTagFromTransaction(long transactionId, long tagId) {
-        AppDatabase.databaseWriteExecutor.execute(() ->
-                tagDao.detachTagFromTransaction(transactionId, tagId)
-        );
+    public void detach(String transactionId, String tagId, @Nullable RepositoryCallback<Void> callback) {
+        runInBackground(() -> {
+            dao.detach(transactionId, tagId);
+            return null;
+        }, callback);
     }
 }
