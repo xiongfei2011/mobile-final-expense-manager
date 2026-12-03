@@ -52,12 +52,6 @@ public interface TransactionDao {
             + " AND type = :type AND isDeleted = 0 AND date >= :from AND date < :to")
     long getTotal(String userId, String type, long from, long to);
 
-    /** Spending counted against a budget; a null category means every expense. */
-    @Query("SELECT COALESCE(SUM(amountVnd), 0) FROM transactions WHERE userId = :userId"
-            + " AND type = 'EXPENSE' AND isDeleted = 0 AND date >= :from AND date < :to"
-            + " AND (:categoryId IS NULL OR categoryId = :categoryId)")
-    LiveData<Long> observeExpense(String userId, @Nullable String categoryId, long from, long to);
-
     @Query("SELECT COUNT(*) FROM transactions WHERE categoryId = :categoryId AND isDeleted = 0")
     int countByCategory(String categoryId);
 

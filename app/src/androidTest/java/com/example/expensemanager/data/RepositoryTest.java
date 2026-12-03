@@ -3,6 +3,7 @@ package com.example.expensemanager.data;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -15,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.example.expensemanager.data.local.AppDatabase;
 import com.example.expensemanager.data.local.DefaultCategories;
 import com.example.expensemanager.data.model.BudgetEntity;
+import com.example.expensemanager.data.model.BudgetProgress;
 import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.model.LocalUser;
 import com.example.expensemanager.data.model.TagEntity;
@@ -212,6 +214,32 @@ public class RepositoryTest {
 
         // After the old budget is deleted, the same category can get a new one.
         addBudget("sys_food", 1_000_000);
+    }
+
+    @Test
+    public void budgetProgressCountsOnlyExpensesOfItsMonthAndCategory() throws Exception {
+        addBudget("sys_food", 1_000_000);
+        addBudget(null, 3_000_000);
+        add(transaction(TransactionType.EXPENSE, "sys_food", 700_000, NOV_3));
+        add(transaction(TransactionType.EXPENSE, "sys_health", 300_000, NOV_3));
+        add(transaction(TransactionType.EXPENSE, "sys_food", 999_000, OCT_31_NIGHT)); // still October
+        add(transaction(TransactionType.INCOME, "sys_salary", 5_000_000, NOV_3));
+
+        DateRanges.Range range = DateRanges.month(NOVEMBER);
+        List<BudgetProgress> progress = db.budgetDao().getProgress(
+                LocalUser.ID, NOVEMBER.toString(), range.from, range.to);
+        assertEquals(2, progress.size());
+        assertNull("The whole-month budget comes first", progress.get(0).budget.categoryId);
+        assertEquals(1_000_000, progress.get(0).spent);
+        assertEquals(700_000, progress.get(1).spent);
+        assertNotNull(progress.get(1).categoryName);
+
+        // Food goes 700k → 850k of 1M (passes 80%); the month goes 1M → 1.15M of 3M (no alert).
+        TestCallback<List<BudgetProgress>> crossed = new TestCallback<>();
+        budgets.findCrossedBy(add(transaction(TransactionType.EXPENSE, "sys_food", 150_000, NOV_3)), crossed);
+        List<BudgetProgress> alerts = crossed.awaitSuccess();
+        assertEquals(1, alerts.size());
+        assertEquals("sys_food", alerts.get(0).budget.categoryId);
     }
 
     @Test
