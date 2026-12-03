@@ -95,16 +95,16 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 1 | Tự gợi ý danh mục từ nội dung | ❌ | Issue #7. |
 | 1 | Nhiều tiền tệ, tỷ giá tự cập nhật | ❌ | Issue #8. Mới có hàm quy đổi. |
 | 2 | Nợ & khoản vay: lãi suất, lịch sử trả, nhắc hạn | ❌ | Chỉ có thiết kế bảng `debts`, `debt_payments` trong tài liệu. **Chưa có issue.** |
-| 3 | Ngân sách theo danh mục, tính số còn lại | ✅ | Issue #12, nhánh `feat/budget`. Tab Ngân sách: chọn tháng, ngân sách tổng tháng hoặc theo danh mục, thanh tiến độ, số còn lại, thêm/sửa/xóa. Chưa merge vào `dev`. |
-| 3 | Cảnh báo khi gần/vượt ngân sách | ✅ | Issue #12. Thanh tiến độ đổi màu cam ở 80%, đỏ ở 100%. Thông báo Android khi một khoản chi vừa đẩy ngân sách qua ngưỡng, bấm vào mở tab Ngân sách. Sửa/xóa giao dịch chưa báo (chờ #5). |
-| 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | ❌ | Chưa có thư viện biểu đồ. **Chưa có issue.** |
-| 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ❌ | **Chưa có issue.** |
+| 3 | Ngân sách theo danh mục, tính số còn lại | ✅ | Issue #12, đã merge vào `dev` (PR #13). Tab Ngân sách: chọn tháng, ngân sách tổng tháng hoặc theo danh mục, thanh tiến độ, số còn lại, thêm/sửa/xóa. Tab Tổng quan (#9) cũng hiện các ngân sách ≥ 80%. |
+| 3 | Cảnh báo khi gần/vượt ngân sách | ✅ | Issue #12, đã merge. Thanh tiến độ đổi màu cam ở 80%, đỏ ở 100%. Thông báo Android khi một khoản chi vừa đẩy ngân sách qua ngưỡng, bấm vào mở tab Ngân sách. Sửa/xóa giao dịch chưa báo (chờ #5). |
+| 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | ❌ | Chưa có thư viện biểu đồ. **Chưa có issue.** Tổng quan (#9) chỉ có số liệu, không có biểu đồ. |
+| 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | 🟡 | Tab Tổng quan (#9, `feat/dashboard`, chưa merge) có tổng thu, tổng chi, số dư của **tháng hiện tại**. Chưa có báo cáo theo tháng tùy chọn, chưa xuất PDF/Excel, chưa gửi email. **Chưa có issue.** |
 | 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ❌ | **Chưa có issue.** |
 | 5 | Đồng bộ Google/Firebase | ❌ | **Chưa có issue.** |
 | 5 | Xuất dữ liệu PDF/Excel | ❌ | Gộp với báo cáo. |
 | 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
 | 6 | Giao diện tùy chỉnh, dark mode | 🟡 | Có `values-night/`. Chưa có nút chuyển trong cài đặt. |
-| 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`. Nhiều chuỗi viết thẳng trong Java. |
+| 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`, chưa có `values-en/`. Chuỗi của Ngân sách và Tổng quan đã nằm trong `strings.xml`; phần danh mục, thẻ, giao dịch còn viết thẳng trong Java (lỗi 7, mục 4). |
 | 6 | Nhập bằng giọng nói | ❌ | |
 | 7 | Quản lý tài chính nhóm, chia tiền | ❌ | Thiết kế bảng có trong tài liệu. |
 | 7 | Chatbot AI | ❌ | |
@@ -112,11 +112,13 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 8 | Ẩn giao dịch riêng tư | 🟡 | Cột `isHidden` đã có lại trong `TransactionEntity`, danh sách đã lọc bỏ. Chưa có nút ẩn/hiện. |
 | 8 | Sao lưu và khôi phục | ❌ | |
 
+**Về tab Tổng quan (#9):** đề bài không có dòng "Tổng quan" riêng trong mục II. Màn hình này gom số liệu của nhóm 1 và nhóm 3, và là màn hình đầu tiên khi mở app, nên chủ yếu ăn điểm **Giao diện** (2 điểm) và một phần mục "Báo cáo tháng" ở trên.
+
 ### III. Chức năng mở rộng (AI, OCR, liên kết ngân hàng, đầu tư)
 
 Tất cả ❌. Đây là điểm cộng, chỉ nên làm khi phần II đã xong.
 
-**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhưng nhóm 5, 6, 8 mới chỉ có phần rất nhỏ (offline sẵn nhờ Room, có `values-night`, có cột `isHidden`). Trong nhóm 3, phần ngân sách và cảnh báo đã xong, còn biểu đồ và báo cáo thì chưa. Chưa nhóm nào xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
+**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhưng nhóm 5, 6, 8 mới chỉ có phần rất nhỏ (offline sẵn nhờ Room, có `values-night`, có cột `isHidden`). Trong nhóm 3, phần ngân sách và cảnh báo đã xong, báo cáo tháng mới có phần tổng thu/chi ở Tổng quan, còn biểu đồ và xuất file thì chưa. Chưa nhóm nào xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
 
 ---
 
