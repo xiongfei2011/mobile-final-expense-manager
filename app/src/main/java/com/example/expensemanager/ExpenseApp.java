@@ -4,6 +4,7 @@ import android.app.Application;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.example.expensemanager.ui.debt.DebtReminder;
 import com.example.expensemanager.ui.settings.AppLock;
 import com.example.expensemanager.ui.settings.AppSettings;
 
@@ -14,5 +15,6 @@ public class ExpenseApp extends Application {
         super.onCreate();
         AppCompatDelegate.setDefaultNightMode(AppSettings.nightMode(this));
         AppLock.install(this);
+        DebtReminder.schedule(this);
     }
 }

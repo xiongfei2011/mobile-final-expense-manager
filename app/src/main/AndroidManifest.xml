@@ -30,6 +30,9 @@
         <activity
             android:name=".ui.transaction.AddEditTransactionActivity"
             android:exported="false" />
+        <receiver
+            android:name=".ui.debt.DebtReminder"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
