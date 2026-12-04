@@ -23,6 +23,8 @@
 >
 > **Cập nhật 04/12/2026 (lần 10):** nhánh trước đã merge vào `dev` qua PR #20. Làm **đăng nhập Firebase** trên nhánh `feat/firebase-auth` (đã commit `63688b2`, chưa PR): email + mật khẩu và số điện thoại + OTP, mục **Tài khoản** trong Cài đặt. Chưa đồng bộ dữ liệu, không đổi database. Xem mục 5, bước 8.
 >
+> **Cập nhật 04/12/2026 (lần 11):** đăng nhập đã merge qua PR #21, #22. Làm **đồng bộ dữ liệu lên Firestore** trên nhánh `feat/firestore-sync` (**chưa commit**): nút "Đồng bộ ngay" trong Cài đặt → Tài khoản, tự đồng bộ khi mở app và ngay sau khi đăng nhập. Không đổi database. Xem mục 5, bước 9.
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -31,9 +33,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (`feat/firebase-auth`, đã commit, chưa PR). Phần II xong khoảng **67%** (16 ✅, 4 🟡, 7 ❌ trên 27 mục). |
-| **Làm gì ngay** | 1) Test tay nốt bước 8 (mục 5), push `feat/firebase-auth`, mở PR vào `dev`. **Báo partner:** build có thêm Firebase (sync Gradle); muốn đăng nhập trên máy họ thì thêm SHA-1 khóa debug của họ vào Firebase console. 2) Tạo issue "Đồng bộ & sao lưu" nếu chưa có, ghi PR này là phần đăng nhập. 3) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2; đóng #9 nếu PR #14 chưa đóng. |
-| **Issue tiếp theo của bạn** | Đồng bộ dữ liệu lên Firestore (PR sau của nhóm 5, đã có đăng nhập). Sau đó mới tới nhóm/chia tiền, chia sẻ ngân sách (nhóm 7). Bàn với partner trước khi chọn. |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (`feat/firestore-sync`, chưa commit). Phần II xong khoảng **70%** (17 ✅, 3 🟡, 7 ❌ trên 27 mục). |
+| **Làm gì ngay** | 1) Tạo Firestore và dán rule (bước 9), chạy `SyncStoreTest` trên điện thoại, test tay đồng bộ, commit, push `feat/firestore-sync`, mở PR vào `dev`. **Báo partner:** app có đồng bộ; code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`), nếu không máy khác sẽ không biết là đã xóa. 2) Tạo issue "Đồng bộ & sao lưu" nếu chưa có, ghi PR #21, #22 và PR này. 3) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2; đóng #9 nếu PR #14 chưa đóng. |
+| **Issue tiếp theo của bạn** | Chia sẻ ngân sách với gia đình, bạn bè (nhóm 7) giờ đã làm được vì có đồng bộ; chatbot AI chưa ai nhận. Hỏi partner tiến độ #5, #7, #8 trước. |
 
 ---
 
@@ -118,7 +120,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ✅ | Tab Báo cáo chọn được tháng bất kỳ, có tổng thu/chi/số dư. Nút "Xuất CSV" (UTF-8 có BOM, Excel mở không lỗi font) và "Xuất PDF" (A4, tự sang trang) mở bảng chia sẻ để gửi qua Gmail, Drive, Zalo… Giao dịch đã ẩn không có trong file xuất. |
 | 3 | Nhận xét, gợi ý cải thiện tài chính dựa trên thu chi | ✅ | `feat/report-insights`. Thẻ "Nhận xét" ở tab Báo cáo và mục "Nhận xét" trong PDF: chi tăng/giảm bao nhiêu % so với tháng trước, danh mục tăng chi nhiều nhất, tỷ lệ để dành so với mức 20% (hoặc cảnh báo chi nhiều hơn thu, kèm gợi ý giảm ở danh mục chi nhiều nhất). Quy tắc cố định, không dùng AI. |
 | 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ✅ | #18, `feat/settings`. Màn hình Nhắc thanh toán (tab Thêm): hóa đơn, thẻ tín dụng, trả góp; số tiền dự kiến, danh mục, ngày đến hạn, lặp Không/Hằng tháng/Hằng năm. **Thông báo mỗi sáng 8h** cho khoản còn ≤ 3 ngày đến hạn hoặc quá hạn. Bấm **"Đã thanh toán"** → nhập số tiền thật → tạo khoản chi, lời nhắc chuyển sang kỳ sau (hoặc tắt nếu không lặp), có kiểm tra ngân sách. **Chưa có email/SMS** vì cần tài khoản có địa chỉ (đăng nhập Firebase). |
-| 5 | Đồng bộ Google/Firebase | 🟡 | `feat/firebase-auth`: mới có **đăng nhập** Firebase (bước 8). Chưa đẩy dữ liệu lên Firestore. **Chưa có issue.** |
+| 5 | Đồng bộ Google/Firebase | ✅ | Đăng nhập (bước 8, PR #21, #22) và **đồng bộ dữ liệu** qua Firestore (bước 9, `feat/firestore-sync`): đăng nhập cùng tài khoản trên hai máy thì giao dịch, danh mục, thẻ, ngân sách, khoản vay, lời nhắc giống nhau; sửa/xóa ở máy nào cũng sang máy kia, bản sửa sau thắng. **Chưa có issue.** |
 | 5 | Xuất dữ liệu PDF/Excel | ✅ | Tab Báo cáo xuất **từng tháng** ra CSV/PDF. Cài đặt → Dữ liệu → **"Xuất toàn bộ giao dịch ra Excel (CSV)"** xuất mọi giao dịch từ trước tới nay (cùng định dạng, bỏ giao dịch đã ẩn). Khoản vay, ngân sách, lời nhắc không có trong file này; muốn mang hết dữ liệu thì dùng Sao lưu (nhóm 8). |
 | 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
 | 6 | Chọn theme và màu theo sở thích | ✅ | `feat/settings`. Cài đặt → Màu chủ đạo: Xanh ngọc (mặc định), Xanh dương, Tím, Cam, Hồng, mỗi màu có bản sáng/tối riêng; áp dụng ngay cho mọi màn hình, nút, thanh điều hướng, thanh ngân sách. Kết hợp với Sáng/Tối/Theo máy. |
@@ -395,7 +397,7 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 
 **Chưa làm:** nhắc qua email/SMS. Kiểu `DEBT` của `reminders` không có trên form, vì khoản vay đã tự nhắc theo hạn trả. Ngày thanh toán luôn là hôm nay.
 
-### Bước 8 — **Đăng nhập Firebase** (email + mật khẩu, số điện thoại + OTP) · ✅ đã commit trên `feat/firebase-auth` (`63688b2`), chưa PR
+### Bước 8 — **Đăng nhập Firebase** (email + mật khẩu, số điện thoại + OTP) · ✅ đã merge vào `dev` (PR #21, #22)
 
 Chia 2 PR: PR này **chỉ đăng nhập**; đồng bộ dữ liệu lên Firestore là PR sau. Không đăng nhập thì app vẫn chạy offline như cũ.
 
@@ -410,9 +412,42 @@ Chia 2 PR: PR này **chỉ đăng nhập**; đồng bộ dữ liệu lên Firest
 **Còn lại:**
 1. [x] Firebase console: bật Email/Password và Phone; thêm SHA-1 và SHA-256 của khóa debug vào app Android; thêm số điện thoại test; **Authentication → Settings → SMS region policy: cho phép Vietnam** (thiếu bước này thì gửi mã báo "Không đăng nhập được", log ghi `SMS unable to be sent until this region enabled`). Gói Spark gửi được 10 SMS thật/ngày, số test không tính.
 2. [ ] Test tay: ~~đăng nhập bằng số test~~ ✅, ~~tạo tài khoản email~~ ✅; còn đăng xuất rồi đăng nhập lại, sai mật khẩu, quên mật khẩu, thử 1 lần với số thật.
-3. [x] Commit (gồm cả `app/google-services.json`). [ ] Push, PR vào `dev`. Báo partner: build có thêm Firebase, cần sync Gradle.
+3. [x] Commit (gồm cả `app/google-services.json`), push, PR vào `dev` (PR #21, #22). [ ] Báo partner: build có thêm Firebase, cần sync Gradle.
 
-**Chưa làm:** đồng bộ dữ liệu. Xoay màn hình đúng lúc đang gửi SMS thì phải bấm gửi lại (có comment `shortcut:`). Chưa xác minh email sau khi tạo tài khoản. Bản release cần thêm SHA của khóa ký release vào Firebase.
+**Chưa làm:** Xoay màn hình đúng lúc đang gửi SMS thì phải bấm gửi lại (có comment `shortcut:`). Chưa xác minh email sau khi tạo tài khoản. Bản release cần thêm SHA của khóa ký release vào Firebase.
+
+### Bước 9 — **Đồng bộ dữ liệu lên Firestore** · ✅ code xong trên `feat/firestore-sync`, chưa commit
+
+Cách làm ghi ở `docs/data-model.md`, mục 3.1. Không đổi database (đã có UUID, `updatedAt`, `isDeleted` từ bước 0).
+
+| Phần | Nội dung |
+|---|---|
+| Thư viện | `firebase-firestore` (cùng BoM 35.2.0). Gói Spark miễn phí: 50.000 lượt đọc, 20.000 lượt ghi mỗi ngày. |
+| `data/sync/SyncStore` | Phần database: đọc các dòng đổi sau một mốc thành `Map`, ghi dòng từ mây nếu `updatedAt` mới hơn (dùng UPDATE, không dùng INSERT OR REPLACE vì REPLACE xóa dòng cũ và kéo theo xóa thẻ). Danh sách thẻ đi kèm giao dịch (`tagIds`). |
+| `data/sync/CloudSync` | Phần mạng: kéo về theo `syncedAt` của server (không phụ thuộc giờ trên điện thoại), mốc riêng cho từng bảng; đẩy lên theo lô 500; chờ tối đa 60 giây để không treo khi mất mạng. Chạy trên luồng riêng, không chặn luồng database. |
+| Giao diện | Cài đặt → Tài khoản: "Đồng bộ lần cuối: …" và nút **Đồng bộ ngay**. Tự đồng bộ khi mở app và ngay sau khi đăng nhập. |
+| Sửa nhỏ | `TagRepository.detach` cập nhật `updatedAt` của giao dịch (`TagDao.touchTransaction`), để việc gỡ thẻ cũng được đồng bộ. |
+
+**Kiểm tra:** build, lint, unit test qua; Trên điện thoại: `SyncStoreTest` (4 test: hai database trong bộ nhớ đóng vai hai máy) và `RepositoryTest` (13 test) đều qua. Đồng bộ thật với tài khoản email: lần đầu đẩy 2 thẻ, 3 giao dịch, 5 ngân sách, 1 lời nhắc lên Firestore; lần hai kéo về đúng các bảng đó (mốc `syncedAt` của server tăng), Cài đặt hiện "Đồng bộ lần cuối".
+
+**Còn lại:**
+1. [x] Firebase console → **Firestore Database → Create database** (chọn vùng `asia-southeast1`, chế độ production), rồi tab **Rules** dán rule chỉ cho mỗi người đọc/ghi dữ liệu của mình (xem dưới), **Publish**.
+2. [x] Chạy `SyncStoreTest` trên điện thoại bằng `am instrument` (không dùng `connectedAndroidTest`).
+3. [ ] Test tay (đã xong đẩy lên và kéo về trên một máy; kéo về được thử bằng cách sửa document trong console rồi xóa mốc `pull_<uid>_transactions_*` trong `shared_prefs/sync.xml`, vì sửa tay trong console **không** đổi `syncedAt` nên app không thấy; máy thật đẩy lên thì luôn có `syncedAt` mới). Còn thử với máy thứ hai: máy A đăng nhập, thêm giao dịch có thẻ, bấm Đồng bộ ngay; máy B (hoặc máy ảo) đăng nhập cùng tài khoản → thấy giao dịch đó; sửa/xóa ở B, đồng bộ, rồi đồng bộ ở A → A đổi theo. Xem dữ liệu trong Firestore console.
+4. [ ] Commit, push, PR vào `dev`.
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+**Chưa làm / giới hạn:** dữ liệu trên máy luôn thuộc người đang đăng nhập: đăng xuất rồi đăng nhập tài khoản khác thì dữ liệu trên máy được đẩy lên cả tài khoản đó. Khôi phục từ file sao lưu không xóa bản trên mây, dòng nào trên mây mới hơn sẽ kéo về đè lại. Một dòng mây thiếu danh mục cha thì bị bỏ qua (có comment `shortcut:`). Hai máy lệch giờ nhiều thì "bản sửa sau thắng" so theo giờ của từng máy.
 
 ### Thứ tự sau đó
 
@@ -425,7 +460,7 @@ Chia 2 PR: PR này **chỉ đăng nhập**; đồng bộ dữ liệu lên Firest
 | 4 | Nợ & khoản vay (**issue mới**) · ✅ code xong | Bạn | Xem bước 6. Database version 3. |
 | 5 | #18 Nhắc thanh toán · ✅ code xong | Bạn | Xem bước 7. Database version 4. |
 | 3b | Cài đặt & bảo mật (**issue mới**) · ✅ dark mode, khóa app, sao lưu/khôi phục, màu chủ đạo, xuất toàn bộ xong | Bạn | Xem bước 5, 6, 7. Ngôn ngữ Anh để sau vì đụng chuỗi trong file của partner. |
-| 7 | Đồng bộ Firebase + sao lưu (**issue mới**) · 🟡 đăng nhập xong | Bạn | Xem bước 8. PR sau: đẩy dữ liệu lên Firestore theo `users/{uid}/...`, bản có `updatedAt` mới hơn thắng. |
+| 7 | Đồng bộ Firebase + sao lưu (**issue mới**) · ✅ code xong | Bạn | Xem bước 8 và 9. |
 | 8 | Nhóm/chia tiền, chia sẻ ngân sách, chatbot AI (vẫn thuộc phần II) | | Cần đồng bộ online trước. |
 | 9 | **Phần III – mở rộng** (AI dự đoán, OCR, 50/30/20, đầu tư, liên kết ngân hàng) | | ⏸️ Chỉ làm sau khi phần II xong. Xem bảng ở mục 3, phần III. |
 

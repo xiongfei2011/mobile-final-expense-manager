@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.example.expensemanager.data.sync.CloudSync;
 import com.example.expensemanager.ui.reminder.DailyReminder;
 import com.example.expensemanager.ui.settings.AppLock;
 import com.example.expensemanager.ui.settings.AppSettings;
@@ -21,6 +22,7 @@ public class ExpenseApp extends Application {
         AppCompatDelegate.setDefaultNightMode(AppSettings.nightMode(this));
         AppLock.install(this);
         DailyReminder.schedule(this);
+        CloudSync.syncNow(this, null); // does nothing until someone signs in
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityPreCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {

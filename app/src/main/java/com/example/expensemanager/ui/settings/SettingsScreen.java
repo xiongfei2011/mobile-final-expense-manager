@@ -23,14 +23,19 @@ import androidx.lifecycle.LifecycleOwner;
 
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
+import com.example.expensemanager.data.repository.RepositoryCallback;
+import com.example.expensemanager.data.sync.CloudSync;
 import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.report.ReportExporter;
 import com.example.expensemanager.util.AppExecutors;
+import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.io.File;
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 
 /**
  * The Settings screen. Created once in MainActivity.onCreate; {@link #bind} runs each time its
@@ -69,8 +74,19 @@ public class SettingsScreen {
     public void bind(View root) {
         TextView accountStatus = root.findViewById(R.id.settings_account_status);
         Button accountAction = root.findViewById(R.id.settings_account_action);
+        TextView syncStatus = root.findViewById(R.id.settings_sync_status);
+        Button sync = root.findViewById(R.id.settings_sync);
+        sync.setOnClickListener(v -> syncNow(syncStatus, sync));
         // Called at once with the current account, then after every sign-in and sign-out.
-        accountListener = auth -> showAccount(auth.getCurrentUser(), accountStatus, accountAction);
+        accountListener = auth -> {
+            FirebaseUser user = auth.getCurrentUser();
+            showAccount(user, accountStatus, accountAction);
+            syncStatus.setVisibility(user != null ? View.VISIBLE : View.GONE);
+            sync.setVisibility(user != null ? View.VISIBLE : View.GONE);
+            if (user != null) {
+                showLastSync(user, syncStatus);
+            }
+        };
         FirebaseAuth.getInstance().addAuthStateListener(accountListener);
 
         RadioGroup theme = root.findViewById(R.id.settings_theme);
@@ -130,6 +146,41 @@ public class SettingsScreen {
             FirebaseAuth.getInstance().signOut();
             Toast.makeText(activity, R.string.settings_signed_out, Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void syncNow(TextView status, Button sync) {
+        sync.setEnabled(false);
+        sync.setText(R.string.settings_syncing);
+        CloudSync.syncNow(activity, new RepositoryCallback<Integer>() {
+            @Override
+            public void onSuccess(Integer pulled) {
+                done();
+                Toast.makeText(activity, activity.getString(R.string.settings_sync_done, pulled),
+                        Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                done();
+                Toast.makeText(activity, R.string.settings_sync_failed, Toast.LENGTH_LONG).show();
+            }
+
+            private void done() {
+                sync.setEnabled(true);
+                sync.setText(R.string.settings_sync);
+                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                if (user != null) {
+                    showLastSync(user, status);
+                }
+            }
+        });
+    }
+
+    private void showLastSync(FirebaseUser user, TextView status) {
+        long last = CloudSync.lastSyncedAt(activity, user.getUid());
+        status.setText(last == 0 ? activity.getString(R.string.settings_sync_never)
+                : activity.getString(R.string.settings_sync_last, DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy")
+                .withZone(DateRanges.ZONE).format(Instant.ofEpochMilli(last))));
     }
 
     private void backup() {

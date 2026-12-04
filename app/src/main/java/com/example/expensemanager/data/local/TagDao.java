@@ -34,6 +34,10 @@ public interface TagDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     void attach(TransactionTagEntity link);
 
+    /** transaction_tags has no updatedAt; the transaction's tells the sync that its tags changed. */
+    @Query("UPDATE transactions SET updatedAt = :now WHERE id = :transactionId")
+    void touchTransaction(String transactionId, long now);
+
     @Query("DELETE FROM transaction_tags WHERE transactionId = :transactionId AND tagId = :tagId")
     void detach(String transactionId, String tagId);
 

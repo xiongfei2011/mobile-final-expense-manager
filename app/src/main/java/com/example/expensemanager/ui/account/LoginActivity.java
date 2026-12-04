@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.os.BundleCompat;
 
 import com.example.expensemanager.R;
+import com.example.expensemanager.data.sync.CloudSync;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputLayout;
@@ -63,6 +64,7 @@ public class LoginActivity extends AppCompatActivity {
     private final FirebaseAuth.AuthStateListener onSignedIn = firebaseAuth -> {
         if (firebaseAuth.getCurrentUser() != null) {
             Toast.makeText(this, R.string.login_done, Toast.LENGTH_SHORT).show();
+            CloudSync.syncNow(this, null); // pulls the account's data onto this phone right away
             finish();
         }
     };
