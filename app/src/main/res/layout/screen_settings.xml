@@ -16,6 +16,43 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:accessibilityHeading="true"
+            android:text="@string/settings_account" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium">
+
+                <TextView
+                    android:id="@+id/settings_account_status"
+                    style="@style/TextAppearance.ExpenseManager.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_account_signed_out" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_account_action"
+                    style="@style/Widget.ExpenseManager.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:text="@string/settings_sign_in" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
             android:text="@string/settings_appearance" />
 
         <com.google.android.material.card.MaterialCardView

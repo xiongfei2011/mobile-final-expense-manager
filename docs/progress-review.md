@@ -21,6 +21,8 @@
 >
 > **Cập nhật 04/12/2026 (lần 9):** vẫn trên `feat/settings` (**chưa commit**): **Nhắc thanh toán định kỳ** (#18), **chọn màu chủ đạo** trong Cài đặt, **xuất toàn bộ giao dịch** ra CSV. Database lên **version 4** (thêm bảng `reminders`, AutoMigration 3→4). Trên điện thoại: dữ liệu thật đã lên v4 không lỗi, 26 test trên máy (`ReminderRepositoryTest`, `DailyReminderTest`, `DebtRepositoryTest`, `DatabaseBackupTest`, `MigrationTest`, `RepositoryTest`) đều qua. Đã test tay: lời nhắc và "Đã thanh toán", màu chủ đạo ở chế độ sáng và tối, xuất toàn bộ mở bằng Excel.
 >
+> **Cập nhật 04/12/2026 (lần 10):** nhánh trước đã merge vào `dev` qua PR #20. Làm **đăng nhập Firebase** trên nhánh `feat/firebase-auth` (**chưa commit**): email + mật khẩu và số điện thoại + OTP, mục **Tài khoản** trong Cài đặt. Chưa đồng bộ dữ liệu, không đổi database. Xem mục 5, bước 8.
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -116,7 +118,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ✅ | Tab Báo cáo chọn được tháng bất kỳ, có tổng thu/chi/số dư. Nút "Xuất CSV" (UTF-8 có BOM, Excel mở không lỗi font) và "Xuất PDF" (A4, tự sang trang) mở bảng chia sẻ để gửi qua Gmail, Drive, Zalo… Giao dịch đã ẩn không có trong file xuất. |
 | 3 | Nhận xét, gợi ý cải thiện tài chính dựa trên thu chi | ✅ | `feat/report-insights`. Thẻ "Nhận xét" ở tab Báo cáo và mục "Nhận xét" trong PDF: chi tăng/giảm bao nhiêu % so với tháng trước, danh mục tăng chi nhiều nhất, tỷ lệ để dành so với mức 20% (hoặc cảnh báo chi nhiều hơn thu, kèm gợi ý giảm ở danh mục chi nhiều nhất). Quy tắc cố định, không dùng AI. |
 | 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ✅ | #18, `feat/settings`. Màn hình Nhắc thanh toán (tab Thêm): hóa đơn, thẻ tín dụng, trả góp; số tiền dự kiến, danh mục, ngày đến hạn, lặp Không/Hằng tháng/Hằng năm. **Thông báo mỗi sáng 8h** cho khoản còn ≤ 3 ngày đến hạn hoặc quá hạn. Bấm **"Đã thanh toán"** → nhập số tiền thật → tạo khoản chi, lời nhắc chuyển sang kỳ sau (hoặc tắt nếu không lặp), có kiểm tra ngân sách. **Chưa có email/SMS** vì cần tài khoản có địa chỉ (đăng nhập Firebase). |
-| 5 | Đồng bộ Google/Firebase | ❌ | **Chưa có issue.** |
+| 5 | Đồng bộ Google/Firebase | 🟡 | `feat/firebase-auth`: mới có **đăng nhập** Firebase (bước 8). Chưa đẩy dữ liệu lên Firestore. **Chưa có issue.** |
 | 5 | Xuất dữ liệu PDF/Excel | ✅ | Tab Báo cáo xuất **từng tháng** ra CSV/PDF. Cài đặt → Dữ liệu → **"Xuất toàn bộ giao dịch ra Excel (CSV)"** xuất mọi giao dịch từ trước tới nay (cùng định dạng, bỏ giao dịch đã ẩn). Khoản vay, ngân sách, lời nhắc không có trong file này; muốn mang hết dữ liệu thì dùng Sao lưu (nhóm 8). |
 | 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
 | 6 | Chọn theme và màu theo sở thích | ✅ | `feat/settings`. Cài đặt → Màu chủ đạo: Xanh ngọc (mặc định), Xanh dương, Tím, Cam, Hồng, mỗi màu có bản sáng/tối riêng; áp dụng ngay cho mọi màn hình, nút, thanh điều hướng, thanh ngân sách. Kết hợp với Sáng/Tối/Theo máy. |
@@ -127,7 +129,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 7 | Chia sẻ ngân sách với gia đình, bạn bè | ❌ | Cần đồng bộ online (Firebase, nhóm 5) trước. |
 | 7 | Chatbot AI | ❌ | |
 | 8 | Vân tay/Face ID, khóa app | ✅ | `feat/settings`. Cài đặt → Bảo mật: khóa bằng vân tay, khuôn mặt hoặc mã PIN/hình vẽ của máy; hỏi khi mở app và khi quay lại từ nền, nội dung bị ẩn tới khi mở khóa. Bật/tắt khóa cũng phải xác thực. |
-| 8 | Xác thực OTP | ❌ | Cần đăng nhập Firebase (gộp với đồng bộ). |
+| 8 | Xác thực OTP | ✅ | `feat/firebase-auth`. Cài đặt → Tài khoản → Đăng nhập → tab "Số điện thoại": nhập số (0912…, tự đổi sang +84), nhận mã OTP qua SMS, nhập 6 số để đăng nhập; có "Gửi lại mã". Cùng màn hình có đăng nhập/tạo tài khoản bằng email + mật khẩu và quên mật khẩu. |
 | 8 | Ẩn giao dịch riêng tư | 🟡 | Cột `isHidden` đã có lại trong `TransactionEntity`, danh sách đã lọc bỏ. Chưa có nút ẩn/hiện. |
 | 8 | Sao lưu và khôi phục | ✅ | `feat/settings`. Cài đặt → Dữ liệu: "Sao lưu dữ liệu" tạo một file `.db` (gồm mọi thay đổi mới nhất) và mở bảng chia sẻ để gửi lên Drive, mail…; "Khôi phục" chọn file, hỏi xác nhận vì dữ liệu hiện tại bị thay, chỉ nhận bản sao lưu của app này với version không mới hơn app (bản cũ được tự nâng cấp), rồi khởi động lại app. Sao lưu lên mây tự động thuộc phần đồng bộ (nhóm 5). |
 
@@ -393,6 +395,25 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 
 **Chưa làm:** nhắc qua email/SMS. Kiểu `DEBT` của `reminders` không có trên form, vì khoản vay đã tự nhắc theo hạn trả. Ngày thanh toán luôn là hôm nay.
 
+### Bước 8 — **Đăng nhập Firebase** (email + mật khẩu, số điện thoại + OTP) · ✅ code xong trên `feat/firebase-auth`, chưa commit
+
+Chia 2 PR: PR này **chỉ đăng nhập**; đồng bộ dữ liệu lên Firestore là PR sau. Không đăng nhập thì app vẫn chạy offline như cũ.
+
+| Phần | Nội dung |
+|---|---|
+| Thêm Firebase vào build | `libs.versions.toml`: Firebase BoM 35.2.0, `firebase-auth`, plugin `google-services` 4.6.0. `app/google-services.json` (project `expense-manager-2b37d`). |
+| Màn hình đăng nhập | `ui/account/LoginActivity` + `activity_login.xml`. Tab Email: Đăng nhập, Tạo tài khoản mới, Quên mật khẩu. Tab Số điện thoại: Gửi mã OTP, nhập mã, Xác nhận, Gửi lại mã. Lỗi Firebase đổi thành câu tiếng Việt (sai mật khẩu, email đã có tài khoản, mật khẩu yếu, mã OTP sai/hết hạn, thử quá nhiều lần, mất mạng). Đăng nhập xong tự đóng màn hình. |
+| Mục Tài khoản trong Cài đặt | Hiện "Chưa đăng nhập" hoặc email/số điện thoại đang đăng nhập; nút Đăng nhập / Đăng xuất. Đăng xuất không xóa dữ liệu trên máy. |
+
+**Kiểm tra:** build, lint, unit test (`LoginActivityTest`: chuẩn hóa số điện thoại) qua. Trên điện thoại: mục Tài khoản hiện đúng khi chưa đăng nhập. Phần bấm đăng nhập phải test tay vì MIUI chặn thao tác giả lập.
+
+**Còn lại:**
+1. [x] Firebase console: bật Email/Password và Phone; thêm SHA-1 và SHA-256 của khóa debug vào app Android; thêm số điện thoại test; **Authentication → Settings → SMS region policy: cho phép Vietnam** (thiếu bước này thì gửi mã báo "Không đăng nhập được", log ghi `SMS unable to be sent until this region enabled`). Gói Spark gửi được 10 SMS thật/ngày, số test không tính.
+2. [ ] Test tay: tạo tài khoản email, đăng xuất, đăng nhập lại, quên mật khẩu, đăng nhập bằng số test và số thật.
+3. [ ] Commit (gồm cả `app/google-services.json`), push, PR vào `dev`. Báo partner: build có thêm Firebase, cần sync Gradle.
+
+**Chưa làm:** đồng bộ dữ liệu. Xoay màn hình đúng lúc đang gửi SMS thì phải bấm gửi lại (có comment `shortcut:`). Chưa xác minh email sau khi tạo tài khoản. Bản release cần thêm SHA của khóa ký release vào Firebase.
+
 ### Thứ tự sau đó
 
 | Thứ tự | Issue | Ai | Vì sao |
@@ -404,7 +425,7 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 | 4 | Nợ & khoản vay (**issue mới**) · ✅ code xong | Bạn | Xem bước 6. Database version 3. |
 | 5 | #18 Nhắc thanh toán · ✅ code xong | Bạn | Xem bước 7. Database version 4. |
 | 3b | Cài đặt & bảo mật (**issue mới**) · ✅ dark mode, khóa app, sao lưu/khôi phục, màu chủ đạo, xuất toàn bộ xong | Bạn | Xem bước 5, 6, 7. Ngôn ngữ Anh để sau vì đụng chuỗi trong file của partner. |
-| 7 | Đồng bộ Firebase + sao lưu (**issue mới**) | | Tốn công nhất. Cần UUID (đã có sau bước 0). |
+| 7 | Đồng bộ Firebase + sao lưu (**issue mới**) · 🟡 đăng nhập xong | Bạn | Xem bước 8. PR sau: đẩy dữ liệu lên Firestore theo `users/{uid}/...`, bản có `updatedAt` mới hơn thắng. |
 | 8 | Nhóm/chia tiền, chia sẻ ngân sách, chatbot AI (vẫn thuộc phần II) | | Cần đồng bộ online trước. |
 | 9 | **Phần III – mở rộng** (AI dự đoán, OCR, 50/30/20, đầu tư, liên kết ngân hàng) | | ⏸️ Chỉ làm sau khi phần II xong. Xem bảng ở mục 3, phần III. |
 

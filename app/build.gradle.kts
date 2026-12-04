@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // Reads app/google-services.json (project expense-manager-2b37d).
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -61,6 +63,10 @@ dependencies {
     // App lock: fingerprint/face/screen lock prompt, and knowing when the whole app goes to the background
     implementation(libs.biometric)
     implementation(libs.lifecycle.process)
+
+    // Sign-in with email and password or a phone number and SMS code. The BoM picks matching versions.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
 
     // Testing
     testImplementation(libs.junit)
