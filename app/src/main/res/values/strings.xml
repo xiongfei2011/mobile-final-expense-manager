@@ -117,6 +117,41 @@
     <string name="report_pdf_transactions">Giao dịch</string>
     <string name="report_pdf_hidden_note">Tổng có tính giao dịch đã ẩn; danh sách không liệt kê chúng.</string>
 
+    <string name="debt_add">Thêm khoản vay</string>
+    <string name="debt_edit">Sửa khoản vay</string>
+    <string name="debt_borrow">Đi vay</string>
+    <string name="debt_lend">Cho vay</string>
+    <string name="debt_person_hint">Tên người vay hoặc cho vay</string>
+    <string name="debt_amount_hint">Tiền gốc (VND)</string>
+    <string name="debt_rate_hint">Lãi suất %/năm (bỏ trống nếu không lãi)</string>
+    <string name="debt_start_hint">Ngày vay</string>
+    <string name="debt_due_hint">Hạn trả (không bắt buộc)</string>
+    <string name="debt_note_hint">Ghi chú</string>
+    <string name="debt_no_due">Không có hạn</string>
+    <string name="debt_saved">Đã lưu khoản vay</string>
+    <string name="debt_deleted">Đã xóa khoản vay</string>
+    <string name="debt_delete_message">Xóa khoản vay với %1$s? Các lần trả và giao dịch tiền lãi của khoản này cũng bị xóa.</string>
+    <string name="debt_summary">Còn phải trả %1$s · Còn phải thu %2$s</string>
+    <string name="debt_title_borrow">Vay %1$s</string>
+    <string name="debt_title_lend">Cho %1$s vay</string>
+    <string name="debt_paid_of">Đã trả %1$s / %2$s</string>
+    <string name="debt_remaining">Còn %1$s</string>
+    <string name="debt_due">Hạn trả %1$s</string>
+    <string name="debt_overdue">Quá hạn từ %1$s</string>
+    <string name="debt_done">Đã xong</string>
+    <string name="debt_pay">Trả nợ</string>
+    <string name="debt_collect">Thu nợ</string>
+    <string name="debt_pay_info">Còn lại %1$s. Lãi gợi ý tính đến hôm nay theo %2$s%%/năm, có thể sửa.</string>
+    <string name="debt_pay_principal_hint">Tiền gốc lần này (VND)</string>
+    <string name="debt_pay_interest_hint">Tiền lãi lần này (VND)</string>
+    <string name="debt_pay_interest_note">Tiền lãi được ghi thành giao dịch "Lãi vay" hoặc "Lãi cho vay". Tiền gốc không tính vào thu chi.</string>
+    <string name="debt_paid">Đã ghi lần trả</string>
+    <string name="debt_history">Lịch sử trả</string>
+    <string name="debt_history_line">%1$s · gốc %2$s · lãi %3$s</string>
+    <string name="debt_channel_name">Nhắc hạn trả nợ</string>
+    <string name="debt_reminder_title">Khoản vay sắp đến hạn hoặc quá hạn: %1$d</string>
+    <string name="debt_reminder_line">%1$s: còn %2$s, hạn %3$s</string>
+
     <string name="settings_appearance">Giao diện</string>
     <string name="settings_theme_system">Theo máy</string>
     <string name="settings_theme_light">Sáng</string>
@@ -126,6 +161,14 @@
     <string name="settings_app_lock_label">Khóa ứng dụng bằng vân tay, khuôn mặt hoặc mã khóa màn hình</string>
     <string name="settings_app_lock_unavailable">Máy chưa cài khóa màn hình (mã PIN, hình vẽ, vân tay hoặc khuôn mặt). Hãy cài trong Cài đặt của điện thoại rồi bật lại.</string>
     <string name="settings_app_lock_confirm">Xác thực để thay đổi khóa ứng dụng</string>
+    <string name="settings_data">Dữ liệu</string>
+    <string name="settings_data_hint">Sao lưu ra một file rồi gửi lên Drive, mail… để chuyển sang máy khác hoặc lấy lại khi cài lại ứng dụng.</string>
+    <string name="settings_backup">Sao lưu dữ liệu</string>
+    <string name="settings_backup_failed">Không sao lưu được dữ liệu</string>
+    <string name="settings_restore">Khôi phục từ file sao lưu</string>
+    <string name="settings_restore_message">Toàn bộ dữ liệu hiện tại sẽ bị thay bằng dữ liệu trong file và không lấy lại được. Ứng dụng sẽ khởi động lại.</string>
+    <string name="settings_restore_confirm">Khôi phục</string>
+    <string name="settings_restore_invalid">File này không phải bản sao lưu của ứng dụng hoặc từ phiên bản mới hơn</string>
     <string name="app_lock_title">Quản lý chi tiêu đang khóa</string>
     <string name="app_lock_subtitle">Xác thực để xem dữ liệu thu chi</string>
 </resources>

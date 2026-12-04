@@ -72,5 +72,36 @@
                 android:padding="@dimen/space_medium"
                 android:text="@string/settings_app_lock_label" />
         </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_data" />
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_data_hint" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_backup"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_backup" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_restore"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_restore" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
