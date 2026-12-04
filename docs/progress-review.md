@@ -31,6 +31,8 @@
 >
 > **Cập nhật 04/12/2026 (lần 14):** làm **ngân sách chung** trên nhánh `feat/shared-budget` (tạo từ `dev`, **chưa commit**): Thêm → Ngân sách chung; tạo ngân sách tháng, mời bằng mã, mọi thành viên thấy số đã chi, thêm/xóa khoản chi, cảnh báo 80%/100%. Lưu trên Firestore, rule ở `firestore.rules` (đã publish). Trên điện thoại: `SharedBudgetRepositoryTest` qua với Firestore thật (cả phần rule chặn). Xem mục 5, bước 10.
 >
+> **Cập nhật 04/12/2026 (lần 15):** ngân sách chung đã merge (PR #26). Làm **trợ lý chi tiêu (chatbot)** trên nhánh `feat/chatbot` (**chưa commit**): Thêm → Trợ lý chi tiêu; hỏi bằng tiếng Việt (có dấu hay không đều được) về chi tiêu, thu nhập, số dư, danh mục tốn nhất, so với tháng trước, ngân sách, khoản vay, lời khuyên; trả lời từ dữ liệu trên máy, không cần mạng hay API key. Không đổi database. Xem mục 5, bước 11.
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -39,9 +41,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24), **chế độ offline tự đồng bộ lại khi có mạng**, **ngân sách chung với gia đình, bạn bè** (`feat/shared-budget`, chưa commit). Phần II xong khoảng **81%** (21 ✅, 2 🟡, 4 ❌ trên 27 mục). |
-| **Làm gì ngay** | 1) Push `dev` (commit offline), commit + push `feat/shared-budget`, mở PR vào `dev`; thử ngân sách chung với tài khoản thứ hai (bước 10). Thử tay thêm giao dịch USD và đổi tiền tệ hiển thị (bản v5 đã cài trên điện thoại). 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
-| **Issue tiếp theo của bạn** | Chatbot AI (nhóm 7) chưa ai nhận: bản trả lời từ dữ liệu trên máy (không cần API key) là vừa sức. Partner còn #5 (sửa/xóa giao dịch). |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24), **chế độ offline tự đồng bộ lại khi có mạng**, **ngân sách chung với gia đình, bạn bè** (PR #26), **trợ lý chi tiêu (chatbot)** (`feat/chatbot`, chưa commit). Phần II xong khoảng **85%** (22 ✅, 2 🟡, 3 ❌ trên 27 mục). |
+| **Làm gì ngay** | 1) Commit + push `feat/chatbot`, mở PR vào `dev`; hỏi thử vài câu trong Thêm → Trợ lý chi tiêu (bước 11). Thử ngân sách chung với tài khoản thứ hai (bước 10). Thử tay thêm giao dịch USD và đổi tiền tệ hiển thị (bản v5 đã cài trên điện thoại). 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
+| **Issue tiếp theo của bạn** | **Quản lý tài chính nhóm, chia tiền** (nhóm 7): dùng lại cách làm của ngân sách chung (Firestore, mời bằng mã). Sau khi #5 merge: nút ẩn giao dịch, nhập bằng giọng nói, cuối cùng đa ngôn ngữ. |
 
 ---
 
@@ -135,7 +137,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 6 | Nhập bằng giọng nói | ❌ | |
 | 7 | Quản lý tài chính nhóm, chia tiền | ❌ | Thiết kế bảng có trong tài liệu. |
 | 7 | Chia sẻ ngân sách với gia đình, bạn bè | ✅ | `feat/shared-budget`, bước 10. Ngân sách tháng trên Firestore, mời bằng mã qua bảng chia sẻ, thành viên cùng thêm khoản chi và thấy tiến độ, cảnh báo 80%/100%. |
-| 7 | Chatbot AI | ❌ | |
+| 7 | Chatbot AI | ✅ | `feat/chatbot`, bước 11. Trợ lý trả lời theo từ khóa từ dữ liệu trên máy (không gọi dịch vụ AI): chi/thu/số dư theo tháng hoặc danh mục, top danh mục, so với tháng trước, ngân sách, khoản vay, lời khuyên. |
 | 8 | Vân tay/Face ID, khóa app | ✅ | `feat/settings`. Cài đặt → Bảo mật: khóa bằng vân tay, khuôn mặt hoặc mã PIN/hình vẽ của máy; hỏi khi mở app và khi quay lại từ nền, nội dung bị ẩn tới khi mở khóa. Bật/tắt khóa cũng phải xác thực. |
 | 8 | Xác thực OTP | ✅ | `feat/firebase-auth`. Cài đặt → Tài khoản → Đăng nhập → tab "Số điện thoại": nhập số (0912…, tự đổi sang +84), nhận mã OTP qua SMS, nhập 6 số để đăng nhập; có "Gửi lại mã". Cùng màn hình có đăng nhập/tạo tài khoản bằng email + mật khẩu và quên mật khẩu. |
 | 8 | Ẩn giao dịch riêng tư | 🟡 | Cột `isHidden` đã có lại trong `TransactionEntity`, danh sách đã lọc bỏ. Chưa có nút ẩn/hiện. |
@@ -455,7 +457,7 @@ service cloud.firestore {
 
 **Chưa làm / giới hạn:** dữ liệu trên máy luôn thuộc người đang đăng nhập: đăng xuất rồi đăng nhập tài khoản khác thì dữ liệu trên máy được đẩy lên cả tài khoản đó. Khôi phục từ file sao lưu không xóa bản trên mây, dòng nào trên mây mới hơn sẽ kéo về đè lại. Một dòng mây thiếu danh mục cha thì bị bỏ qua (có comment `shortcut:`). Hai máy lệch giờ nhiều thì "bản sửa sau thắng" so theo giờ của từng máy. App chưa chặn `updatedAt` ở tương lai: một dòng có `updatedAt` quá lớn sẽ thắng mọi lần sửa sau. Đã gặp khi sửa tay trong console (gõ thừa chữ số, ra năm 2343) và phải sửa lại trong database trên máy. **Không sửa `updatedAt` bằng tay trong console.**
 
-### Bước 10 — **Ngân sách chung với gia đình, bạn bè** · ✅ code xong trên `feat/shared-budget`, chưa commit
+### Bước 10 — **Ngân sách chung với gia đình, bạn bè** · ✅ đã merge (PR #26)
 
 Thiết kế ở `docs/data-model.md`, đoạn "Ngân sách chung" (mục 3.1). Không đổi database Room: ngân sách chung chỉ nằm trên Firestore.
 
@@ -471,9 +473,28 @@ Thiết kế ở `docs/data-model.md`, đoạn "Ngân sách chung" (mục 3.1). 
 1. [x] Publish `firestore.rules` trong Firebase console.
 2. [ ] Test tay trên giao diện (MIUI chặn bấm tự động): tạo ngân sách, thêm khoản chi, mời bằng mã.
 3. [ ] Tài khoản thứ hai (partner hoặc máy ảo) nhập mã → thấy cùng ngân sách; một người thêm khoản chi, người kia thấy số đã chi tăng ngay; rời; người tạo xóa.
-4. [ ] Commit, push, PR vào `dev`.
+4. [x] Commit, push, PR vào `dev` (PR #26).
 
 **Chưa làm / giới hạn:** khoản chi chung không tự thành giao dịch cá nhân (muốn tính vào chi tiêu riêng thì nhập thêm ở tab Giao dịch). Chỉ tính bằng VND. Thông báo cho người khác chỉ đến khi app của họ đang mở (đẩy thông báo khi app tắt cần Cloud Functions, gói trả phí). Thành viên có thể tự ghi `spent` sai qua API vì rule chỉ kiểm tra người ghi là thành viên (tin nhau trong gia đình, bạn bè). Hộp thoại nhập đóng khi xoay màn hình. Xóa ngân sách quá 500 khoản chi một lần sẽ lỗi (comment `shortcut:`).
+
+### Bước 11 — **Trợ lý chi tiêu (chatbot)** · ✅ code xong trên `feat/chatbot`, chưa commit
+
+Không đổi database, không cần mạng: đọc dữ liệu đã có bằng các truy vấn của tab Báo cáo, Ngân sách, Khoản vay.
+
+| Phần | Nội dung |
+|---|---|
+| `ui/chat/ChatBot` | Java thuần, có unit test. Bỏ dấu câu hỏi (dùng chung `CategorySuggester.normalize` của #7), khớp nguyên từ theo từ khóa, chọn ý định: chào/hướng dẫn, khoản vay, ngân sách, lời khuyên, so sánh, danh mục tốn nhất, số dư/tiết kiệm, thu nhập, chi tiêu (cả theo một danh mục). Hiểu "tháng này", "tháng trước", "tháng 10", "tháng 3/2025". Không hiểu thì trả lời danh sách câu hỏi mẫu. |
+| `ui/chat/ChatViewModel` | Giữ cuộc trò chuyện khi xoay màn hình, đổi tab. Mỗi câu hỏi đọc dữ liệu tháng được hỏi trên luồng nền: giao dịch 6 tháng (`MonthReport`), tiến độ ngân sách, khoản vay, nhận xét (`ReportInsights`). |
+| `ui/chat/ChatScreen` | Thêm → **Trợ lý chi tiêu**: bong bóng chat, ô nhập (Enter để gửi), hàng gợi ý câu hỏi bấm được. |
+
+**Kiểm tra:** build, lint, unit test (43, có `ChatBotTest`: tháng trong câu hỏi, chi/thu/số dư, một danh mục, top danh mục, so sánh, ngân sách, khoản vay, câu không hiểu) qua. Test bắt được một lỗi: "tiết kiệm được" và "kiếm được" bỏ dấu giống nhau nên bị hiểu là hỏi thu nhập, đã sửa thứ tự. Trên điện thoại: `ChatViewModelTest` (hỏi mọi câu gợi ý trên database thật, chỉ đọc) qua 2/2; màn hình mở được, hiện lời chào, câu hỏi mẫu và hàng gợi ý.
+
+**Còn lại:**
+1. [x] Chạy `ChatViewModelTest` bằng `am instrument`.
+2. [ ] Hỏi thử vài câu trên giao diện (MIUI chặn bấm tự động).
+3. [ ] Commit, push, PR vào `dev`.
+
+**Chưa làm / giới hạn:** không phải AI thật: câu hỏi ngoài các mẫu trên thì trả lời "chưa hiểu" kèm gợi ý. Chỉ tiếng Việt, câu trả lời viết trong code (khi làm #17 đa ngôn ngữ phải chuyển vào `strings.xml`). Số tiền luôn hiện bằng VND, không theo tiền tệ hiển thị. Chỉ nhận ra danh mục đã có chi trong tháng hoặc có ngân sách. Muốn trả lời tự nhiên hơn thì gọi API AI qua server trung gian (Cloud Functions, gói trả phí), không đặt API key trong app.
 
 ### Thứ tự sau đó
 

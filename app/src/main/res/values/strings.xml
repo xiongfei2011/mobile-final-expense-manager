@@ -331,4 +331,21 @@
     <string name="shared_budget_leave_message">Bạn sẽ không thấy "%1$s" nữa. Các khoản chi bạn đã thêm vẫn còn.</string>
     <string name="shared_budget_leave">Rời</string>
     <string name="shared_budget_done">Đã lưu</string>
+    <string name="title_chat">Trợ lý chi tiêu</string>
+    <string name="heading_chat">Trợ lý chi tiêu</string>
+    <string name="description_chat">Hỏi về thu chi, ngân sách, khoản vay bằng tiếng Việt.</string>
+    <string name="empty_chat_title">Chưa có câu hỏi</string>
+    <string name="empty_chat_message">Gõ câu hỏi hoặc chọn một gợi ý bên dưới.</string>
+    <string name="chat_hint">Hỏi về chi tiêu của bạn…</string>
+    <string name="chat_send">Gửi câu hỏi</string>
+    <string name="chat_greeting">Chào bạn! Mình trả lời từ dữ liệu trên máy này, không gửi đi đâu.</string>
+    <string name="chat_failed">Mình chưa đọc được dữ liệu, bạn thử lại nhé.</string>
+    <string-array name="chat_suggestions">
+        <item>Tháng này chi bao nhiêu?</item>
+        <item>Danh mục nào tốn nhất?</item>
+        <item>So với tháng trước thế nào?</item>
+        <item>Ngân sách còn bao nhiêu?</item>
+        <item>Mình đang nợ ai?</item>
+        <item>Có lời khuyên gì không?</item>
+    </string-array>
 </resources>
