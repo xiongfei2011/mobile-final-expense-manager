@@ -32,6 +32,7 @@ import com.example.expensemanager.data.repository.TagRepository;
 import com.example.expensemanager.data.repository.TransactionRepository;
 import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.DateRanges;
+import com.example.expensemanager.util.MoneyUtils;
 
 import org.junit.After;
 import org.junit.Before;
@@ -144,6 +145,21 @@ public class RepositoryTest {
         notConverted.awaitError();
 
         assertTrue(visibleInNovember().isEmpty());
+    }
+
+    @Test
+    public void foreignCurrencyTransactionKeepsOriginalAmountAndConvertedVnd() throws Exception {
+        TransactionEntity usd = transaction(TransactionType.EXPENSE, "sys_education", 2_000, NOV_3);
+        usd.currency = "USD";
+        usd.amountVnd = MoneyUtils.toVnd(usd.amount, usd.currency, "25400");
+        TransactionEntity saved = add(usd);
+
+        TransactionEntity reloaded = db.transactionDao().findById(saved.id);
+        assertNotNull(reloaded);
+        assertEquals("USD", reloaded.currency);
+        assertEquals(2_000, reloaded.amount);
+        assertEquals(508_000, reloaded.amountVnd);
+        assertEquals(508_000, total(TransactionType.EXPENSE));
     }
 
     @Test

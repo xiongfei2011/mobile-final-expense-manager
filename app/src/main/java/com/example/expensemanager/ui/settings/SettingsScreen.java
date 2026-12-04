@@ -5,8 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,18 +20,23 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
+import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.data.sync.CloudSync;
 import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.report.ReportExporter;
 import com.example.expensemanager.util.AppExecutors;
+import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
+import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -36,6 +44,8 @@ import com.google.firebase.auth.FirebaseUser;
 import java.io.File;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * The Settings screen. Created once in MainActivity.onCreate; {@link #bind} runs each time its
@@ -44,16 +54,25 @@ import java.time.format.DateTimeFormatter;
 public class SettingsScreen {
     private final AppCompatActivity activity;
     private final ActivityResultLauncher<String[]> pickBackup;
+    private final ExchangeRateRepository rateRepository;
+    private Map<String, ExchangeRateEntity> ratesByCurrency = new HashMap<>();
+    @Nullable
+    private View root;
     @Nullable
     private FirebaseAuth.AuthStateListener accountListener;
 
     public SettingsScreen(AppCompatActivity activity) {
         this.activity = activity;
+        this.rateRepository = ExchangeRateRepository.getInstance(activity);
         // Registered here because a launcher must exist before the activity starts.
         pickBackup = activity.registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) {
                 confirmRestore(uri);
             }
+        });
+        rateRepository.observeAll().observe(activity, rates -> {
+            ratesByCurrency = ExchangeRateRepository.toMap(rates);
+            renderRatesStatus();
         });
         // The listener holds this screen's views; MainActivity only unbinds when it switches screens.
         activity.getLifecycle().addObserver(new DefaultLifecycleObserver() {
@@ -65,13 +84,15 @@ public class SettingsScreen {
     }
 
     public void unbind() {
+        root = null;
         if (accountListener != null) {
             FirebaseAuth.getInstance().removeAuthStateListener(accountListener);
             accountListener = null;
         }
     }
 
-    public void bind(View root) {
+    public void bind(View screenRoot) {
+        root = screenRoot;
         TextView accountStatus = root.findViewById(R.id.settings_account_status);
         Button accountAction = root.findViewById(R.id.settings_account_action);
         TextView syncStatus = root.findViewById(R.id.settings_sync_status);
@@ -129,6 +150,91 @@ public class SettingsScreen {
         root.findViewById(R.id.settings_export_all).setOnClickListener(v -> ReportExporter.shareAll(activity));
         root.findViewById(R.id.settings_backup).setOnClickListener(v -> backup());
         root.findViewById(R.id.settings_restore).setOnClickListener(v -> pickBackup.launch(new String[]{"*/*"}));
+
+        Spinner currencySpinner = root.findViewById(R.id.settings_display_currency);
+        ArrayAdapter<String> currencyAdapter = new ArrayAdapter<>(
+                activity, android.R.layout.simple_spinner_dropdown_item, MoneyUtils.SUPPORTED_CURRENCIES);
+        currencySpinner.setAdapter(currencyAdapter);
+        String savedCurrency = AppSettings.displayCurrency(activity);
+        currencySpinner.setSelection(Math.max(0, MoneyUtils.SUPPORTED_CURRENCIES.indexOf(savedCurrency)));
+        currencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String chosen = MoneyUtils.SUPPORTED_CURRENCIES.get(position);
+                if (!chosen.equals(AppSettings.displayCurrency(activity))) {
+                    AppSettings.setDisplayCurrency(activity, chosen);
+                    renderRatesStatus();
+                    if (!MoneyUtils.VND.equals(chosen) && ratesByCurrency.get(chosen) == null) {
+                        rateRepository.refreshIfStale();
+                    }
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+
+        Button refreshRates = root.findViewById(R.id.settings_rates_refresh);
+        refreshRates.setOnClickListener(v -> refreshRatesNow(refreshRates));
+        renderRatesStatus();
+    }
+
+    private void refreshRatesNow(Button button) {
+        button.setEnabled(false);
+        button.setText(R.string.settings_rates_refreshing);
+        rateRepository.refreshNow(new RepositoryCallback<Long>() {
+            @Override
+            public void onSuccess(Long updatedAt) {
+                if (root != null) {
+                    button.setEnabled(true);
+                    button.setText(R.string.settings_rates_refresh);
+                    renderRatesStatus();
+                }
+                Toast.makeText(activity.getApplicationContext(), R.string.tx_rate_updated, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                if (root != null) {
+                    button.setEnabled(true);
+                    button.setText(R.string.settings_rates_refresh);
+                    renderRatesStatus();
+                }
+                Toast.makeText(activity.getApplicationContext(), R.string.tx_rate_update_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void renderRatesStatus() {
+        if (root == null) {
+            return;
+        }
+        TextView status = root.findViewById(R.id.settings_rates_status);
+        String displayCurrency = AppSettings.displayCurrency(activity);
+        ExchangeRateEntity selectedRate = ratesByCurrency.get(displayCurrency);
+        if (!MoneyUtils.VND.equals(displayCurrency) && selectedRate == null) {
+            status.setText(activity.getString(R.string.settings_rates_missing_selected, displayCurrency));
+            status.setTextColor(ContextCompat.getColor(activity, R.color.expense));
+            return;
+        }
+        long latest = 0;
+        for (ExchangeRateEntity rate : ratesByCurrency.values()) {
+            if (rate.updatedAt > latest) {
+                latest = rate.updatedAt;
+            }
+        }
+        if (latest == 0) {
+            status.setText(R.string.settings_rates_never);
+            status.setTextColor(ContextCompat.getColor(activity, R.color.on_surface_variant));
+            return;
+        }
+        String formatted = CurrencyFormatter.formatDate(latest);
+        boolean stale = (System.currentTimeMillis() - latest) > ExchangeRateRepository.STALE_AFTER_MS;
+        status.setText(activity.getString(stale ? R.string.settings_rates_stale : R.string.settings_rates_updated_at,
+                formatted));
+        status.setTextColor(ContextCompat.getColor(activity,
+                stale ? R.color.warning : R.color.on_surface_variant));
     }
 
     private void showAccount(@Nullable FirebaseUser user, TextView status, Button action) {

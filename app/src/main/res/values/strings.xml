@@ -255,4 +255,40 @@
     <string name="settings_restore_invalid">File này không phải bản sao lưu của ứng dụng hoặc từ phiên bản mới hơn</string>
     <string name="app_lock_title">Quản lý chi tiêu đang khóa</string>
     <string name="app_lock_subtitle">Xác thực để xem dữ liệu thu chi</string>
+
+    <string name="tx_type_expense">Chi tiêu</string>
+    <string name="tx_type_income">Thu nhập</string>
+    <string name="tx_amount_hint">Số tiền (%1$s)</string>
+    <string name="tx_amount_invalid_int">Số tiền phải là số nguyên lớn hơn 0</string>
+    <string name="tx_amount_invalid_decimal">Số tiền không hợp lệ (lớn hơn 0, tối đa %1$d số lẻ)</string>
+    <string name="tx_category_label">Danh mục</string>
+    <string name="tx_category_suggested_applied">Đã gợi ý: %1$s</string>
+    <string name="tx_category_suggested_tap">Gợi ý: %1$s · Chạm để chọn</string>
+    <string name="tx_note_hint">Ghi chú</string>
+    <string name="tx_currency_label">Tiền tệ</string>
+    <string name="tx_rate_loading">Đang tải tỷ giá %1$s…</string>
+    <string name="tx_rate_missing">Chưa có tỷ giá %1$s. Cần mạng để tải tỷ giá (không tự quy đổi 1:1).</string>
+    <string name="tx_rate_info">1 %1$s = %2$s ₫ · Cập nhật %3$s</string>
+    <string name="tx_rate_preview">1 %1$s = %2$s ₫ → %3$s · Cập nhật %4$s</string>
+    <string name="tx_rate_stale_suffix"> (tỷ giá đã cũ, hãy cập nhật)</string>
+    <string name="tx_rate_refresh">Cập nhật</string>
+    <string name="tx_rate_required_to_save">Chưa có tỷ giá %1$s để quy đổi sang VND. Vui lòng cập nhật tỷ giá trước khi lưu.</string>
+    <string name="tx_rate_updated">Đã cập nhật tỷ giá</string>
+    <string name="tx_rate_update_failed">Không tải được tỷ giá, kiểm tra kết nối mạng</string>
+    <string name="tx_select_tags">+ Gắn thẻ (Tags)</string>
+    <string name="tx_save">Lưu giao dịch</string>
+    <string name="tx_saved">Đã lưu giao dịch</string>
+    <string name="tx_need_category">Vui lòng tạo danh mục trước</string>
+
+    <string name="settings_currency">Tiền tệ &amp; Tỷ giá</string>
+    <string name="settings_display_currency_label">Tiền tệ hiển thị tổng hợp và báo cáo</string>
+    <string name="settings_rates_never">Chưa tải tỷ giá. Kết nối mạng để lấy tỷ giá mới nhất.</string>
+    <string name="settings_rates_updated_at">Cập nhật tỷ giá gần nhất: %1$s</string>
+    <string name="settings_rates_stale">Tỷ giá đã cũ hơn 24 giờ (lần cuối %1$s). Đang dùng tỷ giá lưu gần nhất.</string>
+    <string name="settings_rates_missing_selected">Chưa có tỷ giá %1$s, các số tổng tạm hiển thị bằng VND.</string>
+    <string name="settings_rates_refresh">Cập nhật tỷ giá ngay</string>
+    <string name="settings_rates_refreshing">Đang cập nhật tỷ giá…</string>
+    <string name="currency_display_note">Hiển thị theo %1$s (1 %1$s = %2$s ₫ · %3$s)</string>
+    <string name="currency_display_stale_note">Hiển thị theo %1$s (tỷ giá cũ lúc %2$s)</string>
+    <string name="currency_display_fallback_note">Chưa có tỷ giá %1$s — đang hiển thị theo VND</string>
 </resources>
