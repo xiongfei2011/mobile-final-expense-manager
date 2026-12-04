@@ -78,6 +78,7 @@ public class CategoryRepository extends BaseRepository {
             CategoryEntity category = requireEditable(categoryId);
             long now = now();
             db.transactionDao().moveToCategory(categoryId, DefaultCategories.otherFor(category.type), now);
+            db.reminderDao().moveToCategory(categoryId, DefaultCategories.otherFor(category.type), now);
             db.budgetDao().softDeleteByCategory(categoryId, now);
             category.isDeleted = true;
             category.updatedAt = now;

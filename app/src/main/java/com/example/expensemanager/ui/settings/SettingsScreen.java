@@ -1,14 +1,27 @@
 package com.example.expensemanager.ui.settings;
 
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.view.View;
 import android.widget.RadioGroup;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.FileProvider;
 
+import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
+import com.example.expensemanager.ui.report.ReportExporter;
+import com.example.expensemanager.util.AppExecutors;
 import com.google.android.material.materialswitch.MaterialSwitch;
+
+import java.io.File;
 
 /**
  * The Settings screen. Created once in MainActivity.onCreate; {@link #bind} runs each time its
@@ -16,9 +29,16 @@ import com.google.android.material.materialswitch.MaterialSwitch;
  */
 public class SettingsScreen {
     private final AppCompatActivity activity;
+    private final ActivityResultLauncher<String[]> pickBackup;
 
     public SettingsScreen(AppCompatActivity activity) {
         this.activity = activity;
+        // Registered here because a launcher must exist before the activity starts.
+        pickBackup = activity.registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+            if (uri != null) {
+                confirmRestore(uri);
+            }
+        });
     }
 
     public void bind(View root) {
@@ -30,6 +50,13 @@ public class SettingsScreen {
                 checkedId == R.id.settings_theme_light ? AppCompatDelegate.MODE_NIGHT_NO
                         : checkedId == R.id.settings_theme_dark ? AppCompatDelegate.MODE_NIGHT_YES
                         : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
+
+        RadioGroup accent = root.findViewById(R.id.settings_accent);
+        accent.check(accent.getChildAt(AppSettings.accent(activity)).getId());
+        accent.setOnCheckedChangeListener((group, checkedId) -> {
+            AppSettings.setAccent(activity, group.indexOfChild(group.findViewById(checkedId)));
+            activity.recreate(); // the theme is read when an activity is created
+        });
 
         MaterialSwitch lock = root.findViewById(R.id.settings_app_lock);
         lock.setChecked(AppSettings.isAppLockOn(activity));
@@ -50,6 +77,60 @@ public class SettingsScreen {
                 AppSettings.setAppLock(activity, turnOn);
                 lock.setChecked(turnOn);
             }, () -> { });
+        });
+
+        root.findViewById(R.id.settings_export_all).setOnClickListener(v -> ReportExporter.shareAll(activity));
+        root.findViewById(R.id.settings_backup).setOnClickListener(v -> backup());
+        root.findViewById(R.id.settings_restore).setOnClickListener(v -> pickBackup.launch(new String[]{"*/*"}));
+    }
+
+    private void backup() {
+        Context app = activity.getApplicationContext();
+        AppExecutors executors = AppExecutors.getInstance();
+        executors.io().execute(() -> {
+            try {
+                File file = DatabaseBackup.export(app);
+                Uri uri = FileProvider.getUriForFile(app, app.getPackageName() + ".fileprovider", file);
+                executors.main().execute(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND)
+                            .setType("application/octet-stream")
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .putExtra(Intent.EXTRA_SUBJECT, file.getName())
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    activity.startActivity(Intent.createChooser(send, app.getString(R.string.settings_backup)));
+                });
+            } catch (RuntimeException error) {
+                executors.main().execute(() ->
+                        Toast.makeText(app, R.string.settings_backup_failed, Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void confirmRestore(Uri uri) {
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.settings_restore)
+                .setMessage(R.string.settings_restore_message)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.settings_restore_confirm, (dialog, which) -> restore(uri))
+                .show();
+    }
+
+    private void restore(Uri uri) {
+        Context app = activity.getApplicationContext();
+        AppExecutors executors = AppExecutors.getInstance();
+        // The database thread: nothing else can write while the file is swapped.
+        executors.io().execute(() -> {
+            try {
+                DatabaseBackup.restore(app, uri);
+                executors.main().execute(() -> {
+                    // A new process opens the restored file; every screen and cache starts fresh.
+                    app.startActivity(Intent.makeRestartActivityTask(new ComponentName(app, MainActivity.class)));
+                    Runtime.getRuntime().exit(0);
+                });
+            } catch (Exception error) {
+                executors.main().execute(() ->
+                        Toast.makeText(app, R.string.settings_restore_invalid, Toast.LENGTH_LONG).show());
+            }
         });
     }
 }

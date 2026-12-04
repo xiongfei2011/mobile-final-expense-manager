@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
@@ -56,6 +57,69 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_large"
             android:accessibilityHeading="true"
+            android:text="@string/settings_accent" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <RadioGroup
+                android:id="@+id/settings_accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/space_medium"
+                android:paddingVertical="@dimen/space_small">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_teal"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/primary"
+                    android:text="@string/settings_accent_teal" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_blue"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/blue_primary"
+                    android:text="@string/settings_accent_blue" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_purple"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/purple_primary"
+                    android:text="@string/settings_accent_purple" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_orange"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/orange_primary"
+                    android:text="@string/settings_accent_orange" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_pink"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/pink_primary"
+                    android:text="@string/settings_accent_pink" />
+            </RadioGroup>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
             android:text="@string/settings_security" />
 
         <com.google.android.material.card.MaterialCardView
@@ -72,5 +136,44 @@
                 android:padding="@dimen/space_medium"
                 android:text="@string/settings_app_lock_label" />
         </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_data" />
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_data_hint" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_export_all"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_export_all" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_backup"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_backup" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_restore"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_restore" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

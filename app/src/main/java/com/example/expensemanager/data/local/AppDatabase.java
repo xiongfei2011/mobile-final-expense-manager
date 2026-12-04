@@ -11,6 +11,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.example.expensemanager.data.model.BudgetEntity;
 import com.example.expensemanager.data.model.CategoryEntity;
+import com.example.expensemanager.data.model.DebtEntity;
+import com.example.expensemanager.data.model.DebtPaymentEntity;
+import com.example.expensemanager.data.model.ReminderEntity;
 import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionTagEntity;
@@ -18,13 +21,15 @@ import com.example.expensemanager.data.model.TransactionTagEntity;
 
 @Database(
         entities = {CategoryEntity.class, TransactionEntity.class, BudgetEntity.class,
-                TagEntity.class, TransactionTagEntity.class},
+                TagEntity.class, TransactionTagEntity.class, DebtEntity.class, DebtPaymentEntity.class,
+                ReminderEntity.class},
         version = AppDatabase.VERSION,
         exportSchema = true,
-        // Version 2 only adds the tags and transaction_tags tables.
-        autoMigrations = {@AutoMigration(from = 1, to = 2)})
+        // Each version only adds tables: 2 tags and transaction_tags, 3 debts and debt_payments, 4 reminders.
+        autoMigrations = {@AutoMigration(from = 1, to = 2), @AutoMigration(from = 2, to = 3),
+                @AutoMigration(from = 3, to = 4)})
 public abstract class AppDatabase extends RoomDatabase {
-    public static final int VERSION = 2;
+    public static final int VERSION = 4;
     public static final String NAME = "expense_manager.db";
 
     private static volatile AppDatabase instance;
@@ -38,6 +43,10 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract TagDao tagDao();
 
     public abstract ReportDao reportDao();
+
+    public abstract DebtDao debtDao();
+
+    public abstract ReminderDao reminderDao();
 
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {

@@ -1,9 +1,14 @@
 package com.example.expensemanager.ui.settings;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
+
+import com.example.expensemanager.R;
+
+import java.util.Arrays;
 
 /**
  * Per-device preferences. Kept out of Room on purpose: they belong to this phone, not to the
@@ -13,6 +18,13 @@ public final class AppSettings {
     private static final String FILE = "settings";
     private static final String KEY_NIGHT_MODE = "night_mode";
     private static final String KEY_APP_LOCK = "app_lock";
+    private static final String KEY_ACCENT = "accent";
+
+    /** Accent names in the order of the Settings radio buttons; the first is the theme's own teal. */
+    static final String[] ACCENTS = {"teal", "blue", "purple", "orange", "pink"};
+    private static final int[] OVERLAYS = {0, R.style.ThemeOverlay_ExpenseManager_Blue,
+            R.style.ThemeOverlay_ExpenseManager_Purple, R.style.ThemeOverlay_ExpenseManager_Orange,
+            R.style.ThemeOverlay_ExpenseManager_Pink};
 
     private AppSettings() {
     }
@@ -34,6 +46,23 @@ public final class AppSettings {
 
     static void setAppLock(Context context, boolean on) {
         prefs(context).edit().putBoolean(KEY_APP_LOCK, on).apply();
+    }
+
+    /** Index into {@link #ACCENTS}; an unknown saved name falls back to the default. */
+    static int accent(Context context) {
+        return Math.max(0, Arrays.asList(ACCENTS).indexOf(prefs(context).getString(KEY_ACCENT, ACCENTS[0])));
+    }
+
+    static void setAccent(Context context, int index) {
+        prefs(context).edit().putString(KEY_ACCENT, ACCENTS[index]).apply();
+    }
+
+    /** Puts the picked accent over the activity's theme; call before the activity inflates any view. */
+    public static void applyAccent(Activity activity) {
+        int overlay = OVERLAYS[accent(activity)];
+        if (overlay != 0) {
+            activity.getTheme().applyStyle(overlay, true);
+        }
     }
 
     private static SharedPreferences prefs(Context context) {

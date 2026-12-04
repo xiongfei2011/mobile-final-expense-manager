@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/space_large"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/space_large">
+
+    <TextView
+        android:id="@+id/tvReminderPaidInfo"
+        style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layoutReminderPaidAmount"
+        style="@style/Widget.ExpenseManager.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:hint="@string/reminder_paid_amount_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtReminderPaidAmount"
+            style="@style/Widget.ExpenseManager.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:maxLength="15" />
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

@@ -17,6 +17,7 @@ import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.BudgetProgress;
 import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.time.LocalDate;
@@ -103,8 +104,10 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
                   @Nullable Consumer<BudgetProgress> onDelete) {
             Context context = itemView.getContext();
             int usedPercent = item.percent();
-            int color = ContextCompat.getColor(context, usedPercent >= 100 ? R.color.expense
-                    : usedPercent >= BudgetProgress.WARNING_PERCENT ? R.color.warning : R.color.primary);
+            // Below the warning line the bar follows the accent colour picked in Settings.
+            int color = usedPercent >= 100 ? ContextCompat.getColor(context, R.color.expense)
+                    : usedPercent >= BudgetProgress.WARNING_PERCENT ? ContextCompat.getColor(context, R.color.warning)
+                    : MaterialColors.getColor(itemView, androidx.appcompat.R.attr.colorPrimary);
 
             name.setText(nameOf(context, item));
             percent.setText(context.getString(R.string.budget_percent, usedPercent));

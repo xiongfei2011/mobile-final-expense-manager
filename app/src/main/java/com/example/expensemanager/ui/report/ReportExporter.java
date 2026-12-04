@@ -16,6 +16,7 @@ import androidx.core.content.FileProvider;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.ReportRow;
 import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.repository.ReportRepository;
 import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
@@ -26,10 +27,13 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Writes the month as CSV or PDF in the cache and hands it to the share sheet (mail, Drive, chat...). */
-final class ReportExporter {
+/** Writes a month, or every transaction, as CSV or PDF and hands it to the share sheet. */
+public final class ReportExporter {
     private ReportExporter() {
     }
 
@@ -38,6 +42,43 @@ final class ReportExporter {
         String title = app.getString(R.string.report_title, report.month.getMonthValue(), report.month.getYear());
         String name = app.getString(R.string.report_file_name, report.month.getYear(), report.month.getMonthValue())
                 + (pdf ? ".pdf" : ".csv");
+        writeAndShare(activity, name, pdf ? "application/pdf" : "text/csv", title, out -> {
+            if (pdf) {
+                writePdf(app, report, title, out);
+            } else {
+                out.write(report.toCsv(app.getString(R.string.report_csv_header),
+                                app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense))
+                        .getBytes(StandardCharsets.UTF_8));
+            }
+        });
+    }
+
+    /** Every transaction ever recorded, as one CSV for Excel. Hidden ones are left out, like the monthly file. */
+    public static void shareAll(AppCompatActivity activity) {
+        Context app = activity.getApplicationContext();
+        String title = app.getString(R.string.report_all_title);
+        String name = app.getString(R.string.report_all_file_name, LocalDate.now(DateRanges.ZONE).toString()) + ".csv";
+        writeAndShare(activity, name, "text/csv", title, out -> {
+            List<ReportRow> shown = new ArrayList<>();
+            for (ReportRow row : ReportRepository.getInstance(app).getAllRows()) {
+                if (!row.isHidden) {
+                    shown.add(row);
+                }
+            }
+            out.write(MonthReport.toCsv(shown, app.getString(R.string.report_csv_header),
+                            app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense))
+                    .getBytes(StandardCharsets.UTF_8));
+        });
+    }
+
+    private interface FileWriter {
+        void write(OutputStream out) throws IOException;
+    }
+
+    /** Writes the file into cache/reports off the main thread, then opens the share sheet (mail, Drive, chat...). */
+    private static void writeAndShare(AppCompatActivity activity, String name, String mime, String title,
+                                      FileWriter writer) {
+        Context app = activity.getApplicationContext();
         AppExecutors executors = AppExecutors.getInstance();
         executors.io().execute(() -> {
             Uri uri;
@@ -48,13 +89,7 @@ final class ReportExporter {
                 }
                 File file = new File(dir, name);
                 try (OutputStream out = new FileOutputStream(file)) {
-                    if (pdf) {
-                        writePdf(app, report, title, out);
-                    } else {
-                        out.write(report.toCsv(app.getString(R.string.report_csv_header),
-                                        app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense))
-                                .getBytes(StandardCharsets.UTF_8));
-                    }
+                    writer.write(out);
                 }
                 uri = FileProvider.getUriForFile(app, app.getPackageName() + ".fileprovider", file);
             } catch (IOException | RuntimeException e) {
@@ -67,7 +102,7 @@ final class ReportExporter {
                     return; // rotated while writing; the user can tap export again
                 }
                 Intent send = new Intent(Intent.ACTION_SEND)
-                        .setType(pdf ? "application/pdf" : "text/csv")
+                        .setType(mime)
                         .putExtra(Intent.EXTRA_STREAM, uri)
                         .putExtra(Intent.EXTRA_SUBJECT, title)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
