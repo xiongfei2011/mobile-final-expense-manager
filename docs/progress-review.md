@@ -33,6 +33,8 @@
 >
 > **Cập nhật 04/12/2026 (lần 15):** ngân sách chung đã merge (PR #26). Làm **trợ lý chi tiêu (chatbot)** trên nhánh `feat/chatbot` (**chưa commit**): Thêm → Trợ lý chi tiêu; hỏi bằng tiếng Việt (có dấu hay không đều được) về chi tiêu, thu nhập, số dư, danh mục tốn nhất, so với tháng trước, ngân sách, khoản vay, lời khuyên; trả lời từ dữ liệu trên máy, không cần mạng hay API key. Không đổi database. Xem mục 5, bước 11.
 >
+> **Cập nhật 04/12/2026 (lần 16):** chatbot đã merge (PR #27). Làm **Nhóm/chia tiền** trên nhánh `feat/group-split` (**chưa commit**): Thêm → Nhóm; tạo nhóm, mời bằng mã, ghi ai trả và chia đều cho ai, xem mỗi người còn nợ bao nhiêu, gợi ý "ai trả ai" và ghi nhận đã trả. Firestore, không đổi database. Rule mới đã publish, test trên Firestore thật qua. Xem mục 5, bước 12.
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -41,9 +43,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24), **chế độ offline tự đồng bộ lại khi có mạng**, **ngân sách chung với gia đình, bạn bè** (PR #26), **trợ lý chi tiêu (chatbot)** (`feat/chatbot`, chưa commit). Phần II xong khoảng **85%** (22 ✅, 2 🟡, 3 ❌ trên 27 mục). |
-| **Làm gì ngay** | 1) Commit + push `feat/chatbot`, mở PR vào `dev`; hỏi thử vài câu trong Thêm → Trợ lý chi tiêu (bước 11). Thử ngân sách chung với tài khoản thứ hai (bước 10). Thử tay thêm giao dịch USD và đổi tiền tệ hiển thị (bản v5 đã cài trên điện thoại). 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
-| **Issue tiếp theo của bạn** | **Quản lý tài chính nhóm, chia tiền** (nhóm 7): dùng lại cách làm của ngân sách chung (Firestore, mời bằng mã). Sau khi #5 merge: nút ẩn giao dịch, nhập bằng giọng nói, cuối cùng đa ngôn ngữ. |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24), **chế độ offline tự đồng bộ lại khi có mạng**, **ngân sách chung với gia đình, bạn bè** (PR #26), **trợ lý chi tiêu (chatbot)** (PR #27), **nhóm chia tiền** (`feat/group-split`, chưa commit). Phần II xong khoảng **89%** (23 ✅, 2 🟡, 2 ❌ trên 27 mục). |
+| **Làm gì ngay** | 1) Thử Thêm → Nhóm với tài khoản thứ hai, rồi commit + push `feat/group-split`, mở PR vào `dev` (bước 12). Hỏi thử vài câu trong Thêm → Trợ lý chi tiêu (bước 11). Thử ngân sách chung với tài khoản thứ hai (bước 10). Thử tay thêm giao dịch USD và đổi tiền tệ hiển thị (bản v5 đã cài trên điện thoại). 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
+| **Issue tiếp theo của bạn** | Chờ #5 (partner) merge rồi làm: nút ẩn giao dịch, nhập bằng giọng nói, cuối cùng đa ngôn ngữ. |
 
 ---
 
@@ -135,9 +137,9 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 6 | Dark mode | ✅ | `feat/settings`. Cài đặt → Giao diện: Theo máy / Sáng / Tối, áp dụng ngay, mở lại app vẫn giữ. |
 | 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`, chưa có `values-en/`. Chuỗi của Ngân sách và Tổng quan đã nằm trong `strings.xml`; phần danh mục, thẻ, giao dịch còn viết thẳng trong Java (lỗi 7, mục 4). |
 | 6 | Nhập bằng giọng nói | ❌ | |
-| 7 | Quản lý tài chính nhóm, chia tiền | ❌ | Thiết kế bảng có trong tài liệu. |
+| 7 | Quản lý tài chính nhóm, chia tiền | ✅ | `feat/group-split`, bước 12. Nhóm trên Firestore, mời bằng mã; ghi ai trả, chia đều cho các thành viên được chọn; số dư từng người, gợi ý ai trả ai ít lần chuyển nhất, ghi nhận đã trả. |
 | 7 | Chia sẻ ngân sách với gia đình, bạn bè | ✅ | `feat/shared-budget`, bước 10. Ngân sách tháng trên Firestore, mời bằng mã qua bảng chia sẻ, thành viên cùng thêm khoản chi và thấy tiến độ, cảnh báo 80%/100%. |
-| 7 | Chatbot AI | ✅ | `feat/chatbot`, bước 11. Trợ lý trả lời theo từ khóa từ dữ liệu trên máy (không gọi dịch vụ AI): chi/thu/số dư theo tháng hoặc danh mục, top danh mục, so với tháng trước, ngân sách, khoản vay, lời khuyên. |
+| 7 | Chatbot AI | ✅ | PR #27, bước 11. Trợ lý trả lời theo từ khóa từ dữ liệu trên máy (không gọi dịch vụ AI): chi/thu/số dư theo tháng hoặc danh mục, top danh mục, so với tháng trước, ngân sách, khoản vay, lời khuyên. |
 | 8 | Vân tay/Face ID, khóa app | ✅ | `feat/settings`. Cài đặt → Bảo mật: khóa bằng vân tay, khuôn mặt hoặc mã PIN/hình vẽ của máy; hỏi khi mở app và khi quay lại từ nền, nội dung bị ẩn tới khi mở khóa. Bật/tắt khóa cũng phải xác thực. |
 | 8 | Xác thực OTP | ✅ | `feat/firebase-auth`. Cài đặt → Tài khoản → Đăng nhập → tab "Số điện thoại": nhập số (0912…, tự đổi sang +84), nhận mã OTP qua SMS, nhập 6 số để đăng nhập; có "Gửi lại mã". Cùng màn hình có đăng nhập/tạo tài khoản bằng email + mật khẩu và quên mật khẩu. |
 | 8 | Ẩn giao dịch riêng tư | 🟡 | Cột `isHidden` đã có lại trong `TransactionEntity`, danh sách đã lọc bỏ. Chưa có nút ẩn/hiện. |
@@ -477,7 +479,7 @@ Thiết kế ở `docs/data-model.md`, đoạn "Ngân sách chung" (mục 3.1). 
 
 **Chưa làm / giới hạn:** khoản chi chung không tự thành giao dịch cá nhân (muốn tính vào chi tiêu riêng thì nhập thêm ở tab Giao dịch). Chỉ tính bằng VND. Thông báo cho người khác chỉ đến khi app của họ đang mở (đẩy thông báo khi app tắt cần Cloud Functions, gói trả phí). Thành viên có thể tự ghi `spent` sai qua API vì rule chỉ kiểm tra người ghi là thành viên (tin nhau trong gia đình, bạn bè). Hộp thoại nhập đóng khi xoay màn hình. Xóa ngân sách quá 500 khoản chi một lần sẽ lỗi (comment `shortcut:`).
 
-### Bước 11 — **Trợ lý chi tiêu (chatbot)** · ✅ code xong trên `feat/chatbot`, chưa commit
+### Bước 11 — **Trợ lý chi tiêu (chatbot)** · ✅ đã merge (PR #27)
 
 Không đổi database, không cần mạng: đọc dữ liệu đã có bằng các truy vấn của tab Báo cáo, Ngân sách, Khoản vay.
 
@@ -492,9 +494,33 @@ Không đổi database, không cần mạng: đọc dữ liệu đã có bằng 
 **Còn lại:**
 1. [x] Chạy `ChatViewModelTest` bằng `am instrument`.
 2. [ ] Hỏi thử vài câu trên giao diện (MIUI chặn bấm tự động).
-3. [ ] Commit, push, PR vào `dev`.
+3. [x] Commit, push, PR vào `dev`.
 
 **Chưa làm / giới hạn:** không phải AI thật: câu hỏi ngoài các mẫu trên thì trả lời "chưa hiểu" kèm gợi ý. Chỉ tiếng Việt, câu trả lời viết trong code (khi làm #17 đa ngôn ngữ phải chuyển vào `strings.xml`). Số tiền luôn hiện bằng VND, không theo tiền tệ hiển thị. Chỉ nhận ra danh mục đã có chi trong tháng hoặc có ngân sách. Muốn trả lời tự nhiên hơn thì gọi API AI qua server trung gian (Cloud Functions, gói trả phí), không đặt API key trong app.
+
+### Bước 12 — **Nhóm/chia tiền** · ✅ code xong trên `feat/group-split`, chưa commit
+
+Không có bảng Room: nhóm nằm trên Firestore như ngân sách chung (xem `docs/data-model.md`, "Nhóm chia tiền"; thiết kế quỹ chung bằng Room ở mục 3.10 bỏ).
+
+| Phần | Nội dung |
+|---|---|
+| `data/shared/GroupMath` | Java thuần, có unit test. Chia đều (tiền lẻ từng đồng cho người đầu danh sách, tổng luôn đúng), thay đổi số dư của một khoản chi, gợi ý ai trả ai (người nợ nhiều nhất trả người được nhận nhiều nhất). |
+| `data/shared/GroupRepository`, `Group`, `GroupExpense` | `groups/{mã mời}` với `balances`, khoản chi trong `expenses`. Thêm/xóa khoản chi và "đã trả" cập nhật số dư trong cùng một batch. |
+| `data/shared/Membership`, `Mine` | Tham gia bằng mã, rời, danh sách "của tôi" theo đăng nhập: tách ra từ `SharedBudgetRepository` để ngân sách chung và nhóm dùng chung. |
+| `ui/group/GroupScreen` | Thêm → **Nhóm** (thay màn hình chờ): thẻ nhóm hiện số thành viên và "Bạn được nhận lại / cần trả / đã cân bằng". Bấm vào nhóm: thêm khoản chi (ai trả, chia cho ai), ai trả ai, các khoản chi (xóa khoản mình ghi), thành viên và số dư, mời bằng mã, đổi tên/xóa (người tạo), rời (chỉ khi số dư 0). |
+| `ui/common/FormDialog` | Hộp thoại nhập tên/số tiền/ghi chú tách ra từ `SharedBudgetScreen` để hai màn hình dùng chung. |
+| `firestore.rules` | Khối `groups`: thành viên đọc; người trả và người chia phải là thành viên; người tạo đổi tên, xóa; rời được khi số dư 0. |
+
+**Kiểm tra:** build, lint, unit test (47, có `GroupMathTest`) qua. Trên điện thoại: `GroupRepositoryTest` (Firestore thật, có kiểm tra rule) qua 1/1, `SharedBudgetRepositoryTest` chạy lại sau khi tách `Membership` vẫn qua; màn hình Nhóm tải được, hiện "Chưa có nhóm". `NavigationTest` sửa phần trạng thái chung (không còn màn hình chờ nào). Đã chạy trên điện thoại (bật "Gỡ lỗi USB (Cài đặt bảo mật)" để MIUI cho bấm tự động; chạy khi đang ở màn hình chính, không để Tùy chọn nhà phát triển mở phía dưới): `moreChildren…` (có màn hình Nhóm) và `sharedStates…` qua; Sửa hai lỗi của chính test (không đổi code app): (1) MIUI có lúc từ chối chụp màn hình hệ thống hơn 10 giây, nên `screenshot()` giờ vẽ thẳng cửa sổ app ra ảnh (`decor.draw`) thay cho `UiAutomation.takeScreenshot`; (2) cú bấm ← ngay sau khi xoay bị bỏ qua vì màn hình chưa xoay xong, nên `rotate()` chờ hệ thống yên (`UiAutomation.waitForIdle`). Sau khi sửa, cả bộ 4 test **qua 4/4 lượt** liên tiếp; ảnh minh chứng trong `files/p03` đúng nội dung. Lưu ý khi chạy: về màn hình chính trước (không để Tùy chọn nhà phát triển mở phía dưới); test xoay làm MIUI đặt khóa xoay về ngang, chạy xong trả lại bằng `adb shell settings put system user_rotation 0`. Thấy thêm: màn hình Ngân sách khi xoay ngang, nút + che mất chữ "Còn lại …" trên thẻ.
+
+**Còn lại:**
+1. [x] Publish lại `firestore.rules` trên Firebase console.
+2. [x] Chạy `GroupRepositoryTest` bằng `am instrument` (Firestore thật: tạo nhóm, khoản chi, rule chặn người ngoài, xóa).
+3. [x] Bấm thử trên điện thoại với một tài khoản (adb tự bấm): tạo nhóm (bỏ trống tên thì báo lỗi), bảng mời bằng mã tự mở, thẻ "1 thành viên · Đã cân bằng"; thêm khoản chi (bỏ trống số tiền thì báo lỗi, không bỏ tích được người chia cuối cùng); ai trả ai ("Mọi người đã cân bằng"), các khoản chi, thành viên và số dư; đổi tên; xóa khoản chi; xóa nhóm (về "Chưa có nhóm"). Nhóm thử đã xóa. Sửa luôn lỗi thấy khi thử: 8 chuỗi trong `strings.xml` có dấu `"` không thoát nên Android bỏ mất dấu ngoặc (Nhóm, Ngân sách chung, Khoản vay), giờ là `\"`.
+4. [ ] Thử với tài khoản thứ hai: tham gia bằng mã, chia tiền, ai trả ai, ghi nhận đã trả, rời nhóm.
+5. [ ] Commit, push, PR vào `dev`.
+
+**Chưa làm / giới hạn:** chỉ chia đều (chưa chia theo số tiền hoặc tỷ lệ riêng), chỉ VND. Khoản chi nhóm không tự thành giao dịch cá nhân. Thành viên có thể ghi `balances` sai qua API vì rule chưa đối chiếu với khoản chi (comment `shortcut:` trong rule). Hộp thoại thêm khoản chi không cuộn, hợp với nhóm khoảng chục người. Xóa nhóm quá 500 khoản chi một lần sẽ lỗi.
 
 ### Thứ tự sau đó
 
@@ -508,7 +534,7 @@ Không đổi database, không cần mạng: đọc dữ liệu đã có bằng 
 | 5 | #18 Nhắc thanh toán · ✅ code xong | Bạn | Xem bước 7. Database version 4. |
 | 3b | Cài đặt & bảo mật (**issue mới**) · ✅ dark mode, khóa app, sao lưu/khôi phục, màu chủ đạo, xuất toàn bộ xong | Bạn | Xem bước 5, 6, 7. Ngôn ngữ Anh để sau vì đụng chuỗi trong file của partner. |
 | 7 | Đồng bộ Firebase + sao lưu (**issue mới**) · ✅ code xong | Bạn | Xem bước 8 và 9. |
-| 8 | Nhóm/chia tiền, chia sẻ ngân sách, chatbot AI (vẫn thuộc phần II) | | Cần đồng bộ online trước. |
+| 8 | Nhóm/chia tiền, chia sẻ ngân sách, chatbot AI (vẫn thuộc phần II) · ✅ code xong | Bạn | Xem bước 10, 11, 12. |
 | 9 | **Phần III – mở rộng** (AI dự đoán, OCR, 50/30/20, đầu tư, liên kết ngân hàng) | | ⏸️ Chỉ làm sau khi phần II xong. Xem bảng ở mục 3, phần III. |
 
 **Các issue nên tạo thêm trên GitHub:** Báo cáo & biểu đồ, Nợ & khoản vay, Nhắc thanh toán, Cài đặt & bảo mật, Đồng bộ & sao lưu. Hiện tại danh sách issue mới phủ khoảng 1/3 đề bài.

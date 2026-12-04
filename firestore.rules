@@ -51,5 +51,51 @@ service cloud.firestore {
           && (resource.data.byUid == request.auth.uid || budget().ownerUid == request.auth.uid);
       }
     }
+
+    // Groups that split spending (GroupRepository). The document id is the invite code.
+    match /groups/{groupId} {
+      function me() { return request.auth.uid; }
+      function isMember() { return me() in resource.data.memberUids; }
+      function isOwner() { return resource.data.ownerUid == me(); }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      // Join like a shared budget; leave only when nobody owes you and you owe nobody.
+      function joinsOrLeaves() {
+        let before = resource.data.memberUids.toSet();
+        let after = request.resource.data.memberUids.toSet();
+        return changed().hasOnly(['memberUids', 'memberNames'])
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([me()])
+          && (after == before.union([me()].toSet())
+              || (!isOwner() && after == before.difference([me()].toSet())
+                  && resource.data.balances.get(me(), 0) == 0));
+      }
+
+      allow read: if request.auth != null && isMember();
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.memberUids == [me()]
+        && request.resource.data.balances == {};
+      // shortcut: a member may write any balances, not only the ones their spending changes; check
+      // them against the spending with getAfter() if members cannot be trusted.
+      allow update: if request.auth != null && (
+        (isOwner() && changed().hasOnly(['name']))
+        || (isMember() && changed().hasOnly(['balances']))
+        || joinsOrLeaves());
+      allow delete: if request.auth != null && isOwner();
+
+      match /expenses/{expenseId} {
+        function group() {
+          return get(/databases/$(database)/documents/groups/$(groupId)).data;
+        }
+        allow read: if request.auth != null && request.auth.uid in group().memberUids;
+        allow create: if request.auth != null && request.auth.uid in group().memberUids
+          && request.resource.data.byUid == request.auth.uid
+          && request.resource.data.amountVnd is int && request.resource.data.amountVnd > 0
+          && request.resource.data.paidByUid in group().memberUids
+          && request.resource.data.splitUids.size() > 0
+          && group().memberUids.hasAll(request.resource.data.splitUids);
+        allow delete: if request.auth != null
+          && (resource.data.byUid == request.auth.uid || group().ownerUid == request.auth.uid);
+      }
+    }
   }
 }
