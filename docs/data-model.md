@@ -752,6 +752,7 @@ Những tính năng sau chỉ đọc dữ liệu đã có, nên không cần th�
 - **Biểu đồ và so sánh xu hướng các tháng:** tính từ `transactions`.
 - **Xuất PDF/Excel, gửi báo cáo email:** đọc `transactions`, `budgets`, `debts`. Email lấy ở `users.email`.
 - **Gợi ý tiết kiệm (AI), cảnh báo chi bất thường:** phân tích `transactions` theo danh mục.
-- **Đăng nhập, OTP, vân tay:** do Firebase Auth và `BiometricPrompt` xử lý. App chỉ lưu `firebaseUid` và `appLockEnabled`.
+- **Đăng nhập, OTP, vân tay:** do Firebase Auth và `BiometricPrompt` xử lý. App chỉ lưu `firebaseUid`. Bật/tắt khóa ứng dụng và chế độ màu lưu trong SharedPreferences (`AppSettings`) vì là cài đặt của từng máy, không nằm trong database.
 - **Nhập bằng giọng nói:** chuyển giọng nói thành chữ, rồi điền vào form giao dịch như bình thường.
-- **Sao lưu/khôi phục:** đồng bộ toàn bộ bảng lên Firebase.
+- **Sao lưu/khôi phục:** xuất cả file database ra một file `.db` rồi gửi qua bảng chia sẻ (Drive, mail…); khôi phục bằng cách chọn lại file đó, chỉ nhận file có `user_version` không mới hơn app. Đồng bộ tự động lên Firebase thuộc phần đồng bộ, làm sau.
+- **Nhắc hạn trả nợ:** mỗi sáng app đọc `debts.dueDate` và số còn lại, báo các khoản còn ≤ 3 ngày đến hạn hoặc đã quá hạn. Không cần dòng nào trong `reminders`; kiểu `DEBT` của `reminders` (mục 3.9) vẫn dùng khi người dùng muốn tự đặt lịch nhắc riêng.
