@@ -58,6 +58,7 @@
     <string name="action_edit">Sửa</string>
     <string name="action_delete">Xóa</string>
 
+    <string name="amount_invalid">Số tiền phải là số nguyên lớn hơn 0</string>
     <string name="action_see_all">Xem tất cả</string>
     <string name="transaction_add">Thêm giao dịch</string>
 
@@ -113,6 +114,8 @@
     <string name="report_export_failed">Không xuất được báo cáo</string>
     <string name="report_title">Báo cáo thu chi tháng %1$d/%2$d</string>
     <string name="report_file_name">bao-cao-%1$d-%2$02d</string>
+    <string name="report_all_title">Toàn bộ giao dịch</string>
+    <string name="report_all_file_name">giao-dich-tat-ca-%1$s</string>
     <string name="report_csv_header">Ngày,Loại,Danh mục,Số tiền (VND),Ghi chú</string>
     <string name="report_pdf_transactions">Giao dịch</string>
     <string name="report_pdf_hidden_note">Tổng có tính giao dịch đã ẩn; danh sách không liệt kê chúng.</string>
@@ -152,10 +155,47 @@
     <string name="debt_reminder_title">Khoản vay sắp đến hạn hoặc quá hạn: %1$d</string>
     <string name="debt_reminder_line">%1$s: còn %2$s, hạn %3$s</string>
 
+    <string name="reminder_add">Thêm lời nhắc</string>
+    <string name="reminder_edit">Sửa lời nhắc</string>
+    <string name="reminder_title_hint">Tên khoản, ví dụ Tiền internet</string>
+    <string name="reminder_type_label">Loại</string>
+    <string name="reminder_type_bill">Hóa đơn</string>
+    <string name="reminder_type_credit_card">Thẻ tín dụng</string>
+    <string name="reminder_type_installment">Trả góp</string>
+    <string name="reminder_amount_hint">Số tiền dự kiến (VND, không bắt buộc)</string>
+    <string name="reminder_category_label">Ghi vào danh mục khi thanh toán</string>
+    <string name="reminder_due_hint">Ngày đến hạn</string>
+    <string name="reminder_repeat_label">Lặp lại</string>
+    <string name="reminder_repeat_none">Không lặp</string>
+    <string name="reminder_repeat_monthly">Hằng tháng</string>
+    <string name="reminder_repeat_yearly">Hằng năm</string>
+    <string name="reminder_saved">Đã lưu lời nhắc</string>
+    <string name="reminder_deleted">Đã xóa lời nhắc</string>
+    <string name="reminder_delete_message">Xóa lời nhắc \"%1$s\"? Các khoản chi đã ghi từ lời nhắc vẫn được giữ.</string>
+    <string name="reminder_mark_paid">Đã thanh toán</string>
+    <string name="reminder_paid_message">Ghi một khoản chi \"%1$s\" vào danh mục %2$s. Lời nhắc lặp lại sẽ chuyển sang kỳ sau.</string>
+    <string name="reminder_paid_amount_hint">Số tiền đã trả (VND)</string>
+    <string name="reminder_paid">Đã ghi khoản chi</string>
+    <string name="reminder_due">Đến hạn %1$s</string>
+    <string name="reminder_overdue">Quá hạn từ %1$s</string>
+    <string name="reminder_finished">Đã thanh toán xong</string>
+    <string name="reminder_category_other">Khác</string>
+    <string name="reminder_no_amount">chưa rõ số tiền</string>
+    <string name="reminder_detail">%1$s · %2$s · %3$s</string>
+    <string name="reminder_line">%1$s: %2$s, hạn %3$s</string>
+    <string name="reminder_channel_name">Nhắc thanh toán</string>
+    <string name="reminder_notification_title">Khoản cần thanh toán sắp đến hạn: %1$d</string>
+
     <string name="settings_appearance">Giao diện</string>
     <string name="settings_theme_system">Theo máy</string>
     <string name="settings_theme_light">Sáng</string>
     <string name="settings_theme_dark">Tối</string>
+    <string name="settings_accent">Màu chủ đạo</string>
+    <string name="settings_accent_teal">Xanh ngọc (mặc định)</string>
+    <string name="settings_accent_blue">Xanh dương</string>
+    <string name="settings_accent_purple">Tím</string>
+    <string name="settings_accent_orange">Cam</string>
+    <string name="settings_accent_pink">Hồng</string>
     <string name="settings_security">Bảo mật</string>
     <string name="settings_app_lock">Khóa ứng dụng</string>
     <string name="settings_app_lock_label">Khóa ứng dụng bằng vân tay, khuôn mặt hoặc mã khóa màn hình</string>
@@ -163,6 +203,7 @@
     <string name="settings_app_lock_confirm">Xác thực để thay đổi khóa ứng dụng</string>
     <string name="settings_data">Dữ liệu</string>
     <string name="settings_data_hint">Sao lưu ra một file rồi gửi lên Drive, mail… để chuyển sang máy khác hoặc lấy lại khi cài lại ứng dụng.</string>
+    <string name="settings_export_all">Xuất toàn bộ giao dịch ra Excel (CSV)</string>
     <string name="settings_backup">Sao lưu dữ liệu</string>
     <string name="settings_backup_failed">Không sao lưu được dữ liệu</string>
     <string name="settings_restore">Khôi phục từ file sao lưu</string>

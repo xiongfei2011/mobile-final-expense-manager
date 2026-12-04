@@ -95,6 +95,17 @@ public class MonthReportTest {
         assertEquals("15/11/2026,Thu,Lương,5000000,\"'=HYPERLINK(\"\"x\"\")\"", lines[2]);
     }
 
+    @Test
+    public void csvOfEveryTransactionKeepsAllMonths() {
+        String csv = MonthReport.toCsv(Arrays.asList(
+                row(TransactionType.EXPENSE, "Ăn uống", 999_000, MAY_10, false),
+                row(TransactionType.INCOME, "Lương", 10_000_000, NOV_15, false)), "Ngày,Loại", "Thu", "Chi");
+        String[] lines = csv.split("\r\n");
+        assertEquals(3, lines.length);
+        assertTrue(lines[1].startsWith("10/05/2026,Chi,"));
+        assertTrue(lines[2].startsWith("15/11/2026,Thu,"));
+    }
+
     private static ReportRow row(String type, String category, long amount, long date, boolean hidden) {
         ReportRow row = new ReportRow();
         row.type = type;

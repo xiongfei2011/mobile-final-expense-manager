@@ -106,7 +106,7 @@ public class DebtEditDialog extends DialogFragment {
             debt.amount = MoneyUtils.parseVnd(amount.getText().toString());
             Double parsedRate = parseRate(rate.getText().toString());
             personLayout.setError(debt.personName.isEmpty() ? getString(R.string.debt_person_hint) : null);
-            amountLayout.setError(debt.amount <= 0 ? getString(R.string.budget_limit_invalid) : null);
+            amountLayout.setError(debt.amount <= 0 ? getString(R.string.amount_invalid) : null);
             rateLayout.setError(parsedRate == null ? getString(R.string.debt_rate_hint) : null);
             if (debt.personName.isEmpty() || debt.amount <= 0 || parsedRate == null) {
                 return;

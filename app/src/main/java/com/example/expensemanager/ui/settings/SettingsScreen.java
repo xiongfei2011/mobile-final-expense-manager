@@ -17,6 +17,7 @@ import androidx.core.content.FileProvider;
 
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
+import com.example.expensemanager.ui.report.ReportExporter;
 import com.example.expensemanager.util.AppExecutors;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -50,6 +51,13 @@ public class SettingsScreen {
                         : checkedId == R.id.settings_theme_dark ? AppCompatDelegate.MODE_NIGHT_YES
                         : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
 
+        RadioGroup accent = root.findViewById(R.id.settings_accent);
+        accent.check(accent.getChildAt(AppSettings.accent(activity)).getId());
+        accent.setOnCheckedChangeListener((group, checkedId) -> {
+            AppSettings.setAccent(activity, group.indexOfChild(group.findViewById(checkedId)));
+            activity.recreate(); // the theme is read when an activity is created
+        });
+
         MaterialSwitch lock = root.findViewById(R.id.settings_app_lock);
         lock.setChecked(AppSettings.isAppLockOn(activity));
         // A click has already flipped the switch; it is flipped back unless the change is confirmed.
@@ -71,6 +79,7 @@ public class SettingsScreen {
             }, () -> { });
         });
 
+        root.findViewById(R.id.settings_export_all).setOnClickListener(v -> ReportExporter.shareAll(activity));
         root.findViewById(R.id.settings_backup).setOnClickListener(v -> backup());
         root.findViewById(R.id.settings_restore).setOnClickListener(v -> pickBackup.launch(new String[]{"*/*"}));
     }

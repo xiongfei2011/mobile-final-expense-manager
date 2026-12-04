@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same order as ReminderScreen.TYPES and ReminderScreen.REPEATS. -->
+    <string-array name="reminder_types">
+        <item>@string/reminder_type_bill</item>
+        <item>@string/reminder_type_credit_card</item>
+        <item>@string/reminder_type_installment</item>
+    </string-array>
+    <string-array name="reminder_repeats">
+        <item>@string/reminder_repeat_none</item>
+        <item>@string/reminder_repeat_monthly</item>
+        <item>@string/reminder_repeat_yearly</item>
+    </string-array>
+</resources>

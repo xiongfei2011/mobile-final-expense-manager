@@ -31,7 +31,7 @@
             android:name=".ui.transaction.AddEditTransactionActivity"
             android:exported="false" />
         <receiver
-            android:name=".ui.debt.DebtReminder"
+            android:name=".ui.reminder.DailyReminder"
             android:exported="false" />
 
         <provider

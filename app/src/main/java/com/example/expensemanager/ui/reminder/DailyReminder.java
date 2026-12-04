@@ -1,4 +1,4 @@
-package com.example.expensemanager.ui.debt;
+package com.example.expensemanager.ui.reminder;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -12,8 +12,11 @@ import android.content.Intent;
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.DebtProgress;
+import com.example.expensemanager.data.model.ReminderWithCategory;
 import com.example.expensemanager.data.repository.DebtRepository;
+import com.example.expensemanager.data.repository.ReminderRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
+import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.ui.navigation.Screen;
 import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
@@ -23,11 +26,16 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Once a day, one notification listing the debts due within {@link #DAYS_AHEAD} days or already overdue. */
-public class DebtReminder extends BroadcastReceiver {
+/**
+ * Once a day at about 8:00: one notification for debts and one for payment reminders that are due
+ * within {@link #DAYS_AHEAD} days or already late.
+ */
+public class DailyReminder extends BroadcastReceiver {
     static final int DAYS_AHEAD = 3;
-    private static final String CHANNEL_ID = "debt_reminders";
-    private static final int NOTIFICATION_ID = 3001;
+    private static final String DEBT_CHANNEL = "debt_reminders";
+    private static final String PAYMENT_CHANNEL = "payment_reminders";
+    private static final int DEBT_NOTIFICATION = 3001;
+    private static final int PAYMENT_NOTIFICATION = 3002;
 
     /** Called on every app start and after each check; the same PendingIntent replaces the alarm set last time. */
     public static void schedule(Context context) {
@@ -35,7 +43,7 @@ public class DebtReminder extends BroadcastReceiver {
         if (!next.isAfter(ZonedDateTime.now(DateRanges.ZONE))) {
             next = next.plusDays(1);
         }
-        PendingIntent check = PendingIntent.getBroadcast(context, 0, new Intent(context, DebtReminder.class),
+        PendingIntent check = PendingIntent.getBroadcast(context, 0, new Intent(context, DailyReminder.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         // shortcut: a reboot clears the alarm until the app is opened again; add a BOOT_COMPLETED receiver if that matters.
         // A one-hour window needs no exact-alarm permission; a repeating inexact alarm may slip by up to 18 hours.
@@ -48,10 +56,22 @@ public class DebtReminder extends BroadcastReceiver {
         PendingResult pending = goAsync();
         Context app = context.getApplicationContext();
         schedule(app);
+        LocalDate today = LocalDate.now(DateRanges.ZONE);
+        // Both callbacks run in order on the main thread, so the second one finishes the broadcast.
         DebtRepository.getInstance(app).getAll(new RepositoryCallback<List<DebtProgress>>() {
             @Override
             public void onSuccess(List<DebtProgress> debts) {
-                notifyDue(app, debts, LocalDate.now(DateRanges.ZONE));
+                notifyDebts(app, debts, today);
+            }
+
+            @Override
+            public void onError(Exception error) {
+            }
+        });
+        ReminderRepository.getInstance(app).getAll(new RepositoryCallback<List<ReminderWithCategory>>() {
+            @Override
+            public void onSuccess(List<ReminderWithCategory> reminders) {
+                notifyPayments(app, reminders, today);
                 pending.finish();
             }
 
@@ -63,7 +83,7 @@ public class DebtReminder extends BroadcastReceiver {
     }
 
     /** Returns how many debts were listed; 0 posts nothing. */
-    static int notifyDue(Context context, List<DebtProgress> debts, LocalDate today) {
+    static int notifyDebts(Context context, List<DebtProgress> debts, LocalDate today) {
         List<String> lines = new ArrayList<>();
         for (DebtProgress debt : debts) {
             if (debt.isDueWithin(today, DAYS_AHEAD)) {
@@ -71,29 +91,49 @@ public class DebtReminder extends BroadcastReceiver {
                         CurrencyFormatter.formatVND(debt.remaining()), DebtScreen.format(debt.debt.dueDate)));
             }
         }
+        post(context, lines, DEBT_CHANNEL, R.string.debt_channel_name, DEBT_NOTIFICATION,
+                R.string.debt_reminder_title, R.drawable.ic_debt, Screen.DEBT);
+        return lines.size();
+    }
+
+    /** Returns how many reminders were listed; 0 posts nothing. */
+    static int notifyPayments(Context context, List<ReminderWithCategory> reminders, LocalDate today) {
+        List<String> lines = new ArrayList<>();
+        for (ReminderWithCategory item : reminders) {
+            if (item.reminder.isDueWithin(today, DAYS_AHEAD)) {
+                lines.add(ReminderScreen.describe(context, item.reminder));
+            }
+        }
+        post(context, lines, PAYMENT_CHANNEL, R.string.reminder_channel_name, PAYMENT_NOTIFICATION,
+                R.string.reminder_notification_title, R.drawable.ic_reminder, Screen.REMINDER);
+        return lines.size();
+    }
+
+    private static void post(Context context, List<String> lines, String channel, int channelName, int id,
+                             int title, int icon, Screen screen) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         // False when the user denied the permission or turned the app's notifications off.
         if (lines.isEmpty() || !manager.areNotificationsEnabled()) {
-            return 0;
+            return;
         }
-        manager.createNotificationChannel(new NotificationChannel(CHANNEL_ID,
-                context.getString(R.string.debt_channel_name), NotificationManager.IMPORTANCE_DEFAULT));
+        manager.createNotificationChannel(new NotificationChannel(channel,
+                context.getString(channelName), NotificationManager.IMPORTANCE_DEFAULT));
         Intent open = new Intent(context, MainActivity.class)
-                .putExtra(MainActivity.EXTRA_SCREEN, Screen.DEBT.name())
+                .putExtra(MainActivity.EXTRA_SCREEN, screen.name())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         Notification.InboxStyle style = new Notification.InboxStyle();
         lines.forEach(style::addLine);
-        Notification notification = new Notification.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_debt)
-                .setContentTitle(context.getString(R.string.debt_reminder_title, lines.size()))
+        Notification notification = new Notification.Builder(context, channel)
+                .setSmallIcon(icon)
+                .setContentTitle(context.getString(title, lines.size()))
                 .setContentText(lines.get(0))
                 .setStyle(style)
-                .setContentIntent(PendingIntent.getActivity(context, 1, open,
+                // A request code per screen, so the two notifications do not share one PendingIntent.
+                .setContentIntent(PendingIntent.getActivity(context, id, open,
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
                 .build();
-        // One id, so today's list replaces yesterday's.
-        manager.notify(NOTIFICATION_ID, notification);
-        return lines.size();
+        // One id each, so today's list replaces yesterday's.
+        manager.notify(id, notification);
     }
 }

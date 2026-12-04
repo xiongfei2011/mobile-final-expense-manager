@@ -46,7 +46,7 @@ import java.util.function.Consumer;
  * layout is inflated and {@link #unbind} before it is removed.
  */
 public class DebtScreen {
-    static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    public static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final AppCompatActivity activity;
     private final DebtAdapter adapter = new DebtAdapter(this::showActions);
@@ -199,12 +199,12 @@ public class DebtScreen {
                 .show();
     }
 
-    static String titleOf(Context context, DebtEntity debt) {
+    public static String titleOf(Context context, DebtEntity debt) {
         return context.getString(DebtEntity.BORROW.equals(debt.type)
                 ? R.string.debt_title_borrow : R.string.debt_title_lend, debt.personName);
     }
 
-    static String format(String isoDate) {
+    public static String format(String isoDate) {
         return LocalDate.parse(isoDate).format(DAY);
     }
 
