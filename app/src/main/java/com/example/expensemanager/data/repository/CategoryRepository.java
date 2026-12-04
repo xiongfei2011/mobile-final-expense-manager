@@ -29,6 +29,10 @@ public class CategoryRepository {
         return categoryDao.getCategoriesByType(type);
     }
 
+    public LiveData<List<Category>> getAllCategories() {
+        return categoryDao.getAllCategories();
+    }
+
     public void addCategory(String rawName, String type, OperationCallback callback) {
         String name = rawName == null ? "" : rawName.trim();
         if (name.isEmpty()) {

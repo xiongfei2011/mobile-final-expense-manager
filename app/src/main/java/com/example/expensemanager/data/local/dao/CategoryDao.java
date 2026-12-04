@@ -15,6 +15,9 @@ public interface CategoryDao {
     @Query("SELECT * FROM categories WHERE type = :type ORDER BY isDefault DESC, name ASC")
     LiveData<List<Category>> getCategoriesByType(String type);
 
+    @Query("SELECT * FROM categories ORDER BY type ASC, isDefault DESC, name ASC")
+    LiveData<List<Category>> getAllCategories();
+
     @Query("SELECT COUNT(*) FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM(:name)) AND type = :type AND id != :excludeId")
     int countDuplicateName(String name, String type, long excludeId);
 

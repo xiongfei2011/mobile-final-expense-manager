@@ -4,28 +4,25 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.example.expensemanager.data.local.AppDatabase;
-import com.example.expensemanager.data.local.BudgetDao;
 import com.example.expensemanager.data.model.BudgetEntity;
-import com.example.expensemanager.data.model.CategoryEntity;
-import com.example.expensemanager.data.model.LocalUser;
-import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.util.AppExecutors;
-import com.example.expensemanager.util.DateRanges;
 
 import java.time.YearMonth;
-import java.time.format.DateTimeParseException;
+import java.util.Collections;
 import java.util.List;
 
+/**
+ * Placeholder stub for BudgetRepository until BudgetEntity/BudgetDao from dev
+ * are integrated into {@link AppDatabase}.
+ */
 public class BudgetRepository extends BaseRepository {
     private static volatile BudgetRepository instance;
 
-    private final BudgetDao dao;
-
     public BudgetRepository(AppDatabase db, AppExecutors executors) {
         super(db, executors);
-        this.dao = db.budgetDao();
     }
 
     public static BudgetRepository getInstance(Context context) {
@@ -33,7 +30,7 @@ public class BudgetRepository extends BaseRepository {
             synchronized (BudgetRepository.class) {
                 if (instance == null) {
                     instance = new BudgetRepository(
-                            AppDatabase.getInstance(context), AppExecutors.getInstance());
+                            AppDatabase.getDatabase(context), AppExecutors.getInstance());
                 }
             }
         }
@@ -41,74 +38,31 @@ public class BudgetRepository extends BaseRepository {
     }
 
     public LiveData<List<BudgetEntity>> observeMonth(YearMonth month) {
-        return dao.observePersonalByMonth(LocalUser.ID, month.toString());
+        return new MutableLiveData<>(Collections.emptyList());
     }
 
     public LiveData<Long> observeSpent(BudgetEntity budget) {
-        DateRanges.Range range = DateRanges.month(YearMonth.parse(budget.month));
-        return db.transactionDao().observeExpense(LocalUser.ID, budget.categoryId, range.from, range.to);
+        return new MutableLiveData<>(0L);
     }
 
     public void add(BudgetEntity budget, @Nullable RepositoryCallback<BudgetEntity> callback) {
-        long now = now();
-        budget.id = newId();
-        budget.userId = LocalUser.ID;
-        budget.groupId = null;
-        budget.createdAt = now;
-        budget.updatedAt = now;
-        budget.isDeleted = false;
-        runInBackground(() -> {
-            validate(budget);
-            dao.insert(budget);
-            return budget;
-        }, callback);
+        if (callback != null) {
+            callback.onError(new UnsupportedOperationException(
+                    "Budget storage is not enabled in the current AppDatabase schema."));
+        }
     }
 
     public void update(BudgetEntity budget, @Nullable RepositoryCallback<BudgetEntity> callback) {
-        budget.updatedAt = now();
-        runInBackground(() -> {
-            BudgetEntity saved = requireActive(budget.id);
-            budget.userId = saved.userId;
-            budget.groupId = saved.groupId;
-            budget.createdAt = saved.createdAt;
-            budget.isDeleted = false;
-            validate(budget);
-            dao.update(budget);
-            return budget;
-        }, callback);
+        if (callback != null) {
+            callback.onError(new UnsupportedOperationException(
+                    "Budget storage is not enabled in the current AppDatabase schema."));
+        }
     }
 
     public void delete(String budgetId, @Nullable RepositoryCallback<Void> callback) {
-        runInBackground(() -> {
-            BudgetEntity saved = requireActive(budgetId);
-            saved.isDeleted = true;
-            saved.updatedAt = now();
-            dao.update(saved);
-            return null;
-        }, callback);
-    }
-
-    private BudgetEntity requireActive(String budgetId) {
-        BudgetEntity saved = dao.findById(budgetId);
-        require(saved != null && !saved.isDeleted, "Ngân sách không tồn tại.");
-        return saved;
-    }
-
-    private void validate(BudgetEntity budget) {
-        require(budget.limitAmount > 0, "Hạn mức phải lớn hơn 0.");
-        try {
-            require(YearMonth.parse(budget.month).toString().equals(budget.month),
-                    "Tháng phải có dạng yyyy-MM.");
-        } catch (DateTimeParseException error) {
-            throw new IllegalArgumentException("Tháng phải có dạng yyyy-MM.", error);
+        if (callback != null) {
+            callback.onError(new UnsupportedOperationException(
+                    "Budget storage is not enabled in the current AppDatabase schema."));
         }
-        if (budget.categoryId != null) {
-            CategoryEntity category = db.categoryDao().findById(budget.categoryId);
-            require(category != null && !category.isDeleted, "Danh mục không tồn tại.");
-            require(TransactionType.EXPENSE.equals(category.type), "Ngân sách chỉ áp dụng cho danh mục chi.");
-        }
-        require(dao.countDuplicates(budget.userId, budget.groupId, budget.categoryId,
-                        budget.month, budget.id) == 0,
-                "Tháng này đã có ngân sách cho danh mục này.");
     }
 }

@@ -35,6 +35,10 @@ public class CategoryViewModel extends AndroidViewModel {
         return categories;
     }
 
+    public LiveData<List<Category>> getAllCategories() {
+        return repository.getAllCategories();
+    }
+
     public LiveData<String> getToastMessage() {
         return toastMessage;
     }
