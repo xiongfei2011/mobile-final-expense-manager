@@ -25,6 +25,8 @@
 >
 > **Cập nhật 04/12/2026 (lần 11):** đăng nhập đã merge qua PR #21, #22. Làm **đồng bộ dữ liệu lên Firestore** trên nhánh `feat/firestore-sync` (**chưa commit**): nút "Đồng bộ ngay" trong Cài đặt → Tài khoản, tự đồng bộ khi mở app và ngay sau khi đăng nhập. Không đổi database. Xem mục 5, bước 9.
 >
+> **Cập nhật 04/12/2026 (lần 12):** đồng bộ đã merge qua PR #23, #25. Partner xong **#7 Gợi ý danh mục** và **#8 Đa tiền tệ** (PR #24, đã merge): gợi ý danh mục theo từ khóa trong ghi chú; nhập giao dịch bằng 8 loại tiền, tỷ giá tự tải mỗi ngày; chọn tiền tệ hiển thị trong Cài đặt. Database lên **version 5** (thêm bảng `exchange_rates`, AutoMigration 4→5). Trên `dev`: build, lint, 37 unit test đều qua; **chưa chạy test trên điện thoại** với v5. Xem mục 2 và mục 3.
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -33,9 +35,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (`feat/firestore-sync`, chưa commit). Phần II xong khoảng **70%** (17 ✅, 3 🟡, 7 ❌ trên 27 mục). |
-| **Làm gì ngay** | 1) Tạo Firestore và dán rule (bước 9), chạy `SyncStoreTest` trên điện thoại, test tay đồng bộ, commit, push `feat/firestore-sync`, mở PR vào `dev`. **Báo partner:** app có đồng bộ; code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`), nếu không máy khác sẽ không biết là đã xóa. 2) Tạo issue "Đồng bộ & sao lưu" nếu chưa có, ghi PR #21, #22 và PR này. 3) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2; đóng #9 nếu PR #14 chưa đóng. |
-| **Issue tiếp theo của bạn** | Chia sẻ ngân sách với gia đình, bạn bè (nhóm 7) giờ đã làm được vì có đồng bộ; chatbot AI chưa ai nhận. Hỏi partner tiến độ #5, #7, #8 trước. |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24). Phần II xong khoảng **75%** (19 ✅, 3 🟡, 5 ❌ trên 27 mục). |
+| **Làm gì ngay** | 1) Sao lưu dữ liệu, cài bản `dev` mới lên điện thoại (database lên v5), chạy `MigrationTest`, `RepositoryTest`, `SyncStoreTest` bằng `am instrument`; thử tay thêm giao dịch USD và đổi tiền tệ hiển thị. 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
+| **Issue tiếp theo của bạn** | Chia sẻ ngân sách với gia đình, bạn bè (nhóm 7) giờ đã làm được vì có đồng bộ; chatbot AI chưa ai nhận. Partner còn #5 (sửa/xóa giao dịch). |
 
 ---
 
@@ -89,8 +91,8 @@ Kết quả `RepositoryTest` trên Xiaomi 2201117TG: **13/13 qua**.
 - [ ] Mở lại app sau khi tắt hẳn: thẻ vẫn còn trên giao dịch.
 
 Test chỉ kiểm tra tầng dữ liệu. Phần giao diện (bấm dấu × trên chip, hàng chip lọc) thì chỉ có ảnh chụp mới chứng minh được.
-| #7 Gợi ý danh mục từ nội dung | Open | Chưa có | |
-| #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open | Chỉ có `MoneyUtils.toVnd` và test | Chưa có bảng `exchange_rates`, chưa gọi API tỷ giá. |
+| #7 Gợi ý danh mục từ nội dung | Open (partner) | Đã merge vào `dev` (PR #24) | ✅ `CategorySuggester`: bỏ dấu, khớp nguyên từ theo từ khóa của từng danh mục mặc định, danh mục tự tạo khớp theo tên; chỉ xét đúng loại thu/chi; chọn tay thì không tự đổi nữa. `CategorySuggesterTest` qua. **Góp ý:** vài từ khóa một chữ trùng từ thường dùng nên gợi ý sai ("vo" khớp "vợ", "be" khớp "bé", "dau" khớp "đầu", "dien" khớp "điện thoại", "son" khớp tên "Sơn"); nên chỉ giữ cụm từ. Còn đóng issue. |
+| #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open (partner) | Đã merge vào `dev` (PR #24) | ✅ 8 loại tiền (VND, USD, EUR, JPY, GBP, KRW, SGD, THB). Bảng `exchange_rates` (database v5), tải từ open.er-api.com khi tỷ giá cũ hơn 24 giờ hoặc bấm cập nhật; thiếu tỷ giá thì không cho lưu (không coi là 1:1). Giao dịch lưu `amount` theo tiền gốc và `amountVnd` đã quy đổi; Tổng quan, Ngân sách, Báo cáo, PDF hiển thị theo tiền tệ chọn trong Cài đặt. `ExchangeRateRepositoryTest`, `MoneyUtilsTest`, `MigrationTest` (4→5) có sẵn. **Góp ý:** ghi nguồn "ExchangeRate-API" trong Cài đặt (điều khoản của API yêu cầu); khoảng 10 chữ viết cứng trong layout giao dịch nên chuyển vào `strings.xml` trước #17. Còn đóng issue. |
 | #9 Màn hình Tổng quan | Open (bạn) | Đã merge vào `dev` (PR #14) | ✅ Code xong (xem mục 5, bước 2). Đã kiểm tra bằng ảnh chụp trên máy thật. Còn tự đóng #9 nếu PR chưa đóng nó. |
 | Báo cáo & biểu đồ | Bạn (kiểm tra đã tạo issue chưa) | Đã merge vào `dev` (PR #15, #16) | ✅ Xong (xem mục 5, bước 3 và 4). `MonthReportTest`, `BudgetProgressTest` qua, đã kiểm tra tay trên máy thật. Còn đóng issue. |
 | Cài đặt & bảo mật | **Chưa tạo** (bạn) | Chế độ màu, khóa app đã merge (PR #19). Sao lưu/khôi phục đã commit trên `feat/settings`. Màu chủ đạo, xuất toàn bộ chưa commit | ✅ Xong (xem mục 5, bước 5, 6, 7). |
@@ -110,8 +112,8 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 1 | Nhập thu/chi có số tiền và mô tả | 🟡 | `AddEditTransactionActivity` có, tiền lưu `long`. Chưa chọn được ngày, chưa sửa/xóa (#5). |
 | 1 | Phân loại theo danh mục, tạo danh mục riêng | ✅ | `CategoryActivity`, mở từ tab Thêm. Chưa chọn icon/màu cho danh mục tự tạo. |
 | 1 | Gắn thẻ (du lịch, công việc…) | ✅ | `TagManagementBottomSheet` chọn nhiều thẻ, lọc ở tab Giao dịch, bỏ thẻ bằng dấu × trên chip. Gắn thẻ cho giao dịch đã có thì chờ #5. |
-| 1 | Tự gợi ý danh mục từ nội dung | ❌ | Issue #7. |
-| 1 | Nhiều tiền tệ, tỷ giá tự cập nhật | ❌ | Issue #8. Mới có hàm quy đổi. |
+| 1 | Tự gợi ý danh mục từ nội dung | ✅ | Issue #7, PR #24. Gõ ghi chú thì app tự chọn danh mục và hiện chip "Gợi ý: …". Xem mục 2. |
+| 1 | Nhiều tiền tệ, tỷ giá tự cập nhật | ✅ | Issue #8, PR #24. Nhập bằng 8 loại tiền, tỷ giá tải mỗi ngày và lưu lại dùng khi offline, chọn tiền tệ hiển thị trong Cài đặt. Xem mục 2. |
 | 2 | Nợ & khoản vay: lãi suất, lịch sử trả, nhắc hạn | ✅ | `feat/settings`. Màn hình Khoản vay (tab Thêm): đi vay/cho vay, lãi suất %/năm, hạn trả; trả nợ/thu nợ có **lãi gợi ý** theo lãi đơn (mục 7.3 tài liệu), tiền lãi tự thành giao dịch "Lãi vay"/"Lãi cho vay", tiền gốc không tính vào thu chi; **lịch sử trả** từng lần; quá hạn hiện chữ đỏ; **thông báo mỗi sáng 8h** khi có khoản còn ≤ 3 ngày đến hạn hoặc đã quá hạn. |
 | 3 | Ngân sách theo danh mục, tính số còn lại | ✅ | Issue #12, đã merge vào `dev` (PR #13). Tab Ngân sách: chọn tháng, ngân sách tổng tháng hoặc theo danh mục, thanh tiến độ, số còn lại, thêm/sửa/xóa. Tab Tổng quan (#9) cũng hiện các ngân sách ≥ 80%. |
 | 3 | Cảnh báo khi gần/vượt ngân sách | ✅ | Issue #12, đã merge. Thanh tiến độ đổi màu cam ở 80%, đỏ ở 100%. Thông báo Android khi một khoản chi vừa đẩy ngân sách qua ngưỡng, bấm vào mở tab Ngân sách. Sửa/xóa giao dịch chưa báo (chờ #5). |
@@ -120,7 +122,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ✅ | Tab Báo cáo chọn được tháng bất kỳ, có tổng thu/chi/số dư. Nút "Xuất CSV" (UTF-8 có BOM, Excel mở không lỗi font) và "Xuất PDF" (A4, tự sang trang) mở bảng chia sẻ để gửi qua Gmail, Drive, Zalo… Giao dịch đã ẩn không có trong file xuất. |
 | 3 | Nhận xét, gợi ý cải thiện tài chính dựa trên thu chi | ✅ | `feat/report-insights`. Thẻ "Nhận xét" ở tab Báo cáo và mục "Nhận xét" trong PDF: chi tăng/giảm bao nhiêu % so với tháng trước, danh mục tăng chi nhiều nhất, tỷ lệ để dành so với mức 20% (hoặc cảnh báo chi nhiều hơn thu, kèm gợi ý giảm ở danh mục chi nhiều nhất). Quy tắc cố định, không dùng AI. |
 | 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ✅ | #18, `feat/settings`. Màn hình Nhắc thanh toán (tab Thêm): hóa đơn, thẻ tín dụng, trả góp; số tiền dự kiến, danh mục, ngày đến hạn, lặp Không/Hằng tháng/Hằng năm. **Thông báo mỗi sáng 8h** cho khoản còn ≤ 3 ngày đến hạn hoặc quá hạn. Bấm **"Đã thanh toán"** → nhập số tiền thật → tạo khoản chi, lời nhắc chuyển sang kỳ sau (hoặc tắt nếu không lặp), có kiểm tra ngân sách. **Chưa có email/SMS** vì cần tài khoản có địa chỉ (đăng nhập Firebase). |
-| 5 | Đồng bộ Google/Firebase | ✅ | Đăng nhập (bước 8, PR #21, #22) và **đồng bộ dữ liệu** qua Firestore (bước 9, `feat/firestore-sync`): đăng nhập cùng tài khoản trên hai máy thì giao dịch, danh mục, thẻ, ngân sách, khoản vay, lời nhắc giống nhau; sửa/xóa ở máy nào cũng sang máy kia, bản sửa sau thắng. **Chưa có issue.** |
+| 5 | Đồng bộ Google/Firebase | ✅ | Đăng nhập (bước 8, PR #21, #22) và **đồng bộ dữ liệu** qua Firestore (bước 9, PR #23, #25): đăng nhập cùng tài khoản trên hai máy thì giao dịch, danh mục, thẻ, ngân sách, khoản vay, lời nhắc giống nhau; sửa/xóa ở máy nào cũng sang máy kia, bản sửa sau thắng. **Chưa có issue.** |
 | 5 | Xuất dữ liệu PDF/Excel | ✅ | Tab Báo cáo xuất **từng tháng** ra CSV/PDF. Cài đặt → Dữ liệu → **"Xuất toàn bộ giao dịch ra Excel (CSV)"** xuất mọi giao dịch từ trước tới nay (cùng định dạng, bỏ giao dịch đã ẩn). Khoản vay, ngân sách, lời nhắc không có trong file này; muốn mang hết dữ liệu thì dùng Sao lưu (nhóm 8). |
 | 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
 | 6 | Chọn theme và màu theo sở thích | ✅ | `feat/settings`. Cài đặt → Màu chủ đạo: Xanh ngọc (mặc định), Xanh dương, Tím, Cam, Hồng, mỗi màu có bản sáng/tối riêng; áp dụng ngay cho mọi màn hình, nút, thanh điều hướng, thanh ngân sách. Kết hợp với Sáng/Tối/Theo máy. |
@@ -147,7 +149,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | III.1 AI & dự đoán | Mẹo tiết kiệm cá nhân hóa theo lịch sử chi tiêu | ❌ | Gần với "nhận xét, gợi ý" ở II.3 và chatbot AI ở II.7, làm sau hai mục đó. |
 | III.1 AI & dự đoán | Phát hiện chi tiêu bất thường so với thói quen | ❌ | Dễ nhất phần III: so khoản chi với trung bình của danh mục trong 3 tháng trước, vượt nhiều thì thông báo (cùng kiểu `BudgetNotifier`). |
 | III.2 Tự động hóa | Quét hóa đơn/biên lai bằng OCR để nhập nhanh | ❌ | ML Kit Text Recognition (chạy trên máy, miễn phí): chụp ảnh → tìm số tiền lớn nhất → điền sẵn vào form thêm giao dịch. |
-| III.2 Tự động hóa | Tự phân loại giao dịch theo nội dung | ❌ | **Trùng với II.1** (issue #7 của partner). Làm xong #7 là có luôn mục này. |
+| III.2 Tự động hóa | Tự phân loại giao dịch theo nội dung | ✅ | **Trùng với II.1**, có luôn nhờ #7 (PR #24). |
 | III.2 Tự động hóa | Gợi ý chia thu nhập tháng theo quy tắc 50/30/20 hoặc tự đặt | ❌ | Gán mỗi danh mục vào Thiết yếu/Mong muốn/Tiết kiệm, so với thu nhập tháng. Có thể gợi ý tạo ngân sách (#12) theo tỷ lệ này. |
 | III.3 Tài chính & đầu tư | Liên kết ngân hàng, ví điện tử (Momo, ZaloPay, PayPal) | ❌ | Khó nhất: các ví này không có API công khai cho cá nhân. Bản demo: đọc thông báo/SMS biến động số dư. |
 | III.3 Tài chính & đầu tư | Theo dõi tài sản đầu tư (cổ phiếu, crypto, vàng, bất động sản) | ❌ | Bảng mới `investments` (loại, số lượng, giá mua, giá hiện tại nhập tay), tính lãi/lỗ. |
@@ -416,7 +418,7 @@ Chia 2 PR: PR này **chỉ đăng nhập**; đồng bộ dữ liệu lên Firest
 
 **Chưa làm:** Xoay màn hình đúng lúc đang gửi SMS thì phải bấm gửi lại (có comment `shortcut:`). Chưa xác minh email sau khi tạo tài khoản. Bản release cần thêm SHA của khóa ký release vào Firebase.
 
-### Bước 9 — **Đồng bộ dữ liệu lên Firestore** · ✅ code xong trên `feat/firestore-sync`, chưa commit
+### Bước 9 — **Đồng bộ dữ liệu lên Firestore** · ✅ đã merge (PR #23, #25)
 
 Cách làm ghi ở `docs/data-model.md`, mục 3.1. Không đổi database (đã có UUID, `updatedAt`, `isDeleted` từ bước 0).
 
@@ -434,7 +436,7 @@ Cách làm ghi ở `docs/data-model.md`, mục 3.1. Không đổi database (đã
 1. [x] Firebase console → **Firestore Database → Create database** (chọn vùng `asia-southeast1`, chế độ production), rồi tab **Rules** dán rule chỉ cho mỗi người đọc/ghi dữ liệu của mình (xem dưới), **Publish**.
 2. [x] Chạy `SyncStoreTest` trên điện thoại bằng `am instrument` (không dùng `connectedAndroidTest`).
 3. [ ] Test tay (đã xong đẩy lên và kéo về trên một máy; kéo về được thử bằng cách sửa document trong console rồi xóa mốc `pull_<uid>_transactions_*` trong `shared_prefs/sync.xml`, vì sửa tay trong console **không** đổi `syncedAt` nên app không thấy; máy thật đẩy lên thì luôn có `syncedAt` mới). Còn thử với máy thứ hai: máy A đăng nhập, thêm giao dịch có thẻ, bấm Đồng bộ ngay; máy B (hoặc máy ảo) đăng nhập cùng tài khoản → thấy giao dịch đó; sửa/xóa ở B, đồng bộ, rồi đồng bộ ở A → A đổi theo. Xem dữ liệu trong Firestore console.
-4. [ ] Commit, push, PR vào `dev`.
+4. [x] Commit, push, PR vào `dev` (PR #23, #25).
 
 ```
 rules_version = '2';
@@ -455,8 +457,8 @@ service cloud.firestore {
 |---|---|---|---|
 | 2 | #9 Tổng quan · ✅ code xong | Bạn | Hóa ra không cần chờ #5: chỉ đọc dữ liệu đã có. Xem bước 2. |
 | 3 | Báo cáo & biểu đồ (**issue mới**) · ✅ xong, nhóm 3 xong hết | Bạn | Xem bước 3 và 4. |
-| 2–3 | #7 Gợi ý danh mục | Partner | Đụng form thêm/sửa giao dịch mà partner đang nắm. Bản đơn giản: so từ khóa trong ghi chú với lịch sử. |
-| 3–4 | #8 Đa tiền tệ | Partner | Cũng đụng form giao dịch. `MoneyUtils.toVnd` đã có. |
+| 2–3 | #7 Gợi ý danh mục · ✅ xong (PR #24) | Partner | Xem mục 2. |
+| 3–4 | #8 Đa tiền tệ · ✅ xong (PR #24) | Partner | Xem mục 2. Database version 5. |
 | 4 | Nợ & khoản vay (**issue mới**) · ✅ code xong | Bạn | Xem bước 6. Database version 3. |
 | 5 | #18 Nhắc thanh toán · ✅ code xong | Bạn | Xem bước 7. Database version 4. |
 | 3b | Cài đặt & bảo mật (**issue mới**) · ✅ dark mode, khóa app, sao lưu/khôi phục, màu chủ đạo, xuất toàn bộ xong | Bạn | Xem bước 5, 6, 7. Ngôn ngữ Anh để sau vì đụng chuỗi trong file của partner. |
