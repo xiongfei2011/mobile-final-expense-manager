@@ -42,4 +42,9 @@ public class ReportRepository {
         long to = DateRanges.month(month).to;
         return db.reportDao().observeRows(LocalUser.ID, from, to);
     }
+
+    /** Every transaction, oldest first. Blocks: call it off the main thread. */
+    public List<ReportRow> getAllRows() {
+        return db.reportDao().getRows(LocalUser.ID, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
 }
