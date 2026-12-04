@@ -145,6 +145,7 @@ public class MainActivity extends AppCompatActivity {
         reportScreen.unbind();
         debtScreen.unbind();
         reminderScreen.unbind();
+        settingsScreen.unbind();
         screenContainer.removeAllViews();
         if (screen == Screen.DASHBOARD) {
             dashboardScreen.bind(getLayoutInflater().inflate(R.layout.screen_dashboard, screenContainer, true));

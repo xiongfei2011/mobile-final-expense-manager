@@ -382,6 +382,8 @@ Ký hiệu: ✔ là bắt buộc, để trống là có thể `null`. Các trư�
 
 ### 3.2 `categories` – Danh mục
 
+Hiện app **chưa tạo bảng `users`**: mọi dòng dùng `userId = "local-user"` (`LocalUser.ID`). Đăng nhập (email + mật khẩu, hoặc số điện thoại + OTP) do **Firebase Authentication** giữ: `firebaseUid`, `email`, `phone` lấy từ `FirebaseAuth.getCurrentUser()`, không lưu vào Room. Các cài đặt (`themeMode`, `appLockEnabled`, màu chủ đạo) nằm trong SharedPreferences `settings`. Không đăng nhập thì app vẫn dùng bình thường. Khi làm đồng bộ mới cần quyết định có tạo bảng này không.
+
 | Trường | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
 | `userId` | UUID | | `null` là **danh mục mặc định** của hệ thống. Có giá trị là danh mục người dùng tự tạo |

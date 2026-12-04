@@ -5,31 +5,42 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
+import android.widget.Button;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.FileProvider;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
+import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.report.ReportExporter;
 import com.example.expensemanager.util.AppExecutors;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.io.File;
 
 /**
  * The Settings screen. Created once in MainActivity.onCreate; {@link #bind} runs each time its
- * layout is inflated. Everything is read from {@link AppSettings}, so nothing needs unbinding.
+ * layout is inflated and {@link #unbind} when it is removed, which stops following the signed-in account.
  */
 public class SettingsScreen {
     private final AppCompatActivity activity;
     private final ActivityResultLauncher<String[]> pickBackup;
+    @Nullable
+    private FirebaseAuth.AuthStateListener accountListener;
 
     public SettingsScreen(AppCompatActivity activity) {
         this.activity = activity;
@@ -39,9 +50,29 @@ public class SettingsScreen {
                 confirmRestore(uri);
             }
         });
+        // The listener holds this screen's views; MainActivity only unbinds when it switches screens.
+        activity.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override
+            public void onDestroy(@NonNull LifecycleOwner owner) {
+                unbind();
+            }
+        });
+    }
+
+    public void unbind() {
+        if (accountListener != null) {
+            FirebaseAuth.getInstance().removeAuthStateListener(accountListener);
+            accountListener = null;
+        }
     }
 
     public void bind(View root) {
+        TextView accountStatus = root.findViewById(R.id.settings_account_status);
+        Button accountAction = root.findViewById(R.id.settings_account_action);
+        // Called at once with the current account, then after every sign-in and sign-out.
+        accountListener = auth -> showAccount(auth.getCurrentUser(), accountStatus, accountAction);
+        FirebaseAuth.getInstance().addAuthStateListener(accountListener);
+
         RadioGroup theme = root.findViewById(R.id.settings_theme);
         int mode = AppSettings.nightMode(activity);
         theme.check(mode == AppCompatDelegate.MODE_NIGHT_NO ? R.id.settings_theme_light
@@ -82,6 +113,23 @@ public class SettingsScreen {
         root.findViewById(R.id.settings_export_all).setOnClickListener(v -> ReportExporter.shareAll(activity));
         root.findViewById(R.id.settings_backup).setOnClickListener(v -> backup());
         root.findViewById(R.id.settings_restore).setOnClickListener(v -> pickBackup.launch(new String[]{"*/*"}));
+    }
+
+    private void showAccount(@Nullable FirebaseUser user, TextView status, Button action) {
+        if (user == null) {
+            status.setText(R.string.settings_account_signed_out);
+            action.setText(R.string.settings_sign_in);
+            action.setOnClickListener(v -> activity.startActivity(new Intent(activity, LoginActivity.class)));
+            return;
+        }
+        String email = user.getEmail();
+        status.setText(activity.getString(R.string.settings_account_signed_in,
+                email != null && !email.isEmpty() ? email : user.getPhoneNumber()));
+        action.setText(R.string.settings_sign_out);
+        action.setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            Toast.makeText(activity, R.string.settings_signed_out, Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void backup() {

@@ -30,6 +30,10 @@
         <activity
             android:name=".ui.transaction.AddEditTransactionActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.account.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <receiver
             android:name=".ui.reminder.DailyReminder"
             android:exported="false" />
