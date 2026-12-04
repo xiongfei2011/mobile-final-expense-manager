@@ -13,17 +13,22 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.BudgetProgress;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.data.model.TransactionWithDetails;
+import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.ui.budget.BudgetAdapter;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.navigation.Screen;
+import com.example.expensemanager.ui.settings.AppSettings;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
 import com.example.expensemanager.ui.transaction.TransactionAdapter;
 import com.example.expensemanager.util.CurrencyFormatter;
 
 import java.time.YearMonth;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -36,6 +41,7 @@ public class DashboardScreen {
     private final Consumer<Screen> navigate;
     private final BudgetAdapter budgetAdapter = new BudgetAdapter(null, null);
     private final TransactionAdapter transactionAdapter;
+    private Map<String, ExchangeRateEntity> ratesByCurrency = new HashMap<>();
     @Nullable
     private View root;
     @Nullable
@@ -61,6 +67,10 @@ public class DashboardScreen {
             recent = list;
             transactionAdapter.submitList(list);
             renderSections();
+        });
+        ExchangeRateRepository.getInstance(activity).observeAll().observe(activity, rates -> {
+            ratesByCurrency = ExchangeRateRepository.toMap(rates);
+            renderTotals();
         });
     }
 
@@ -94,17 +104,27 @@ public class DashboardScreen {
     }
 
     private void renderTotals() {
+        String displayCurrency = AppSettings.displayCurrency(activity);
+        ExchangeRateEntity rate = ratesByCurrency.get(displayCurrency);
+        budgetAdapter.setDisplayCurrency(displayCurrency, rate);
         if (root == null) {
             return;
         }
         long income = valueOf(viewModel.getIncome().getValue());
         long expense = valueOf(viewModel.getExpense().getValue());
         long balance = income - expense;
-        ((TextView) root.findViewById(R.id.dashboard_income)).setText(CurrencyFormatter.formatVND(income));
-        ((TextView) root.findViewById(R.id.dashboard_expense)).setText(CurrencyFormatter.formatVND(expense));
+        ((TextView) root.findViewById(R.id.dashboard_income)).setText(
+                CurrencyFormatter.formatDisplay(income, displayCurrency, rate));
+        ((TextView) root.findViewById(R.id.dashboard_expense)).setText(
+                CurrencyFormatter.formatDisplay(expense, displayCurrency, rate));
         TextView balanceView = root.findViewById(R.id.dashboard_balance);
-        balanceView.setText(CurrencyFormatter.formatVND(balance));
+        balanceView.setText(CurrencyFormatter.formatDisplay(balance, displayCurrency, rate));
         balanceView.setTextColor(ContextCompat.getColor(activity, balance < 0 ? R.color.expense : R.color.on_surface));
+
+        TextView currencyNote = root.findViewById(R.id.dashboard_currency_note);
+        String note = AppSettings.displayCurrencyNote(activity, displayCurrency, rate);
+        currencyNote.setVisibility(note == null ? View.GONE : View.VISIBLE);
+        currencyNote.setText(note);
     }
 
     private void renderSections() {

@@ -10,8 +10,12 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.expensemanager.R;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
+import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.ui.common.UiStateView;
+import com.example.expensemanager.ui.settings.AppSettings;
 import com.example.expensemanager.util.CurrencyFormatter;
+import com.example.expensemanager.util.MoneyUtils;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.components.Legend;
@@ -29,8 +33,10 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The Report tab. Created once in MainActivity.onCreate; {@link #bind} runs each time the tab's
@@ -43,6 +49,7 @@ public class ReportScreen {
 
     private final AppCompatActivity activity;
     private final ReportViewModel viewModel;
+    private Map<String, ExchangeRateEntity> ratesByCurrency = new HashMap<>();
     @Nullable
     private View root;
 
@@ -51,6 +58,10 @@ public class ReportScreen {
         viewModel = new ViewModelProvider(activity).get(ReportViewModel.class);
         viewModel.getReport().observe(activity, report -> render());
         viewModel.getMonth().observe(activity, month -> render());
+        ExchangeRateRepository.getInstance(activity).observeAll().observe(activity, rates -> {
+            ratesByCurrency = ExchangeRateRepository.toMap(rates);
+            render();
+        });
     }
 
     public void bind(View screenRoot) {
@@ -77,7 +88,8 @@ public class ReportScreen {
     private void export(boolean pdf) {
         MonthReport report = viewModel.getReport().getValue();
         if (report != null) {
-            ReportExporter.share(activity, report, pdf);
+            String displayCurrency = AppSettings.displayCurrency(activity);
+            ReportExporter.share(activity, report, pdf, displayCurrency, ratesByCurrency.get(displayCurrency));
         }
     }
 
@@ -93,11 +105,23 @@ public class ReportScreen {
         if (report == null || !report.month.equals(month)) {
             return;
         }
+        String displayCurrency = AppSettings.displayCurrency(activity);
+        ExchangeRateEntity rate = ratesByCurrency.get(displayCurrency);
+        String effectiveCurrency = !MoneyUtils.VND.equals(displayCurrency) && rate != null
+                ? displayCurrency : MoneyUtils.VND;
+
+        TextView currencyNote = root.findViewById(R.id.report_currency_note);
+        String note = AppSettings.displayCurrencyNote(activity, displayCurrency, rate);
+        currencyNote.setVisibility(note == null ? View.GONE : View.VISIBLE);
+        currencyNote.setText(note);
+
         long balance = report.income - report.expense;
-        ((TextView) root.findViewById(R.id.report_income)).setText(CurrencyFormatter.formatVND(report.income));
-        ((TextView) root.findViewById(R.id.report_expense)).setText(CurrencyFormatter.formatVND(report.expense));
+        ((TextView) root.findViewById(R.id.report_income)).setText(
+                CurrencyFormatter.formatDisplay(report.income, displayCurrency, rate));
+        ((TextView) root.findViewById(R.id.report_expense)).setText(
+                CurrencyFormatter.formatDisplay(report.expense, displayCurrency, rate));
         TextView balanceView = root.findViewById(R.id.report_balance);
-        balanceView.setText(CurrencyFormatter.formatVND(balance));
+        balanceView.setText(CurrencyFormatter.formatDisplay(balance, displayCurrency, rate));
         balanceView.setTextColor(color(balance < 0 ? R.color.expense : R.color.on_surface));
 
         boolean empty = report.isEmpty();
@@ -109,23 +133,25 @@ public class ReportScreen {
                     activity.getString(R.string.empty_report_message));
         } else {
             List<String> bullets = new ArrayList<>();
-            for (String insight : ReportInsights.describe(activity, report)) {
+            for (String insight : ReportInsights.describe(activity, report, displayCurrency, rate)) {
                 bullets.add(activity.getString(R.string.report_bullet, insight));
             }
             ((TextView) root.findViewById(R.id.report_insights)).setText(
                     String.join(System.lineSeparator(), bullets));
-            renderCategories(root.findViewById(R.id.report_category_chart), report);
-            renderSpending(root.findViewById(R.id.report_daily_chart), report, viewModel.isWeekly());
+            renderCategories(root.findViewById(R.id.report_category_chart), report, displayCurrency, rate);
+            renderSpending(root.findViewById(R.id.report_daily_chart), report, viewModel.isWeekly(),
+                    effectiveCurrency, rate);
         }
-        renderMonths(root.findViewById(R.id.report_month_chart), report);
+        renderMonths(root.findViewById(R.id.report_month_chart), report, effectiveCurrency, rate);
     }
 
-    private void renderCategories(PieChart chart, MonthReport report) {
+    private void renderCategories(PieChart chart, MonthReport report,
+                                  String displayCurrency, @Nullable ExchangeRateEntity rate) {
         List<PieEntry> entries = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
         for (MonthReport.CategoryTotal category : report.expenseByCategory) {
             entries.add(new PieEntry(category.total,
-                    category.name + "  " + CurrencyFormatter.formatVND(category.total)));
+                    category.name + "  " + CurrencyFormatter.formatDisplay(category.total, displayCurrency, rate)));
             colors.add(parseColor(category.color));
         }
         PieDataSet set = new PieDataSet(entries, "");
@@ -144,7 +170,7 @@ public class ReportScreen {
         chart.setDrawEntryLabels(false);
         chart.setHoleColor(Color.TRANSPARENT);
         chart.setTransparentCircleAlpha(0); // the default light ring looks like a stray border on dark mode
-        chart.setCenterText(CurrencyFormatter.formatVND(report.expense));
+        chart.setCenterText(CurrencyFormatter.formatDisplay(report.expense, displayCurrency, rate));
         chart.setCenterTextColor(color(R.color.on_surface));
         chart.setCenterTextSize(16f);
         chart.getDescription().setEnabled(false);
@@ -159,13 +185,14 @@ public class ReportScreen {
         chart.invalidate();
     }
 
-    private void renderSpending(BarChart chart, MonthReport report, boolean weekly) {
+    private void renderSpending(BarChart chart, MonthReport report, boolean weekly,
+                                String effectiveCurrency, @Nullable ExchangeRateEntity rate) {
         long[] totals = weekly ? report.weeklyExpense : report.dailyExpense;
         int days = report.dailyExpense.length;
         List<BarEntry> entries = new ArrayList<>();
         String[] labels = new String[totals.length];
         for (int i = 0; i < totals.length; i++) {
-            entries.add(new BarEntry(i, totals[i]));
+            entries.add(new BarEntry(i, chartAmount(totals[i], effectiveCurrency, rate)));
             labels[i] = weekly
                     ? activity.getString(R.string.report_week_range, i * 7 + 1, Math.min(i * 7 + 7, days))
                     : String.valueOf(i + 1);
@@ -175,7 +202,7 @@ public class ReportScreen {
         set.setDrawValues(false);
         BarData data = new BarData(set);
         data.setBarWidth(weekly ? 0.5f : 0.7f);
-        styleAxes(chart);
+        styleAxes(chart, effectiveCurrency);
         chart.getXAxis().setValueFormatter(new ValueFormatter() {
             @Override
             public String getFormattedValue(float value) {
@@ -188,13 +215,14 @@ public class ReportScreen {
         chart.invalidate();
     }
 
-    private void renderMonths(BarChart chart, MonthReport report) {
+    private void renderMonths(BarChart chart, MonthReport report,
+                              String effectiveCurrency, @Nullable ExchangeRateEntity rate) {
         List<BarEntry> income = new ArrayList<>();
         List<BarEntry> expense = new ArrayList<>();
         String[] labels = new String[report.comparedMonths.length];
         for (int i = 0; i < labels.length; i++) {
-            income.add(new BarEntry(i, report.comparedIncome[i]));
-            expense.add(new BarEntry(i, report.comparedExpense[i]));
+            income.add(new BarEntry(i, chartAmount(report.comparedIncome[i], effectiveCurrency, rate)));
+            expense.add(new BarEntry(i, chartAmount(report.comparedExpense[i], effectiveCurrency, rate)));
             YearMonth month = report.comparedMonths[i];
             labels[i] = activity.getString(R.string.report_month_short, month.getMonthValue(), month.getYear() % 100);
         }
@@ -206,7 +234,7 @@ public class ReportScreen {
         expenseSet.setDrawValues(false);
         BarData data = new BarData(incomeSet, expenseSet);
         data.setBarWidth(BAR_WIDTH);
-        styleAxes(chart);
+        styleAxes(chart, effectiveCurrency);
         XAxis x = chart.getXAxis();
         x.setCenterAxisLabels(true);
         x.setAxisMinimum(0);
@@ -225,7 +253,7 @@ public class ReportScreen {
         chart.invalidate();
     }
 
-    private void styleAxes(BarChart chart) {
+    private void styleAxes(BarChart chart, String effectiveCurrency) {
         int textColor = color(R.color.on_surface_variant);
         chart.getDescription().setEnabled(false);
         chart.setScaleEnabled(false);
@@ -241,15 +269,26 @@ public class ReportScreen {
         chart.getAxisLeft().setValueFormatter(new ValueFormatter() {
             @Override
             public String getFormattedValue(float value) {
-                return shortAmount(value);
+                return shortAmount(value, effectiveCurrency);
             }
         });
     }
 
-    /** Axis labels must fit in a few characters: 1.500.000 becomes "1,5tr". */
-    static String shortAmount(float value) {
+    private static float chartAmount(long amountVnd, String currency, @Nullable ExchangeRateEntity rate) {
+        if (MoneyUtils.VND.equals(currency) || rate == null) {
+            return amountVnd;
+        }
+        try {
+            return MoneyUtils.vndToDisplay(amountVnd, currency, rate.rateToVnd).floatValue();
+        } catch (IllegalArgumentException invalid) {
+            return amountVnd;
+        }
+    }
+
+    /** Axis labels must fit in a few characters: 1.500.000 becomes "1,5tr" (VND) or "1,5k" (other). */
+    static String shortAmount(float value, String currency) {
         DecimalFormat format = new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.forLanguageTag("vi")));
-        if (value >= 1_000_000) {
+        if (MoneyUtils.VND.equals(currency) && value >= 1_000_000) {
             return format.format(value / 1_000_000) + "tr";
         }
         if (value >= 1_000) {

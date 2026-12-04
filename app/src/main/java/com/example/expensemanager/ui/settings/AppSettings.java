@@ -4,9 +4,14 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.example.expensemanager.R;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
+import com.example.expensemanager.data.repository.ExchangeRateRepository;
+import com.example.expensemanager.util.CurrencyFormatter;
+import com.example.expensemanager.util.MoneyUtils;
 
 import java.util.Arrays;
 
@@ -19,6 +24,7 @@ public final class AppSettings {
     private static final String KEY_NIGHT_MODE = "night_mode";
     private static final String KEY_APP_LOCK = "app_lock";
     private static final String KEY_ACCENT = "accent";
+    private static final String KEY_DISPLAY_CURRENCY = "display_currency";
 
     /** Accent names in the order of the Settings radio buttons; the first is the theme's own teal. */
     static final String[] ACCENTS = {"teal", "blue", "purple", "orange", "pink"};
@@ -55,6 +61,34 @@ public final class AppSettings {
 
     static void setAccent(Context context, int index) {
         prefs(context).edit().putString(KEY_ACCENT, ACCENTS[index]).apply();
+    }
+
+    public static String displayCurrency(Context context) {
+        String code = prefs(context).getString(KEY_DISPLAY_CURRENCY, MoneyUtils.VND);
+        return MoneyUtils.SUPPORTED_CURRENCIES.contains(code) ? code : MoneyUtils.VND;
+    }
+
+    public static void setDisplayCurrency(Context context, String currency) {
+        if (MoneyUtils.SUPPORTED_CURRENCIES.contains(currency)) {
+            prefs(context).edit().putString(KEY_DISPLAY_CURRENCY, currency).apply();
+        }
+    }
+
+    /** Short status line for Dashboard/Report when a non-VND display currency is selected, or null for VND. */
+    @Nullable
+    public static String displayCurrencyNote(Context context, String displayCurrency,
+                                             @Nullable ExchangeRateEntity rate) {
+        if (MoneyUtils.VND.equals(displayCurrency)) {
+            return null;
+        }
+        if (rate == null) {
+            return context.getString(R.string.currency_display_fallback_note, displayCurrency);
+        }
+        String date = CurrencyFormatter.formatDate(rate.updatedAt);
+        if (ExchangeRateRepository.isStale(rate, System.currentTimeMillis())) {
+            return context.getString(R.string.currency_display_stale_note, displayCurrency, date);
+        }
+        return context.getString(R.string.currency_display_note, displayCurrency, rate.rateToVnd, date);
     }
 
     /** Puts the picked accent over the activity's theme; call before the activity inflates any view. */

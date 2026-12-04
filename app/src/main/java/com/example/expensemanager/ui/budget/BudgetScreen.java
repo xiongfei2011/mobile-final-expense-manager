@@ -19,11 +19,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.BudgetProgress;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
+import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.common.UiStateView;
+import com.example.expensemanager.ui.settings.AppSettings;
 
 import java.time.YearMonth;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The Budget tab. Created once in MainActivity.onCreate; {@link #bind} runs each time the tab's
@@ -34,6 +39,7 @@ public class BudgetScreen {
     private final BudgetViewModel viewModel;
     private final BudgetAdapter adapter;
     private final ActivityResultLauncher<String> notificationPermission;
+    private Map<String, ExchangeRateEntity> ratesByCurrency = new HashMap<>();
     @Nullable
     private View root;
     @Nullable
@@ -52,10 +58,15 @@ public class BudgetScreen {
             render();
         });
         viewModel.getMonth().observe(activity, month -> render());
+        ExchangeRateRepository.getInstance(activity).observeAll().observe(activity, rates -> {
+            ratesByCurrency = ExchangeRateRepository.toMap(rates);
+            applyDisplayCurrency();
+        });
     }
 
     public void bind(View screenRoot) {
         root = screenRoot;
+        applyDisplayCurrency();
         RecyclerView list = root.findViewById(R.id.rvBudgets);
         list.setLayoutManager(new LinearLayoutManager(activity));
         list.setAdapter(adapter);
@@ -66,6 +77,11 @@ public class BudgetScreen {
             openEditor(null);
         });
         render();
+    }
+
+    private void applyDisplayCurrency() {
+        String currency = AppSettings.displayCurrency(activity);
+        adapter.setDisplayCurrency(currency, ratesByCurrency.get(currency));
     }
 
     public void unbind() {

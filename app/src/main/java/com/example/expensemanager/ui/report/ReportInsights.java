@@ -2,8 +2,12 @@ package com.example.expensemanager.ui.report;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.example.expensemanager.R;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.util.CurrencyFormatter;
+import com.example.expensemanager.util.MoneyUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +23,11 @@ final class ReportInsights {
     }
 
     static List<String> describe(Context context, MonthReport report) {
+        return describe(context, report, MoneyUtils.VND, null);
+    }
+
+    static List<String> describe(Context context, MonthReport report,
+                                 String displayCurrency, @Nullable ExchangeRateEntity rate) {
         List<String> lines = new ArrayList<>();
         Integer change = report.expenseChangePercent();
         if (change != null) {
@@ -32,7 +41,8 @@ final class ReportInsights {
         }
         if (report.risingCategory != null) {
             lines.add(context.getString(R.string.report_insight_rising,
-                    report.risingCategory, CurrencyFormatter.formatVND(report.risingAmount)));
+                    report.risingCategory,
+                    CurrencyFormatter.formatDisplay(report.risingAmount, displayCurrency, rate)));
         }
         Integer savings = report.savingsPercent();
         if (savings == null) {
@@ -41,7 +51,7 @@ final class ReportInsights {
             }
         } else if (report.expense > report.income) {
             lines.add(context.getString(R.string.report_insight_overspent,
-                    CurrencyFormatter.formatVND(report.expense - report.income)));
+                    CurrencyFormatter.formatDisplay(report.expense - report.income, displayCurrency, rate)));
         } else if (savings >= ADVISED_SAVINGS_PERCENT || report.expenseByCategory.isEmpty()) {
             lines.add(context.getString(R.string.report_insight_saving_good, savings));
         } else {

@@ -10,13 +10,16 @@ import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 
 import com.example.expensemanager.R;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.data.model.ReportRow;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.data.repository.ReportRepository;
+import com.example.expensemanager.ui.settings.AppSettings;
 import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
@@ -37,14 +40,15 @@ public final class ReportExporter {
     private ReportExporter() {
     }
 
-    static void share(AppCompatActivity activity, MonthReport report, boolean pdf) {
+    static void share(AppCompatActivity activity, MonthReport report, boolean pdf,
+                      String displayCurrency, @Nullable ExchangeRateEntity rate) {
         Context app = activity.getApplicationContext();
         String title = app.getString(R.string.report_title, report.month.getMonthValue(), report.month.getYear());
         String name = app.getString(R.string.report_file_name, report.month.getYear(), report.month.getMonthValue())
                 + (pdf ? ".pdf" : ".csv");
         writeAndShare(activity, name, pdf ? "application/pdf" : "text/csv", title, out -> {
             if (pdf) {
-                writePdf(app, report, title, out);
+                writePdf(app, report, title, displayCurrency, rate, out);
             } else {
                 out.write(report.toCsv(app.getString(R.string.report_csv_header),
                                 app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense))
@@ -111,23 +115,31 @@ public final class ReportExporter {
         });
     }
 
-    private static void writePdf(Context context, MonthReport report, String title, OutputStream out)
+    private static void writePdf(Context context, MonthReport report, String title,
+                                 String displayCurrency, @Nullable ExchangeRateEntity rate,
+                                 OutputStream out)
             throws IOException {
         PdfDocument document = new PdfDocument();
         try {
             Pages pages = new Pages(document);
             pages.line(title, null, pages.heading);
-            pages.line(context.getString(R.string.dashboard_income), CurrencyFormatter.formatVND(report.income), pages.text);
-            pages.line(context.getString(R.string.dashboard_expense), CurrencyFormatter.formatVND(report.expense), pages.text);
+            String currencyNote = AppSettings.displayCurrencyNote(context, displayCurrency, rate);
+            if (currencyNote != null) {
+                pages.line(currencyNote, null, pages.text);
+            }
+            pages.line(context.getString(R.string.dashboard_income),
+                    CurrencyFormatter.formatDisplay(report.income, displayCurrency, rate), pages.text);
+            pages.line(context.getString(R.string.dashboard_expense),
+                    CurrencyFormatter.formatDisplay(report.expense, displayCurrency, rate), pages.text);
             pages.line(context.getString(R.string.dashboard_balance),
-                    CurrencyFormatter.formatVND(report.income - report.expense), pages.text);
+                    CurrencyFormatter.formatDisplay(report.income - report.expense, displayCurrency, rate), pages.text);
             if (report.hiddenCount > 0) {
                 pages.line(context.getString(R.string.report_pdf_hidden_note), null, pages.text);
             }
 
             pages.gap();
             pages.line(context.getString(R.string.report_insights), null, pages.heading);
-            for (String insight : ReportInsights.describe(context, report)) {
+            for (String insight : ReportInsights.describe(context, report, displayCurrency, rate)) {
                 pages.paragraph(context.getString(R.string.report_bullet, insight), pages.text);
             }
 
@@ -135,7 +147,7 @@ public final class ReportExporter {
             pages.line(context.getString(R.string.report_by_category), null, pages.heading);
             for (MonthReport.CategoryTotal category : report.expenseByCategory) {
                 pages.line(category.name + " (" + Math.round(100.0 * category.total / report.expense) + "%)",
-                        CurrencyFormatter.formatVND(category.total), pages.text);
+                        CurrencyFormatter.formatDisplay(category.total, displayCurrency, rate), pages.text);
             }
 
             pages.gap();
@@ -145,7 +157,7 @@ public final class ReportExporter {
                 String left = day.format(Instant.ofEpochMilli(row.date)) + "   " + row.categoryName
                         + (row.note == null || row.note.isEmpty() ? "" : " - " + row.note);
                 String sign = TransactionType.EXPENSE.equals(row.type) ? "-" : "+";
-                pages.line(left, sign + CurrencyFormatter.formatVND(row.amountVnd), pages.text);
+                pages.line(left, sign + CurrencyFormatter.formatDisplay(row.amountVnd, displayCurrency, rate), pages.text);
             }
             pages.finish();
             document.writeTo(out);

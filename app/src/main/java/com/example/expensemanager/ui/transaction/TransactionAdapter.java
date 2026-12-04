@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import com.example.expensemanager.util.CurrencyFormatter;
+import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
@@ -98,7 +99,12 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
 
             boolean isExpense = TransactionType.EXPENSE.equals(item.transaction.type);
             String prefix = isExpense ? "-" : "+";
-            tvAmount.setText(prefix + CurrencyFormatter.formatVND(item.transaction.amountVnd));
+            String formatted = CurrencyFormatter.formatOriginal(
+                    item.transaction.amount, item.transaction.currency);
+            if (!MoneyUtils.VND.equals(item.transaction.currency)) {
+                formatted += " (" + CurrencyFormatter.formatVND(item.transaction.amountVnd) + ")";
+            }
+            tvAmount.setText(prefix + formatted);
             int colorRes = isExpense ? android.R.color.holo_red_dark : android.R.color.holo_green_dark;
             tvAmount.setTextColor(ContextCompat.getColor(itemView.getContext(), colorRes));
 

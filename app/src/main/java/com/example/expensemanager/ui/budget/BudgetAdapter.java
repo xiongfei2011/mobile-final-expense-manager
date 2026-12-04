@@ -15,8 +15,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.BudgetProgress;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
+import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -29,11 +31,26 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
     private final Consumer<BudgetProgress> onEdit;
     @Nullable
     private final Consumer<BudgetProgress> onDelete;
+    private String displayCurrency = MoneyUtils.VND;
+    @Nullable
+    private ExchangeRateEntity displayRate;
 
     public BudgetAdapter(@Nullable Consumer<BudgetProgress> onEdit, @Nullable Consumer<BudgetProgress> onDelete) {
         super(DIFF_CALLBACK);
         this.onEdit = onEdit;
         this.onDelete = onDelete;
+    }
+
+    public void setDisplayCurrency(String currency, @Nullable ExchangeRateEntity rate) {
+        boolean sameCurrency = displayCurrency.equals(currency);
+        String oldRate = displayRate != null ? displayRate.rateToVnd : null;
+        String newRate = rate != null ? rate.rateToVnd : null;
+        if (sameCurrency && Objects.equals(oldRate, newRate)) {
+            return;
+        }
+        this.displayCurrency = currency;
+        this.displayRate = rate;
+        notifyDataSetChanged();
     }
 
     private static final DiffUtil.ItemCallback<BudgetProgress> DIFF_CALLBACK = new DiffUtil.ItemCallback<BudgetProgress>() {
@@ -59,7 +76,7 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
 
     @Override
     public void onBindViewHolder(@NonNull BudgetViewHolder holder, int position) {
-        holder.bind(getItem(position), onEdit, onDelete);
+        holder.bind(getItem(position), onEdit, onDelete, displayCurrency, displayRate);
     }
 
     /** The budget's name, with the whole-month budget named in the user's language. */
@@ -70,12 +87,19 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
     /** How to stay within the budget for the rest of this month; null for other months. */
     @Nullable
     static String adviceOf(Context context, BudgetProgress progress) {
+        return adviceOf(context, progress, MoneyUtils.VND, null);
+    }
+
+    @Nullable
+    static String adviceOf(Context context, BudgetProgress progress,
+                           String displayCurrency, @Nullable ExchangeRateEntity rate) {
         long perDay = progress.dailyAllowance(LocalDate.now(DateRanges.ZONE));
         if (perDay < 0) {
             return null;
         }
         return perDay == 0 ? context.getString(R.string.budget_advice_stop)
-                : context.getString(R.string.budget_advice_daily, CurrencyFormatter.formatVND(perDay));
+                : context.getString(R.string.budget_advice_daily,
+                CurrencyFormatter.formatDisplay(perDay, displayCurrency, rate));
     }
 
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
@@ -101,7 +125,8 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
         }
 
         void bind(BudgetProgress item, @Nullable Consumer<BudgetProgress> onEdit,
-                  @Nullable Consumer<BudgetProgress> onDelete) {
+                  @Nullable Consumer<BudgetProgress> onDelete,
+                  String displayCurrency, @Nullable ExchangeRateEntity rate) {
             Context context = itemView.getContext();
             int usedPercent = item.percent();
             // Below the warning line the bar follows the accent colour picked in Settings.
@@ -115,11 +140,13 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
             bar.setProgress(Math.min(usedPercent, 100));
             bar.setIndicatorColor(color);
             spent.setText(context.getString(R.string.budget_spent_of_limit,
-                    CurrencyFormatter.formatVND(item.spent), CurrencyFormatter.formatVND(item.budget.limitAmount)));
-            remaining.setText(context.getString(R.string.budget_remaining, CurrencyFormatter.formatVND(item.remaining())));
+                    CurrencyFormatter.formatDisplay(item.spent, displayCurrency, rate),
+                    CurrencyFormatter.formatDisplay(item.budget.limitAmount, displayCurrency, rate)));
+            remaining.setText(context.getString(R.string.budget_remaining,
+                    CurrencyFormatter.formatDisplay(item.remaining(), displayCurrency, rate)));
             remaining.setTextColor(item.remaining() < 0 ? color
                     : ContextCompat.getColor(context, R.color.on_surface));
-            String adviceText = adviceOf(context, item);
+            String adviceText = adviceOf(context, item, displayCurrency, rate);
             advice.setText(adviceText);
             advice.setVisibility(adviceText == null ? View.GONE : View.VISIBLE);
 

@@ -57,6 +57,15 @@
             android:paddingTop="@dimen/space_small"
             android:paddingEnd="@dimen/space_12">
 
+            <TextView
+                android:id="@+id/report_currency_note"
+                style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_small"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.ExpenseManager.Card"
                 android:layout_width="match_parent"
