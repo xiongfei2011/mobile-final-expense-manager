@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.ui.budget.BudgetScreen;
+import com.example.expensemanager.ui.budget.SharedBudgetScreen;
 import com.example.expensemanager.ui.category.CategoryActivity;
 import com.example.expensemanager.ui.dashboard.DashboardScreen;
 import com.example.expensemanager.ui.debt.DebtScreen;
@@ -60,6 +61,7 @@ public class MainActivity extends AppCompatActivity {
     private SettingsScreen settingsScreen;
     private DebtScreen debtScreen;
     private ReminderScreen reminderScreen;
+    private SharedBudgetScreen sharedBudgetScreen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -92,6 +94,7 @@ public class MainActivity extends AppCompatActivity {
         settingsScreen = new SettingsScreen(this);
         debtScreen = new DebtScreen(this);
         reminderScreen = new ReminderScreen(this);
+        sharedBudgetScreen = new SharedBudgetScreen(this);
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         tagViewModel = new ViewModelProvider(this).get(TagViewModel.class);
         transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction);
@@ -145,6 +148,7 @@ public class MainActivity extends AppCompatActivity {
         reportScreen.unbind();
         debtScreen.unbind();
         reminderScreen.unbind();
+        sharedBudgetScreen.unbind();
         settingsScreen.unbind();
         screenContainer.removeAllViews();
         if (screen == Screen.DASHBOARD) {
@@ -159,6 +163,8 @@ public class MainActivity extends AppCompatActivity {
             debtScreen.bind(getLayoutInflater().inflate(R.layout.screen_debt, screenContainer, true));
         } else if (screen == Screen.REMINDER) {
             reminderScreen.bind(getLayoutInflater().inflate(R.layout.screen_reminder, screenContainer, true));
+        } else if (screen == Screen.SHARED_BUDGET) {
+            sharedBudgetScreen.bind(getLayoutInflater().inflate(R.layout.screen_shared_budget, screenContainer, true));
         } else if (screen == Screen.TRANSACTION) {
             getLayoutInflater().inflate(R.layout.screen_transactions, screenContainer, true);
             RecyclerView list = findViewById(R.id.rvTransactions);
@@ -173,6 +179,7 @@ public class MainActivity extends AppCompatActivity {
                     startActivity(new Intent(this, CategoryActivity.class)));
             bindMoreItem(R.id.more_debt, Screen.DEBT);
             bindMoreItem(R.id.more_reminder, Screen.REMINDER);
+            bindMoreItem(R.id.more_shared_budget, Screen.SHARED_BUDGET);
             bindMoreItem(R.id.more_group, Screen.GROUP);
             bindMoreItem(R.id.more_settings, Screen.SETTINGS);
         } else {

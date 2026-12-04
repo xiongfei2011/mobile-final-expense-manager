@@ -60,6 +60,15 @@
             app:icon="@drawable/ic_reminder" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/more_shared_budget"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:text="@string/title_shared_budget"
+            app:icon="@drawable/ic_budget" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/more_group"
             style="@style/Widget.ExpenseManager.MenuButton"
             android:layout_width="match_parent"
