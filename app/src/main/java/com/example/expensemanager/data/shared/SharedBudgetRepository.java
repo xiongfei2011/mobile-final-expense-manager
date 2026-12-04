@@ -1,6 +1,5 @@
 package com.example.expensemanager.data.shared;
 
-import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
@@ -16,7 +15,6 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.time.YearMonth;
@@ -26,14 +24,12 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * Shared budgets in Firestore: {@code sharedBudgets/{id}} with its {@code expenses}. The id is the
  * invite code. Who may read or change what is enforced by firestore.rules, not here.
  */
 public final class SharedBudgetRepository {
-    private static final String TAG = "SharedBudgets";
     static final String BUDGETS = "sharedBudgets";
     static final String EXPENSES = "expenses";
 
@@ -47,27 +43,15 @@ public final class SharedBudgetRepository {
         this.firestore = firestore;
     }
 
-    /** What the screen shows: nobody signed in, an error, or the signed-in user's budgets. */
-    public static final class Mine {
-        public final boolean signedIn;
-        public final List<SharedBudget> budgets;
-        @Nullable
-        public final Exception error;
-
-        Mine(boolean signedIn, List<SharedBudget> budgets, @Nullable Exception error) {
-            this.signedIn = signedIn;
-            this.budgets = budgets;
-            this.error = error;
-        }
-    }
-
     public static String currentMonth() {
         return YearMonth.now(DateRanges.ZONE).toString();
     }
 
     /** Live while observed; follows sign-in and sign-out. */
-    public LiveData<Mine> observeMine() {
-        return new MineLiveData();
+    public LiveData<Mine<SharedBudget>> observeMine() {
+        // The month is read per snapshot, so a list left open past midnight on the 1st moves on.
+        return Membership.observeMine(budgets(), doc -> SharedBudget.from(doc, currentMonth()),
+                Comparator.comparing((SharedBudget b) -> b.name, String.CASE_INSENSITIVE_ORDER));
     }
 
     /** Calls back with the new budget's invite code. */
@@ -89,29 +73,11 @@ public final class SharedBudgetRepository {
     }
 
     public void join(String code, RepositoryCallback<Void> callback) {
-        FirebaseUser user = signedIn(callback);
-        if (user == null) {
-            return;
-        }
-        String id = code.trim();
-        if (id.isEmpty() || id.contains("/")) {
-            callback.onError(new IllegalArgumentException("Mã không hợp lệ."));
-            return;
-        }
-        // A wrong code fails with NOT_FOUND or PERMISSION_DENIED; the screen says the same for both.
-        report(budgets().document(id).update(
-                FieldPath.of("memberUids"), FieldValue.arrayUnion(user.getUid()),
-                FieldPath.of("memberNames", user.getUid()), displayName(user)), null, callback);
+        Membership.join(budgets(), code, callback);
     }
 
     public void leave(SharedBudget budget, RepositoryCallback<Void> callback) {
-        FirebaseUser user = signedIn(callback);
-        if (user == null) {
-            return;
-        }
-        report(budgets().document(budget.id).update(
-                FieldPath.of("memberUids"), FieldValue.arrayRemove(user.getUid()),
-                FieldPath.of("memberNames", user.getUid()), FieldValue.delete()), null, callback);
+        Membership.leave(budgets(), budget.id, callback);
     }
 
     /** Owner only: name and monthly limit. */
@@ -191,7 +157,7 @@ public final class SharedBudgetRepository {
     }
 
     @Nullable
-    private static FirebaseUser signedIn(RepositoryCallback<?> callback) {
+    static FirebaseUser signedIn(RepositoryCallback<?> callback) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
             callback.onError(new IllegalStateException("Chưa đăng nhập."));
@@ -210,62 +176,7 @@ public final class SharedBudgetRepository {
     }
 
     // Firestore calls these listeners on the main thread.
-    private static <T> void report(Task<?> task, @Nullable T result, RepositoryCallback<T> callback) {
+    static <T> void report(Task<?> task, @Nullable T result, RepositoryCallback<T> callback) {
         task.addOnSuccessListener(ignored -> callback.onSuccess(result)).addOnFailureListener(callback::onError);
-    }
-
-    private final class MineLiveData extends LiveData<Mine> implements FirebaseAuth.AuthStateListener {
-        @Nullable
-        private ListenerRegistration registration;
-        @Nullable
-        private String uid;
-
-        @Override
-        protected void onActive() {
-            FirebaseAuth.getInstance().addAuthStateListener(this); // calls back once right away
-        }
-
-        @Override
-        protected void onInactive() {
-            FirebaseAuth.getInstance().removeAuthStateListener(this);
-            stopListening();
-            uid = null;
-        }
-
-        @Override
-        public void onAuthStateChanged(FirebaseAuth auth) {
-            FirebaseUser user = auth.getCurrentUser();
-            String next = user == null ? null : user.getUid();
-            if (registration != null && Objects.equals(next, uid)) {
-                return;
-            }
-            stopListening();
-            uid = next;
-            if (next == null) {
-                setValue(new Mine(false, Collections.emptyList(), null));
-                return;
-            }
-            registration = budgets().whereArrayContains("memberUids", next).addSnapshotListener((snapshot, error) -> {
-                if (error != null) {
-                    Log.w(TAG, "Listening failed", error);
-                    setValue(new Mine(true, Collections.emptyList(), error));
-                    return;
-                }
-                String month = currentMonth();
-                List<SharedBudget> list = new ArrayList<>();
-                for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                    list.add(SharedBudget.from(doc, month));
-                }
-                list.sort(Comparator.comparing((SharedBudget b) -> b.name, String.CASE_INSENSITIVE_ORDER));
-                setValue(new Mine(true, list, null));
-            });
-        }
-
-        private void stopListening() {
-            if (registration != null) {
-                registration.remove();
-                registration = null;
-            }
-        }
     }
 }
