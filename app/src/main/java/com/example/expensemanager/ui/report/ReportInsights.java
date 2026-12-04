@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Plain-language feedback on a month, shown on the Report tab and in the PDF. */
-final class ReportInsights {
+public final class ReportInsights {
     /** The share of income commonly advised to keep (the "20" of the 50/30/20 rule). */
     private static final int ADVISED_SAVINGS_PERCENT = 20;
     /** Changes this small are reported as "about the same". */
@@ -22,7 +22,7 @@ final class ReportInsights {
     private ReportInsights() {
     }
 
-    static List<String> describe(Context context, MonthReport report) {
+    public static List<String> describe(Context context, MonthReport report) {
         return describe(context, report, MoneyUtils.VND, null);
     }
 

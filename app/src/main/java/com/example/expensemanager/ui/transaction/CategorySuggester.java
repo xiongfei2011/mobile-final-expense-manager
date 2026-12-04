@@ -160,7 +160,8 @@ public final class CategorySuggester {
         return bestCategory;
     }
 
-    static String normalize(String text) {
+    /** Accent-free lower-case words; the chatbot matches questions the same way. */
+    public static String normalize(String text) {
         String replaced = text.replace('đ', 'd').replace('Đ', 'd');
         String decomposed = Normalizer.normalize(replaced, Normalizer.Form.NFD);
         String noMarks = COMBINING_MARKS.matcher(decomposed).replaceAll("").toLowerCase(Locale.ROOT);
