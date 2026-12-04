@@ -26,6 +26,7 @@ import com.example.expensemanager.ui.chat.ChatScreen;
 import com.example.expensemanager.ui.category.CategoryActivity;
 import com.example.expensemanager.ui.dashboard.DashboardScreen;
 import com.example.expensemanager.ui.debt.DebtScreen;
+import com.example.expensemanager.ui.group.GroupScreen;
 import com.example.expensemanager.ui.reminder.ReminderScreen;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.navigation.Screen;
@@ -63,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
     private DebtScreen debtScreen;
     private ReminderScreen reminderScreen;
     private SharedBudgetScreen sharedBudgetScreen;
+    private GroupScreen groupScreen;
     private ChatScreen chatScreen;
 
     @Override
@@ -97,6 +99,7 @@ public class MainActivity extends AppCompatActivity {
         debtScreen = new DebtScreen(this);
         reminderScreen = new ReminderScreen(this);
         sharedBudgetScreen = new SharedBudgetScreen(this);
+        groupScreen = new GroupScreen(this);
         chatScreen = new ChatScreen(this);
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         tagViewModel = new ViewModelProvider(this).get(TagViewModel.class);
@@ -152,6 +155,7 @@ public class MainActivity extends AppCompatActivity {
         debtScreen.unbind();
         reminderScreen.unbind();
         sharedBudgetScreen.unbind();
+        groupScreen.unbind();
         chatScreen.unbind();
         settingsScreen.unbind();
         screenContainer.removeAllViews();
@@ -169,6 +173,8 @@ public class MainActivity extends AppCompatActivity {
             reminderScreen.bind(getLayoutInflater().inflate(R.layout.screen_reminder, screenContainer, true));
         } else if (screen == Screen.SHARED_BUDGET) {
             sharedBudgetScreen.bind(getLayoutInflater().inflate(R.layout.screen_shared_budget, screenContainer, true));
+        } else if (screen == Screen.GROUP) {
+            groupScreen.bind(getLayoutInflater().inflate(R.layout.screen_group, screenContainer, true));
         } else if (screen == Screen.CHAT) {
             chatScreen.bind(getLayoutInflater().inflate(R.layout.screen_chat, screenContainer, true));
         } else if (screen == Screen.TRANSACTION) {

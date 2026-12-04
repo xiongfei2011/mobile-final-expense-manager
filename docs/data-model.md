@@ -29,7 +29,7 @@
 | Khoản nợ/vay | `debts` | Đi vay hoặc cho vay |
 | Lần trả nợ | `debt_payments` | |
 | Nhắc thanh toán | `reminders` | |
-| Nhóm | `groups` | Có thêm `group_members` (thành viên) và `group_transactions` (góp/chi quỹ chung) |
+| Nhóm | `groups` | Có thêm `group_members` (thành viên) và `group_transactions` (góp/chi quỹ chung). **Chưa làm bằng Room:** app làm Nhóm/chia tiền trên Firestore, xem "Nhóm chia tiền" ở mục đồng bộ |
 | *(phụ)* Tỷ giá | `exchange_rates` | Lưu tỷ giá tự cập nhật để dùng cả khi offline |
 
 > Class Java cho giao dịch đặt là `TransactionEntity` để không trùng với annotation `@Transaction` của Room.
@@ -393,7 +393,16 @@ Hiện app **chưa tạo bảng `users`**: mọi dòng dùng `userId = "local-us
 | `sharedBudgets/{id}` (id cũng là **mã mời**) | `name`, `limitAmount` (VND/tháng), `ownerUid`, `memberUids` (mảng uid, để tìm "ngân sách của tôi"), `memberNames` (uid → tên hiển thị), `spent` (map `"yyyy-MM"` → tổng đã chi tháng đó), `createdAt` |
 | `sharedBudgets/{id}/expenses/{id}` | `amountVnd`, `note`, `byUid`, `byName`, `date` (ms), `month` (`"yyyy-MM"`) |
 
-Thêm hoặc xóa một khoản chi ghi luôn `spent.<tháng>` bằng `FieldValue.increment` trong cùng một batch, nên danh sách chỉ cần đọc document ngân sách. Quyền theo rule: thành viên đọc được, thêm khoản chi của chính mình, xóa khoản chi của mình; người tạo sửa tên/hạn mức, xóa khoản chi bất kỳ, xóa cả ngân sách; ai có mã thì tự thêm mình vào `memberUids`; thành viên (trừ người tạo) tự rời. Khoản chi chung **không** tự thành giao dịch cá nhân. Bảng `groups`/`budgets.groupId` (mục 3.10) vẫn để cho tính năng Nhóm, không dùng ở đây.
+Thêm hoặc xóa một khoản chi ghi luôn `spent.<tháng>` bằng `FieldValue.increment` trong cùng một batch, nên danh sách chỉ cần đọc document ngân sách. Quyền theo rule: thành viên đọc được, thêm khoản chi của chính mình, xóa khoản chi của mình; người tạo sửa tên/hạn mức, xóa khoản chi bất kỳ, xóa cả ngân sách; ai có mã thì tự thêm mình vào `memberUids`; thành viên (trừ người tạo) tự rời. Khoản chi chung **không** tự thành giao dịch cá nhân. Bảng `groups`/`budgets.groupId` (mục 3.10) không dùng ở đây.
+
+**Nhóm chia tiền** (`data/shared/GroupRepository`, `GroupMath`, màn hình Thêm → Nhóm): cũng chỉ nằm trên Firestore, mời bằng mã như ngân sách chung (phần tham gia/rời dùng chung `Membership`). Thay cho thiết kế quỹ chung bằng Room ở mục 3.10.
+
+| Document | Field |
+|---|---|
+| `groups/{id}` (id là **mã mời**) | `name`, `ownerUid`, `memberUids`, `memberNames`, `balances` (uid → số dư VND: dương là người khác nợ người này, âm là người này nợ; tổng luôn bằng 0), `createdAt` |
+| `groups/{id}/expenses/{id}` | `amountVnd`, `note`, `paidByUid`, `paidByName`, `splitUids` (người cùng chia, giữ đúng thứ tự), `settlement` (true là "A đã trả B", khi đó `splitUids = [B]`), `byUid` (người ghi), `date` (ms) |
+
+Một khoản chi chia đều cho `splitUids`, tiền lẻ (từng đồng) tính cho người đứng đầu danh sách. Thêm hoặc xóa khoản chi cộng/trừ `balances` bằng `FieldValue.increment` trong cùng batch. "Ai trả ai" tính trên máy từ `balances` (người nợ nhiều nhất trả người được nhận nhiều nhất, lặp lại), bấm vào một dòng thì ghi một khoản `settlement`. Rule: thành viên đọc, ghi khoản chi của mình với người trả và người chia đều là thành viên, xóa khoản mình ghi; người tạo đổi tên, xóa khoản bất kỳ, xóa nhóm; thành viên (trừ người tạo) chỉ rời được khi số dư bằng 0. Khoản chi nhóm **không** tự thành giao dịch cá nhân.
 
 | Trường | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
@@ -500,6 +509,8 @@ Trạng thái không lưu, mà tính ra:
 Hiện app (database version 4) chỉ tạo `channel = APP`, vì chưa có tài khoản nên chưa có email/số điện thoại. Form chỉ có `BILL`, `CREDIT_CARD`, `INSTALLMENT`: khoản vay đã tự nhắc theo `debts.dueDate` (mục 9), nên chưa cần `DEBT`.
 
 ### 3.10 `groups`, `group_members`, `group_transactions` – Nhóm và quỹ chung
+
+> **Không làm theo thiết kế này.** Nhóm/chia tiền đã làm trên Firestore (xem "Nhóm chia tiền" ở mục đồng bộ), vì các thành viên ở các máy khác nhau. Giữ lại phần dưới làm tư liệu.
 
 **`groups`**
 

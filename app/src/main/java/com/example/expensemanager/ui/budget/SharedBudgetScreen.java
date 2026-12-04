@@ -4,9 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -22,16 +20,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.BudgetProgress;
 import com.example.expensemanager.data.repository.RepositoryCallback;
+import com.example.expensemanager.data.shared.Mine;
 import com.example.expensemanager.data.shared.SharedBudget;
 import com.example.expensemanager.data.shared.SharedBudgetRepository;
 import com.example.expensemanager.data.shared.SharedExpense;
 import com.example.expensemanager.ui.account.LoginActivity;
+import com.example.expensemanager.ui.common.FormDialog;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
-import com.example.expensemanager.util.MoneyUtils;
-import com.google.android.material.textfield.TextInputLayout;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -54,7 +52,7 @@ public class SharedBudgetScreen {
     /** Last seen spending per budget, to alert when another member's spending crosses 80% or 100%. */
     private final Map<String, Long> lastSpent = new HashMap<>();
     @Nullable
-    private SharedBudgetRepository.Mine mine;
+    private Mine<SharedBudget> mine;
     @Nullable
     private View root;
 
@@ -67,7 +65,7 @@ public class SharedBudgetScreen {
             byId.clear();
             List<BudgetProgress> cards = new ArrayList<>();
             List<BudgetProgress> crossed = new ArrayList<>();
-            for (SharedBudget budget : value.budgets) {
+            for (SharedBudget budget : value.items) {
                 byId.put(budget.id, budget);
                 BudgetProgress progress = budget.toProgress();
                 cards.add(progress);
@@ -107,7 +105,7 @@ public class SharedBudgetScreen {
         }
         UiStateView state = root.findViewById(R.id.shared_budget_state);
         boolean signedIn = mine == null || mine.signedIn;
-        boolean showState = mine != null && (!mine.signedIn || mine.error != null || mine.budgets.isEmpty());
+        boolean showState = mine != null && (!mine.signedIn || mine.error != null || mine.items.isEmpty());
         root.findViewById(R.id.shared_budget_empty_card).setVisibility(showState ? View.VISIBLE : View.GONE);
         root.findViewById(R.id.shared_budget_sign_in).setVisibility(signedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.fabAddSharedBudget).setVisibility(signedIn ? View.VISIBLE : View.GONE);
@@ -118,7 +116,7 @@ public class SharedBudgetScreen {
                     activity.getString(R.string.shared_budget_signed_out_message));
         } else if (mine.error != null) {
             state.showError(activity.getString(R.string.shared_budget_load_failed), null);
-        } else if (mine.budgets.isEmpty()) {
+        } else if (mine.items.isEmpty()) {
             state.showEmpty(activity.getString(R.string.empty_shared_budget_title),
                     activity.getString(R.string.empty_shared_budget_message));
         }
@@ -288,84 +286,14 @@ public class SharedBudgetScreen {
                 .show();
     }
 
-    /** What the form returns: the name or code field, the amount field and the note field. */
-    private static final class Form {
-        final String name;
-        final long amount;
-        final String note;
-
-        Form(String name, long amount, String note) {
-            this.name = name;
-            this.amount = amount;
-            this.note = note;
-        }
+    private <T> RepositoryCallback<T> done(Consumer<T> onSuccess) {
+        return FormDialog.done(activity, onSuccess);
     }
 
-    /**
-     * One dialog for every form on this screen. A hint of 0 hides that field; {@code onSubmit} runs only
-     * when the shown fields are valid. Like the other screens' quick dialogs, it closes on rotation.
-     */
     private void showForm(@StringRes int title, @StringRes int nameHint, @StringRes int nameRequired,
                           @Nullable String name, @StringRes int amountHint, long amount, boolean withNote,
-                          Consumer<Form> onSubmit) {
-        View form = LayoutInflater.from(activity).inflate(R.layout.dialog_shared_budget, null);
-        TextInputLayout nameLayout = form.findViewById(R.id.layoutSharedName);
-        TextInputLayout amountLayout = form.findViewById(R.id.layoutSharedAmount);
-        TextInputLayout noteLayout = form.findViewById(R.id.layoutSharedNote);
-        EditText nameField = form.findViewById(R.id.edtSharedName);
-        EditText amountField = form.findViewById(R.id.edtSharedAmount);
-        EditText noteField = form.findViewById(R.id.edtSharedNote);
-        setUp(nameLayout, nameHint);
-        setUp(amountLayout, amountHint);
-        setUp(noteLayout, withNote ? R.string.shared_budget_note_hint : 0);
-        nameField.setText(name);
-        amountField.setText(amount > 0 ? String.valueOf(amount) : null);
-
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(title)
-                .setView(form)
-                .setPositiveButton(R.string.action_save, null)
-                .setNegativeButton(R.string.action_cancel, null)
-                .create();
-        dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String nameText = nameField.getText().toString().trim();
-            long amountValue = MoneyUtils.parseVnd(amountField.getText().toString());
-            nameLayout.setError(null);
-            amountLayout.setError(null);
-            if (nameHint != 0 && nameText.isEmpty()) {
-                nameLayout.setError(activity.getString(nameRequired));
-                return;
-            }
-            if (amountHint != 0 && amountValue <= 0) {
-                amountLayout.setError(activity.getString(R.string.shared_budget_amount_invalid));
-                return;
-            }
-            onSubmit.accept(new Form(nameText, amountValue, noteField.getText().toString().trim()));
-            dialog.dismiss();
-        }));
-        dialog.show();
-    }
-
-    private static void setUp(TextInputLayout layout, @StringRes int hint) {
-        layout.setVisibility(hint == 0 ? View.GONE : View.VISIBLE);
-        if (hint != 0) {
-            layout.setHint(hint);
-        }
-    }
-
-    /** Success runs {@code onSuccess}; a failure shows Firestore's message. */
-    private <T> RepositoryCallback<T> done(Consumer<T> onSuccess) {
-        return new RepositoryCallback<T>() {
-            @Override
-            public void onSuccess(T result) {
-                onSuccess.accept(result);
-            }
-
-            @Override
-            public void onError(Exception error) {
-                Toast.makeText(activity.getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
-            }
-        };
+                          Consumer<FormDialog.Form> onSubmit) {
+        FormDialog.show(activity, title, nameHint, nameRequired, name, amountHint, amount, withNote, null, onSubmit);
     }
 
     private void toast(@StringRes int message) {
