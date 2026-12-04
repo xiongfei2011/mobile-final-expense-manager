@@ -21,7 +21,7 @@
 >
 > **Cập nhật 04/12/2026 (lần 9):** vẫn trên `feat/settings` (**chưa commit**): **Nhắc thanh toán định kỳ** (#18), **chọn màu chủ đạo** trong Cài đặt, **xuất toàn bộ giao dịch** ra CSV. Database lên **version 4** (thêm bảng `reminders`, AutoMigration 3→4). Trên điện thoại: dữ liệu thật đã lên v4 không lỗi, 26 test trên máy (`ReminderRepositoryTest`, `DailyReminderTest`, `DebtRepositoryTest`, `DatabaseBackupTest`, `MigrationTest`, `RepositoryTest`) đều qua. Đã test tay: lời nhắc và "Đã thanh toán", màu chủ đạo ở chế độ sáng và tối, xuất toàn bộ mở bằng Excel.
 >
-> **Cập nhật 04/12/2026 (lần 10):** nhánh trước đã merge vào `dev` qua PR #20. Làm **đăng nhập Firebase** trên nhánh `feat/firebase-auth` (**chưa commit**): email + mật khẩu và số điện thoại + OTP, mục **Tài khoản** trong Cài đặt. Chưa đồng bộ dữ liệu, không đổi database. Xem mục 5, bước 8.
+> **Cập nhật 04/12/2026 (lần 10):** nhánh trước đã merge vào `dev` qua PR #20. Làm **đăng nhập Firebase** trên nhánh `feat/firebase-auth` (đã commit `63688b2`, chưa PR): email + mật khẩu và số điện thoại + OTP, mục **Tài khoản** trong Cài đặt. Chưa đồng bộ dữ liệu, không đổi database. Xem mục 5, bước 8.
 >
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
@@ -31,9 +31,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả** (2 phần cuối trên `feat/settings`, chưa commit). Còn khoảng một nửa yêu cầu cơ bản **chưa làm**. |
-| **Làm gì ngay** | 1) Test tay bước 6 và bước 7 (mục 5), commit, push `feat/settings`, mở PR vào `dev`. **Báo partner trước khi merge: database lên version 4.** Nhánh nào của partner đang thêm bảng phải lấy version 5 và rebase sau PR này. Manifest có thêm `android:name=".ExpenseApp"` và receiver `DailyReminder`, đừng tạo lớp `Application` khác. Xóa danh mục giờ cũng chuyển lời nhắc sang "Khác" (`CategoryRepository` thêm 1 dòng). Nếu chưa có issue "Báo cáo & biểu đồ" thì tạo rồi đóng luôn, ghi PR #15 và #16. 2) Tự đóng #9 nếu PR #14 chưa đóng nó. 3) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 4) Test tay #12 và tự đóng #12. 5) Đóng #2. 6) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan và Báo cáo nên có thể conflict nhẹ. |
-| **Issue tiếp theo của bạn** | Phần II còn lại đều đụng giao dịch hoặc cần đăng nhập online: đồng bộ Firebase (nhóm 5), nhóm/chia tiền (nhóm 7), OTP. Bàn với partner trước khi chọn. |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (`feat/firebase-auth`, đã commit, chưa PR). Phần II xong khoảng **67%** (16 ✅, 4 🟡, 7 ❌ trên 27 mục). |
+| **Làm gì ngay** | 1) Test tay nốt bước 8 (mục 5), push `feat/firebase-auth`, mở PR vào `dev`. **Báo partner:** build có thêm Firebase (sync Gradle); muốn đăng nhập trên máy họ thì thêm SHA-1 khóa debug của họ vào Firebase console. 2) Tạo issue "Đồng bộ & sao lưu" nếu chưa có, ghi PR này là phần đăng nhập. 3) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2; đóng #9 nếu PR #14 chưa đóng. |
+| **Issue tiếp theo của bạn** | Đồng bộ dữ liệu lên Firestore (PR sau của nhóm 5, đã có đăng nhập). Sau đó mới tới nhóm/chia tiền, chia sẻ ngân sách (nhóm 7). Bàn với partner trước khi chọn. |
 
 ---
 
@@ -356,7 +356,7 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 
 **Chưa làm:** test tự động cho khóa app (phụ thuộc phần cứng vân tay). Ảnh thu nhỏ trong danh sách app gần đây vẫn thấy nội dung, chưa dùng `FLAG_SECURE` để còn chụp màn hình được khi demo.
 
-### Bước 6 — **Sao lưu & khôi phục** và **Nợ & khoản vay** · ✅ code xong trên `feat/settings`, chưa commit
+### Bước 6 — **Sao lưu & khôi phục** và **Nợ & khoản vay** · ✅ đã merge vào `dev` (PR #20)
 
 **Đã làm** (nên tách 3 commit):
 
@@ -369,13 +369,13 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 **Kiểm tra:** build, unit test (`DebtProgressTest` dùng đúng ví dụ 24.658 ₫ trong tài liệu), lint qua. Trên điện thoại: `DebtRepositoryTest` 4/4, `DebtReminderTest`, `DatabaseBackupTest` 2/2, `MigrationTest` qua; màn hình Khoản vay mở được; `dumpsys alarm` thấy alarm 8:00 hôm sau. 5 test Espresso vẫn không chạy được vì MIUI chặn bấm tự động (lỗi cũ, không do thay đổi này).
 
 **Còn lại:**
-1. [ ] Test tay: thêm/sửa/xóa khoản vay, trả nợ có lãi (kiểm tra giao dịch "Lãi vay" xuất hiện ở tab Giao dịch và Báo cáo), lịch sử trả, sao lưu gửi qua Drive/Zalo, khôi phục từ file đó.
-2. [ ] Commit, push, PR vào `dev`. Tạo issue "Nợ & khoản vay".
+1. [x] Test tay: thêm/sửa/xóa khoản vay, trả nợ có lãi (kiểm tra giao dịch "Lãi vay" xuất hiện ở tab Giao dịch và Báo cáo), lịch sử trả, sao lưu gửi qua Drive/Zalo, khôi phục từ file đó.
+2. [x] Commit, push, PR vào `dev` (PR #20). [ ] Tạo issue "Nợ & khoản vay".
 3. [ ] Báo partner về database version 3 (xem mục 0).
 
 **Chưa làm:** sau khi máy khởi động lại, nhắc hạn trả chỉ chạy lại khi mở app (có comment `shortcut:` trong `DailyReminder`). Ngày trả nợ luôn là hôm nay, chưa chọn được ngày khác. Chưa sửa/xóa một lần trả đã ghi. Tiền lãi tự ghi chưa kích hoạt cảnh báo ngân sách.
 
-### Bước 7 — **Nhắc thanh toán định kỳ** (#18), **màu chủ đạo**, **xuất toàn bộ** · ✅ code xong trên `feat/settings`, chưa commit
+### Bước 7 — **Nhắc thanh toán định kỳ** (#18), **màu chủ đạo**, **xuất toàn bộ** · ✅ đã merge vào `dev` (PR #20)
 
 **Đã làm** (2 commit: phần dữ liệu riêng, còn 3 phần giao diện dùng chung `strings.xml`, `ExpenseApp`, `SettingsScreen` nên đi chung một commit):
 
@@ -390,12 +390,12 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 
 **Còn lại:**
 1. [x] Test tay: thêm lời nhắc, bấm "Đã thanh toán" (xem khoản chi ở tab Giao dịch, lời nhắc nhảy sang tháng sau), đổi từng màu chủ đạo ở cả chế độ sáng và tối, xuất toàn bộ rồi mở bằng Excel.
-2. [ ] Commit, push, PR vào `dev`. Đóng #18 trong PR.
+2. [x] Commit, push, PR vào `dev` (PR #20). Đóng #18 nếu PR chưa tự đóng.
 3. [ ] Báo partner: database version 4, `DailyReminder` thay `DebtReminder`.
 
 **Chưa làm:** nhắc qua email/SMS. Kiểu `DEBT` của `reminders` không có trên form, vì khoản vay đã tự nhắc theo hạn trả. Ngày thanh toán luôn là hôm nay.
 
-### Bước 8 — **Đăng nhập Firebase** (email + mật khẩu, số điện thoại + OTP) · ✅ code xong trên `feat/firebase-auth`, chưa commit
+### Bước 8 — **Đăng nhập Firebase** (email + mật khẩu, số điện thoại + OTP) · ✅ đã commit trên `feat/firebase-auth` (`63688b2`), chưa PR
 
 Chia 2 PR: PR này **chỉ đăng nhập**; đồng bộ dữ liệu lên Firestore là PR sau. Không đăng nhập thì app vẫn chạy offline như cũ.
 
@@ -405,12 +405,12 @@ Chia 2 PR: PR này **chỉ đăng nhập**; đồng bộ dữ liệu lên Firest
 | Màn hình đăng nhập | `ui/account/LoginActivity` + `activity_login.xml`. Tab Email: Đăng nhập, Tạo tài khoản mới, Quên mật khẩu. Tab Số điện thoại: Gửi mã OTP, nhập mã, Xác nhận, Gửi lại mã. Lỗi Firebase đổi thành câu tiếng Việt (sai mật khẩu, email đã có tài khoản, mật khẩu yếu, mã OTP sai/hết hạn, thử quá nhiều lần, mất mạng). Đăng nhập xong tự đóng màn hình. |
 | Mục Tài khoản trong Cài đặt | Hiện "Chưa đăng nhập" hoặc email/số điện thoại đang đăng nhập; nút Đăng nhập / Đăng xuất. Đăng xuất không xóa dữ liệu trên máy. |
 
-**Kiểm tra:** build, lint, unit test (`LoginActivityTest`: chuẩn hóa số điện thoại) qua. Trên điện thoại: mục Tài khoản hiện đúng khi chưa đăng nhập. Phần bấm đăng nhập phải test tay vì MIUI chặn thao tác giả lập.
+**Kiểm tra:** build, lint, unit test (`LoginActivityTest`: chuẩn hóa số điện thoại) qua. Trên điện thoại: mục Tài khoản hiện đúng khi chưa đăng nhập. Phần bấm đăng nhập phải test tay vì MIUI chặn thao tác giả lập. Đã test tay: đăng nhập OTP bằng số test, tạo tài khoản email. Lỗi do chưa bật cách đăng nhập trong console giờ báo "Cách đăng nhập này chưa được bật cho ứng dụng".
 
 **Còn lại:**
 1. [x] Firebase console: bật Email/Password và Phone; thêm SHA-1 và SHA-256 của khóa debug vào app Android; thêm số điện thoại test; **Authentication → Settings → SMS region policy: cho phép Vietnam** (thiếu bước này thì gửi mã báo "Không đăng nhập được", log ghi `SMS unable to be sent until this region enabled`). Gói Spark gửi được 10 SMS thật/ngày, số test không tính.
-2. [ ] Test tay: tạo tài khoản email, đăng xuất, đăng nhập lại, quên mật khẩu, đăng nhập bằng số test và số thật.
-3. [ ] Commit (gồm cả `app/google-services.json`), push, PR vào `dev`. Báo partner: build có thêm Firebase, cần sync Gradle.
+2. [ ] Test tay: ~~đăng nhập bằng số test~~ ✅, ~~tạo tài khoản email~~ ✅; còn đăng xuất rồi đăng nhập lại, sai mật khẩu, quên mật khẩu, thử 1 lần với số thật.
+3. [x] Commit (gồm cả `app/google-services.json`). [ ] Push, PR vào `dev`. Báo partner: build có thêm Firebase, cần sync Gradle.
 
 **Chưa làm:** đồng bộ dữ liệu. Xoay màn hình đúng lúc đang gửi SMS thì phải bấm gửi lại (có comment `shortcut:`). Chưa xác minh email sau khi tạo tài khoản. Bản release cần thêm SHA của khóa ký release vào Firebase.
 
