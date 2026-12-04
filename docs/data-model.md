@@ -386,6 +386,15 @@ Hiện app **chưa tạo bảng `users`**: mọi dòng dùng `userId = "local-us
 
 **Đồng bộ với Firestore** (`data/sync/CloudSync`, `SyncStore`): mỗi dòng của `categories` (chỉ danh mục tự tạo, `userId` khác null), `tags`, `debts`, `transactions`, `budgets`, `debt_payments`, `reminders` là một document `users/{firebaseUid}/{tên bảng}/{id}`, các field giống hệt cột trong Room, thêm `syncedAt` do server ghi. `transaction_tags` không có `updatedAt` nên không thành collection riêng: mỗi document giao dịch mang mảng `tagIds`, và gỡ thẻ khỏi giao dịch thì cập nhật `updatedAt` của giao dịch. Mỗi lần đồng bộ: **kéo về** các document có `syncedAt` mới hơn lần trước (từng bảng, cha trước con), dòng nào có `updatedAt` mới hơn bản trên máy thì ghi đè; rồi **đẩy lên** các dòng có `updatedAt` mới hơn lần đẩy trước. Hai máy cùng sửa một dòng thì bản có `updatedAt` sau thắng. Xóa mềm (`isDeleted`) cũng được đồng bộ, nên **không được xóa cứng** dòng nào của các bảng trên (trừ `transaction_tags`). `userId` vẫn là `"local-user"` trên mọi máy.
 
+**Ngân sách chung** (`data/shared/SharedBudgetRepository`, màn hình Thêm → Ngân sách chung): không có bảng Room, chỉ nằm trên Firestore vì nhiều tài khoản cùng đọc ghi. Rule ở file `firestore.rules` trong repo.
+
+| Document | Field |
+|---|---|
+| `sharedBudgets/{id}` (id cũng là **mã mời**) | `name`, `limitAmount` (VND/tháng), `ownerUid`, `memberUids` (mảng uid, để tìm "ngân sách của tôi"), `memberNames` (uid → tên hiển thị), `spent` (map `"yyyy-MM"` → tổng đã chi tháng đó), `createdAt` |
+| `sharedBudgets/{id}/expenses/{id}` | `amountVnd`, `note`, `byUid`, `byName`, `date` (ms), `month` (`"yyyy-MM"`) |
+
+Thêm hoặc xóa một khoản chi ghi luôn `spent.<tháng>` bằng `FieldValue.increment` trong cùng một batch, nên danh sách chỉ cần đọc document ngân sách. Quyền theo rule: thành viên đọc được, thêm khoản chi của chính mình, xóa khoản chi của mình; người tạo sửa tên/hạn mức, xóa khoản chi bất kỳ, xóa cả ngân sách; ai có mã thì tự thêm mình vào `memberUids`; thành viên (trừ người tạo) tự rời. Khoản chi chung **không** tự thành giao dịch cá nhân. Bảng `groups`/`budgets.groupId` (mục 3.10) vẫn để cho tính năng Nhóm, không dùng ở đây.
+
 | Trường | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
 | `userId` | UUID | | `null` là **danh mục mặc định** của hệ thống. Có giá trị là danh mục người dùng tự tạo |

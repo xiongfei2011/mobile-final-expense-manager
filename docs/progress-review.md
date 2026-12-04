@@ -25,7 +25,11 @@
 >
 > **Cập nhật 04/12/2026 (lần 11):** đăng nhập đã merge qua PR #21, #22. Làm **đồng bộ dữ liệu lên Firestore** trên nhánh `feat/firestore-sync` (**chưa commit**): nút "Đồng bộ ngay" trong Cài đặt → Tài khoản, tự đồng bộ khi mở app và ngay sau khi đăng nhập. Không đổi database. Xem mục 5, bước 9.
 >
-> **Cập nhật 04/12/2026 (lần 12):** đồng bộ đã merge qua PR #23, #25. Partner xong **#7 Gợi ý danh mục** và **#8 Đa tiền tệ** (PR #24, đã merge): gợi ý danh mục theo từ khóa trong ghi chú; nhập giao dịch bằng 8 loại tiền, tỷ giá tự tải mỗi ngày; chọn tiền tệ hiển thị trong Cài đặt. Database lên **version 5** (thêm bảng `exchange_rates`, AutoMigration 4→5). Trên `dev`: build, lint, 37 unit test đều qua; **chưa chạy test trên điện thoại** với v5. Xem mục 2 và mục 3.
+> **Cập nhật 04/12/2026 (lần 12):** đồng bộ đã merge qua PR #23, #25. Partner xong **#7 Gợi ý danh mục** và **#8 Đa tiền tệ** (PR #24, đã merge): gợi ý danh mục theo từ khóa trong ghi chú; nhập giao dịch bằng 8 loại tiền, tỷ giá tự tải mỗi ngày; chọn tiền tệ hiển thị trong Cài đặt. Database lên **version 5** (thêm bảng `exchange_rates`, AutoMigration 4→5). Trên `dev`: build, lint, 37 unit test đều qua. Xem mục 2 và mục 3.
+>
+> **Cập nhật 04/12/2026 (lần 13):** **chế độ offline** làm thẳng trên `dev` (**chưa commit**): `CloudSync.syncWheneverOnline` theo dõi mạng, đồng bộ khi mở app nếu có mạng và tự đồng bộ lại mỗi khi có mạng trở lại. Trên điện thoại: dữ liệu thật lên v5 không lỗi (số dòng giữ nguyên, tải được 8 tỷ giá); tắt Wi-Fi và 4G rồi mở app thì không đồng bộ, bật lại thì tự đồng bộ; `MigrationTest` (2), `RepositoryTest` (14), `SyncStoreTest` (4) đều qua.
+>
+> **Cập nhật 04/12/2026 (lần 14):** làm **ngân sách chung** trên nhánh `feat/shared-budget` (tạo từ `dev`, **chưa commit**): Thêm → Ngân sách chung; tạo ngân sách tháng, mời bằng mã, mọi thành viên thấy số đã chi, thêm/xóa khoản chi, cảnh báo 80%/100%. Lưu trên Firestore, rule ở `firestore.rules` (đã publish). Trên điện thoại: `SharedBudgetRepositoryTest` qua với Firestore thật (cả phần rule chặn). Xem mục 5, bước 10.
 >
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
@@ -35,9 +39,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24). Phần II xong khoảng **75%** (19 ✅, 3 🟡, 5 ❌ trên 27 mục). |
-| **Làm gì ngay** | 1) Sao lưu dữ liệu, cài bản `dev` mới lên điện thoại (database lên v5), chạy `MigrationTest`, `RepositoryTest`, `SyncStoreTest` bằng `am instrument`; thử tay thêm giao dịch USD và đổi tiền tệ hiển thị. 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
-| **Issue tiếp theo của bạn** | Chia sẻ ngân sách với gia đình, bạn bè (nhóm 7) giờ đã làm được vì có đồng bộ; chatbot AI chưa ai nhận. Partner còn #5 (sửa/xóa giao dịch). |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24), **chế độ offline tự đồng bộ lại khi có mạng**, **ngân sách chung với gia đình, bạn bè** (`feat/shared-budget`, chưa commit). Phần II xong khoảng **81%** (21 ✅, 2 🟡, 4 ❌ trên 27 mục). |
+| **Làm gì ngay** | 1) Push `dev` (commit offline), commit + push `feat/shared-budget`, mở PR vào `dev`; thử ngân sách chung với tài khoản thứ hai (bước 10). Thử tay thêm giao dịch USD và đổi tiền tệ hiển thị (bản v5 đã cài trên điện thoại). 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
+| **Issue tiếp theo của bạn** | Chatbot AI (nhóm 7) chưa ai nhận: bản trả lời từ dữ liệu trên máy (không cần API key) là vừa sức. Partner còn #5 (sửa/xóa giao dịch). |
 
 ---
 
@@ -124,13 +128,13 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ✅ | #18, `feat/settings`. Màn hình Nhắc thanh toán (tab Thêm): hóa đơn, thẻ tín dụng, trả góp; số tiền dự kiến, danh mục, ngày đến hạn, lặp Không/Hằng tháng/Hằng năm. **Thông báo mỗi sáng 8h** cho khoản còn ≤ 3 ngày đến hạn hoặc quá hạn. Bấm **"Đã thanh toán"** → nhập số tiền thật → tạo khoản chi, lời nhắc chuyển sang kỳ sau (hoặc tắt nếu không lặp), có kiểm tra ngân sách. **Chưa có email/SMS** vì cần tài khoản có địa chỉ (đăng nhập Firebase). |
 | 5 | Đồng bộ Google/Firebase | ✅ | Đăng nhập (bước 8, PR #21, #22) và **đồng bộ dữ liệu** qua Firestore (bước 9, PR #23, #25): đăng nhập cùng tài khoản trên hai máy thì giao dịch, danh mục, thẻ, ngân sách, khoản vay, lời nhắc giống nhau; sửa/xóa ở máy nào cũng sang máy kia, bản sửa sau thắng. **Chưa có issue.** |
 | 5 | Xuất dữ liệu PDF/Excel | ✅ | Tab Báo cáo xuất **từng tháng** ra CSV/PDF. Cài đặt → Dữ liệu → **"Xuất toàn bộ giao dịch ra Excel (CSV)"** xuất mọi giao dịch từ trước tới nay (cùng định dạng, bỏ giao dịch đã ẩn). Khoản vay, ngân sách, lời nhắc không có trong file này; muốn mang hết dữ liệu thì dùng Sao lưu (nhóm 8). |
-| 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
+| 5 | Chế độ offline | ✅ | Room lưu trên máy nên mọi chức năng dùng được khi mất mạng. `CloudSync.syncWheneverOnline` (gọi trong `ExpenseApp`) đồng bộ khi mở app nếu có mạng và tự đồng bộ lại khi có mạng trở lại, nên dữ liệu nhập lúc offline tự lên mây. Đã thử trên điện thoại bằng cách tắt/bật Wi-Fi và 4G. Giới hạn: Wi-Fi có kết nối nhưng không ra internet thì lần đó thất bại, chờ lần có mạng sau hoặc bấm Đồng bộ ngay. |
 | 6 | Chọn theme và màu theo sở thích | ✅ | `feat/settings`. Cài đặt → Màu chủ đạo: Xanh ngọc (mặc định), Xanh dương, Tím, Cam, Hồng, mỗi màu có bản sáng/tối riêng; áp dụng ngay cho mọi màn hình, nút, thanh điều hướng, thanh ngân sách. Kết hợp với Sáng/Tối/Theo máy. |
 | 6 | Dark mode | ✅ | `feat/settings`. Cài đặt → Giao diện: Theo máy / Sáng / Tối, áp dụng ngay, mở lại app vẫn giữ. |
 | 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`, chưa có `values-en/`. Chuỗi của Ngân sách và Tổng quan đã nằm trong `strings.xml`; phần danh mục, thẻ, giao dịch còn viết thẳng trong Java (lỗi 7, mục 4). |
 | 6 | Nhập bằng giọng nói | ❌ | |
 | 7 | Quản lý tài chính nhóm, chia tiền | ❌ | Thiết kế bảng có trong tài liệu. |
-| 7 | Chia sẻ ngân sách với gia đình, bạn bè | ❌ | Cần đồng bộ online (Firebase, nhóm 5) trước. |
+| 7 | Chia sẻ ngân sách với gia đình, bạn bè | ✅ | `feat/shared-budget`, bước 10. Ngân sách tháng trên Firestore, mời bằng mã qua bảng chia sẻ, thành viên cùng thêm khoản chi và thấy tiến độ, cảnh báo 80%/100%. |
 | 7 | Chatbot AI | ❌ | |
 | 8 | Vân tay/Face ID, khóa app | ✅ | `feat/settings`. Cài đặt → Bảo mật: khóa bằng vân tay, khuôn mặt hoặc mã PIN/hình vẽ của máy; hỏi khi mở app và khi quay lại từ nền, nội dung bị ẩn tới khi mở khóa. Bật/tắt khóa cũng phải xác thực. |
 | 8 | Xác thực OTP | ✅ | `feat/firebase-auth`. Cài đặt → Tài khoản → Đăng nhập → tab "Số điện thoại": nhập số (0912…, tự đổi sang +84), nhận mã OTP qua SMS, nhập 6 số để đăng nhập; có "Gửi lại mã". Cùng màn hình có đăng nhập/tạo tài khoản bằng email + mật khẩu và quên mật khẩu. |
@@ -450,6 +454,26 @@ service cloud.firestore {
 ```
 
 **Chưa làm / giới hạn:** dữ liệu trên máy luôn thuộc người đang đăng nhập: đăng xuất rồi đăng nhập tài khoản khác thì dữ liệu trên máy được đẩy lên cả tài khoản đó. Khôi phục từ file sao lưu không xóa bản trên mây, dòng nào trên mây mới hơn sẽ kéo về đè lại. Một dòng mây thiếu danh mục cha thì bị bỏ qua (có comment `shortcut:`). Hai máy lệch giờ nhiều thì "bản sửa sau thắng" so theo giờ của từng máy. App chưa chặn `updatedAt` ở tương lai: một dòng có `updatedAt` quá lớn sẽ thắng mọi lần sửa sau. Đã gặp khi sửa tay trong console (gõ thừa chữ số, ra năm 2343) và phải sửa lại trong database trên máy. **Không sửa `updatedAt` bằng tay trong console.**
+
+### Bước 10 — **Ngân sách chung với gia đình, bạn bè** · ✅ code xong trên `feat/shared-budget`, chưa commit
+
+Thiết kế ở `docs/data-model.md`, đoạn "Ngân sách chung" (mục 3.1). Không đổi database Room: ngân sách chung chỉ nằm trên Firestore.
+
+| Phần | Nội dung |
+|---|---|
+| `data/shared/SharedBudgetRepository` | Tạo, tham gia bằng mã (mã = id document), rời, sửa tên/hạn mức, xóa (kèm mọi khoản chi), thêm/xóa khoản chi. Thêm/xóa khoản chi cập nhật luôn tổng tháng (`spent.<yyyy-MM>`) trong cùng batch. Danh sách nghe thay đổi trực tiếp (snapshot listener), theo đăng nhập/đăng xuất. |
+| `ui/budget/SharedBudgetScreen` | Thêm → **Ngân sách chung**. Dùng lại thẻ ngân sách cá nhân (`BudgetAdapter`): thanh tiến độ, màu 80%/100%, "nên chi tối đa X ₫/ngày". ✎: thêm khoản chi, các khoản chi tháng này (chạm khoản của mình để xóa), thành viên, mời bằng mã (bảng chia sẻ), sửa (người tạo). Thùng rác: người tạo xóa, thành viên rời. Khi app mở và tổng chi vượt 80%/100% (kể cả do người khác) thì có thông báo. Chưa đăng nhập thì có nút Đăng nhập. |
+| `firestore.rules` | Rule cho cả đồng bộ và ngân sách chung. Chỉ thành viên đọc; ai có mã chỉ tự thêm mình; người tạo không chuyển quyền, không rời; khoản chi chỉ người chi hoặc người tạo xóa; hạn mức và số tiền phải là số nguyên > 0. |
+
+**Kiểm tra:** build, lint, unit test (39, có `SharedBudgetTest`) qua. Trên điện thoại: `SharedBudgetRepositoryTest` chạy với Firestore thật bằng tài khoản đang đăng nhập (tạo → thêm khoản chi → tổng tháng tăng → liệt kê → rule chặn đổi chủ, chặn người tạo rời, mã sai không tham gia được → xóa khoản chi → xóa ngân sách → mã cũ hết dùng được), qua 2 lần liên tiếp. Màn hình mở được, hiện trạng thái trống đúng.
+
+**Còn lại:**
+1. [x] Publish `firestore.rules` trong Firebase console.
+2. [ ] Test tay trên giao diện (MIUI chặn bấm tự động): tạo ngân sách, thêm khoản chi, mời bằng mã.
+3. [ ] Tài khoản thứ hai (partner hoặc máy ảo) nhập mã → thấy cùng ngân sách; một người thêm khoản chi, người kia thấy số đã chi tăng ngay; rời; người tạo xóa.
+4. [ ] Commit, push, PR vào `dev`.
+
+**Chưa làm / giới hạn:** khoản chi chung không tự thành giao dịch cá nhân (muốn tính vào chi tiêu riêng thì nhập thêm ở tab Giao dịch). Chỉ tính bằng VND. Thông báo cho người khác chỉ đến khi app của họ đang mở (đẩy thông báo khi app tắt cần Cloud Functions, gói trả phí). Thành viên có thể tự ghi `spent` sai qua API vì rule chỉ kiểm tra người ghi là thành viên (tin nhau trong gia đình, bạn bè). Hộp thoại nhập đóng khi xoay màn hình. Xóa ngân sách quá 500 khoản chi một lần sẽ lỗi (comment `shortcut:`).
 
 ### Thứ tự sau đó
 

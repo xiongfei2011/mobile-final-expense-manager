@@ -24,7 +24,7 @@ public class ExpenseApp extends Application {
         AppLock.install(this);
         DailyReminder.schedule(this);
         ExchangeRateRepository.getInstance(this).refreshIfStale();
-        CloudSync.syncNow(this, null); // does nothing until someone signs in
+        CloudSync.syncWheneverOnline(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityPreCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
