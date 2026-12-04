@@ -2,8 +2,11 @@ package com.example.expensemanager.data.sync;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.expensemanager.data.local.AppDatabase;
@@ -78,6 +81,21 @@ public final class CloudSync {
                 }
             }
         });
+    }
+
+    /**
+     * Syncs now if the phone is online, then again each time it gets a network back, so what was
+     * saved offline goes up without the user doing anything. Call once, when the app starts.
+     */
+    public static void syncWheneverOnline(Context context) {
+        Context app = context.getApplicationContext();
+        app.getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(
+                new ConnectivityManager.NetworkCallback() {
+                    @Override
+                    public void onAvailable(@NonNull Network network) {
+                        syncNow(app, null); // does nothing until someone signs in
+                    }
+                });
     }
 
     /** When the signed-in user last finished a sync on this phone, or 0. */
