@@ -44,6 +44,24 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_small"
                     android:text="@string/settings_sign_in" />
+
+                <TextView
+                    android:id="@+id/settings_sync_status"
+                    style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_sync"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/settings_sync"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

@@ -33,6 +33,7 @@ biometric = { group = "androidx.biometric", name = "biometric", version.ref = "b
 core-testing = { group = "androidx.arch.core", name = "core-testing", version.ref = "coreTesting" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
+firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 mpandroidchart = { group = "com.github.PhilJay", name = "MPAndroidChart", version.ref = "mpandroidchart" }
 
 [plugins]

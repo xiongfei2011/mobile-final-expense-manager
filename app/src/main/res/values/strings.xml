@@ -192,6 +192,12 @@
     <string name="settings_sign_in">Đăng nhập</string>
     <string name="settings_sign_out">Đăng xuất</string>
     <string name="settings_signed_out">Đã đăng xuất. Dữ liệu trên máy vẫn còn nguyên.</string>
+    <string name="settings_sync">Đồng bộ ngay</string>
+    <string name="settings_syncing">Đang đồng bộ…</string>
+    <string name="settings_sync_never">Chưa đồng bộ lần nào. Dữ liệu sẽ được sao lên tài khoản để dùng trên máy khác.</string>
+    <string name="settings_sync_last">Đồng bộ lần cuối: %1$s</string>
+    <string name="settings_sync_done">Đã đồng bộ, %1$d mục được cập nhật từ máy khác</string>
+    <string name="settings_sync_failed">Không đồng bộ được, kiểm tra kết nối mạng rồi thử lại</string>
     <string name="login_title">Đăng nhập</string>
     <string name="login_hint">Không đăng nhập ứng dụng vẫn dùng bình thường; dữ liệu chỉ lưu trên máy này.</string>
     <string name="login_mode_email">Email</string>

@@ -67,6 +67,8 @@ dependencies {
     // Sign-in with email and password or a phone number and SMS code. The BoM picks matching versions.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+    // Cloud copy of the data under users/{uid}/..., merged by updatedAt.
+    implementation(libs.firebase.firestore)
 
     // Testing
     testImplementation(libs.junit)

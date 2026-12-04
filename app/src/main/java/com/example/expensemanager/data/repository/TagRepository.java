@@ -77,6 +77,7 @@ public class TagRepository extends BaseRepository {
     public void detach(String transactionId, String tagId, @Nullable RepositoryCallback<Void> callback) {
         runInBackground(() -> {
             dao.detach(transactionId, tagId);
+            dao.touchTransaction(transactionId, now());
             return null;
         }, callback);
     }

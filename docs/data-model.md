@@ -382,7 +382,9 @@ Ký hiệu: ✔ là bắt buộc, để trống là có thể `null`. Các trư�
 
 ### 3.2 `categories` – Danh mục
 
-Hiện app **chưa tạo bảng `users`**: mọi dòng dùng `userId = "local-user"` (`LocalUser.ID`). Đăng nhập (email + mật khẩu, hoặc số điện thoại + OTP) do **Firebase Authentication** giữ: `firebaseUid`, `email`, `phone` lấy từ `FirebaseAuth.getCurrentUser()`, không lưu vào Room. Các cài đặt (`themeMode`, `appLockEnabled`, màu chủ đạo) nằm trong SharedPreferences `settings`. Không đăng nhập thì app vẫn dùng bình thường. Khi làm đồng bộ mới cần quyết định có tạo bảng này không.
+Hiện app **chưa tạo bảng `users`**: mọi dòng dùng `userId = "local-user"` (`LocalUser.ID`). Đăng nhập (email + mật khẩu, hoặc số điện thoại + OTP) do **Firebase Authentication** giữ: `firebaseUid`, `email`, `phone` lấy từ `FirebaseAuth.getCurrentUser()`, không lưu vào Room. Các cài đặt (`themeMode`, `appLockEnabled`, màu chủ đạo) nằm trong SharedPreferences `settings`. Không đăng nhập thì app vẫn dùng bình thường. Đồng bộ **không cần** bảng này (xem dưới).
+
+**Đồng bộ với Firestore** (`data/sync/CloudSync`, `SyncStore`): mỗi dòng của `categories` (chỉ danh mục tự tạo, `userId` khác null), `tags`, `debts`, `transactions`, `budgets`, `debt_payments`, `reminders` là một document `users/{firebaseUid}/{tên bảng}/{id}`, các field giống hệt cột trong Room, thêm `syncedAt` do server ghi. `transaction_tags` không có `updatedAt` nên không thành collection riêng: mỗi document giao dịch mang mảng `tagIds`, và gỡ thẻ khỏi giao dịch thì cập nhật `updatedAt` của giao dịch. Mỗi lần đồng bộ: **kéo về** các document có `syncedAt` mới hơn lần trước (từng bảng, cha trước con), dòng nào có `updatedAt` mới hơn bản trên máy thì ghi đè; rồi **đẩy lên** các dòng có `updatedAt` mới hơn lần đẩy trước. Hai máy cùng sửa một dòng thì bản có `updatedAt` sau thắng. Xóa mềm (`isDeleted`) cũng được đồng bộ, nên **không được xóa cứng** dòng nào của các bảng trên (trừ `transaction_tags`). `userId` vẫn là `"local-user"` trên mọi máy.
 
 | Trường | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
