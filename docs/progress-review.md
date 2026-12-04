@@ -447,7 +447,7 @@ service cloud.firestore {
 }
 ```
 
-**Chưa làm / giới hạn:** dữ liệu trên máy luôn thuộc người đang đăng nhập: đăng xuất rồi đăng nhập tài khoản khác thì dữ liệu trên máy được đẩy lên cả tài khoản đó. Khôi phục từ file sao lưu không xóa bản trên mây, dòng nào trên mây mới hơn sẽ kéo về đè lại. Một dòng mây thiếu danh mục cha thì bị bỏ qua (có comment `shortcut:`). Hai máy lệch giờ nhiều thì "bản sửa sau thắng" so theo giờ của từng máy.
+**Chưa làm / giới hạn:** dữ liệu trên máy luôn thuộc người đang đăng nhập: đăng xuất rồi đăng nhập tài khoản khác thì dữ liệu trên máy được đẩy lên cả tài khoản đó. Khôi phục từ file sao lưu không xóa bản trên mây, dòng nào trên mây mới hơn sẽ kéo về đè lại. Một dòng mây thiếu danh mục cha thì bị bỏ qua (có comment `shortcut:`). Hai máy lệch giờ nhiều thì "bản sửa sau thắng" so theo giờ của từng máy. App chưa chặn `updatedAt` ở tương lai: một dòng có `updatedAt` quá lớn sẽ thắng mọi lần sửa sau. Đã gặp khi sửa tay trong console (gõ thừa chữ số, ra năm 2343) và phải sửa lại trong database trên máy. **Không sửa `updatedAt` bằng tay trong console.**
 
 ### Thứ tự sau đó
 
