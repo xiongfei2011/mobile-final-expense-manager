@@ -17,7 +17,9 @@
 >
 > **Cập nhật 03/12/2026 (lần 7):** phần làm nốt nhóm 3 **đã merge vào `dev`** qua PR #16. Làm màn hình **Cài đặt** trên nhánh `feat/settings`: chế độ màu Theo máy/Sáng/Tối và khóa ứng dụng bằng vân tay/khuôn mặt/mã khóa máy. Đã kiểm tra tay trên điện thoại. Sau đó **đã merge vào `dev`** qua PR #19.
 >
-> **Cập nhật 04/12/2026 (lần 8):** tiếp tục trên `feat/settings` (**chưa commit**): **Sao lưu & khôi phục** trong Cài đặt, và **Nợ & khoản vay** (màn hình Khoản vay, lãi gợi ý, lịch sử trả, nhắc hạn trả). Database lên **version 3** (thêm bảng `debts`, `debt_payments` bằng AutoMigration 2→3). Trên điện thoại: dữ liệu thật đã lên v3 không lỗi, `DebtRepositoryTest`, `DebtReminderTest`, `DatabaseBackupTest`, `MigrationTest` đều qua.
+> **Cập nhật 04/12/2026 (lần 8):** tiếp tục trên `feat/settings` (đã commit `e64c9dd`…`c24ed0b`): **Sao lưu & khôi phục** trong Cài đặt, và **Nợ & khoản vay** (màn hình Khoản vay, lãi gợi ý, lịch sử trả, nhắc hạn trả). Database lên **version 3** (thêm bảng `debts`, `debt_payments` bằng AutoMigration 2→3). Trên điện thoại: dữ liệu thật đã lên v3 không lỗi, `DebtRepositoryTest`, `DebtReminderTest`, `DatabaseBackupTest`, `MigrationTest` đều qua.
+>
+> **Cập nhật 04/12/2026 (lần 9):** vẫn trên `feat/settings` (**chưa commit**): **Nhắc thanh toán định kỳ** (#18), **chọn màu chủ đạo** trong Cài đặt, **xuất toàn bộ giao dịch** ra CSV. Database lên **version 4** (thêm bảng `reminders`, AutoMigration 3→4). Trên điện thoại: dữ liệu thật đã lên v4 không lỗi, 26 test trên máy (`ReminderRepositoryTest`, `DailyReminderTest`, `DebtRepositoryTest`, `DatabaseBackupTest`, `MigrationTest`, `RepositoryTest`) đều qua. Đã test tay: lời nhắc và "Đã thanh toán", màu chủ đạo ở chế độ sáng và tối, xuất toàn bộ mở bằng Excel.
 >
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
@@ -28,8 +30,8 @@
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
 | **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả** (2 phần cuối trên `feat/settings`, chưa commit). Còn khoảng một nửa yêu cầu cơ bản **chưa làm**. |
-| **Làm gì ngay** | 1) Test tay sao lưu/khôi phục và Khoản vay (mục 5, bước 6), commit, push `feat/settings`, mở PR vào `dev`. **Báo partner trước khi merge: database lên version 3.** Nhánh nào của partner đang thêm bảng phải lấy version 4 và rebase sau PR này. Manifest có thêm `android:name=".ExpenseApp"` và receiver `DebtReminder`, đừng tạo lớp `Application` khác. Nếu chưa có issue "Báo cáo & biểu đồ" thì tạo rồi đóng luôn, ghi PR #15 và #16. 2) Tự đóng #9 nếu PR #14 chưa đóng nó. 3) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 4) Test tay #12 và tự đóng #12. 5) Đóng #2. 6) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan và Báo cáo nên có thể conflict nhẹ. |
-| **Issue tiếp theo của bạn** | **Nhắc thanh toán định kỳ** (nhóm 4): dùng lại cách hẹn giờ và thông báo của `DebtReminder`. Sau đó chọn màu chủ đạo (nhóm 6). |
+| **Làm gì ngay** | 1) Test tay bước 6 và bước 7 (mục 5), commit, push `feat/settings`, mở PR vào `dev`. **Báo partner trước khi merge: database lên version 4.** Nhánh nào của partner đang thêm bảng phải lấy version 5 và rebase sau PR này. Manifest có thêm `android:name=".ExpenseApp"` và receiver `DailyReminder`, đừng tạo lớp `Application` khác. Xóa danh mục giờ cũng chuyển lời nhắc sang "Khác" (`CategoryRepository` thêm 1 dòng). Nếu chưa có issue "Báo cáo & biểu đồ" thì tạo rồi đóng luôn, ghi PR #15 và #16. 2) Tự đóng #9 nếu PR #14 chưa đóng nó. 3) Chụp ảnh minh chứng cho #4, #6 (xem mục 2), dán vào issue kèm kết quả test rồi đóng #4, #6. 4) Test tay #12 và tự đóng #12. 5) Đóng #2. 6) Báo partner: #5 dùng `TransactionEntity`, sau khi sửa giao dịch thì gọi `BudgetNotifier.checkAfterSave`; `MainActivity` có thêm vài dòng của Tổng quan và Báo cáo nên có thể conflict nhẹ. |
+| **Issue tiếp theo của bạn** | Phần II còn lại đều đụng giao dịch hoặc cần đăng nhập online: đồng bộ Firebase (nhóm 5), nhóm/chia tiền (nhóm 7), OTP. Bàn với partner trước khi chọn. |
 
 ---
 
@@ -87,8 +89,9 @@ Test chỉ kiểm tra tầng dữ liệu. Phần giao diện (bấm dấu × tr�
 | #8 Nhiều loại tiền tệ, cập nhật tỷ giá | Open | Chỉ có `MoneyUtils.toVnd` và test | Chưa có bảng `exchange_rates`, chưa gọi API tỷ giá. |
 | #9 Màn hình Tổng quan | Open (bạn) | Đã merge vào `dev` (PR #14) | ✅ Code xong (xem mục 5, bước 2). Đã kiểm tra bằng ảnh chụp trên máy thật. Còn tự đóng #9 nếu PR chưa đóng nó. |
 | Báo cáo & biểu đồ | Bạn (kiểm tra đã tạo issue chưa) | Đã merge vào `dev` (PR #15, #16) | ✅ Xong (xem mục 5, bước 3 và 4). `MonthReportTest`, `BudgetProgressTest` qua, đã kiểm tra tay trên máy thật. Còn đóng issue. |
-| Cài đặt & bảo mật | **Chưa tạo** (bạn) | Chế độ màu, khóa app đã merge (PR #19). Sao lưu/khôi phục trên `feat/settings`, chưa commit | ✅ Xong (xem mục 5, bước 5 và 6). Còn chọn màu chủ đạo. |
-| Nợ & khoản vay | **Chưa tạo** (bạn) | Trên `feat/settings`, chưa commit | ✅ Xong (xem mục 5, bước 6). Database version 3. |
+| Cài đặt & bảo mật | **Chưa tạo** (bạn) | Chế độ màu, khóa app đã merge (PR #19). Sao lưu/khôi phục đã commit trên `feat/settings`. Màu chủ đạo, xuất toàn bộ chưa commit | ✅ Xong (xem mục 5, bước 5, 6, 7). |
+| Nợ & khoản vay | **Chưa tạo** (bạn) | Đã commit trên `feat/settings`, chưa push | ✅ Xong (xem mục 5, bước 6). Database version 3. |
+| #18 Nhắc thanh toán định kỳ | Open (bạn) | Trên `feat/settings`, chưa commit | ✅ Xong (xem mục 5, bước 7). Database version 4. Chỉ nhắc bằng thông báo trong app. |
 
 ---
 
@@ -112,11 +115,11 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 3 | Biểu đồ thu/chi theo ngày/tuần/tháng, so sánh tháng | ✅ | Tab Báo cáo, dùng MPAndroidChart: biểu đồ tròn chi theo danh mục; cột chi trong tháng có nút **Theo ngày / Theo tuần** (`feat/report-insights`); cột nhóm thu/chi **6 tháng** gần nhất. Tuần tính theo khối 7 ngày từ ngày 1 (1–7, 8–14, …), không theo tuần lịch thứ Hai–Chủ nhật. |
 | 3 | Báo cáo tháng, xuất PDF/Excel, gửi email | ✅ | Tab Báo cáo chọn được tháng bất kỳ, có tổng thu/chi/số dư. Nút "Xuất CSV" (UTF-8 có BOM, Excel mở không lỗi font) và "Xuất PDF" (A4, tự sang trang) mở bảng chia sẻ để gửi qua Gmail, Drive, Zalo… Giao dịch đã ẩn không có trong file xuất. |
 | 3 | Nhận xét, gợi ý cải thiện tài chính dựa trên thu chi | ✅ | `feat/report-insights`. Thẻ "Nhận xét" ở tab Báo cáo và mục "Nhận xét" trong PDF: chi tăng/giảm bao nhiêu % so với tháng trước, danh mục tăng chi nhiều nhất, tỷ lệ để dành so với mức 20% (hoặc cảnh báo chi nhiều hơn thu, kèm gợi ý giảm ở danh mục chi nhiều nhất). Quy tắc cố định, không dùng AI. |
-| 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ❌ | **Chưa có issue.** Đã có nhắc hạn trả nợ (nhóm 2); hóa đơn định kỳ dùng lại được cách hẹn giờ của `DebtReminder`. |
+| 4 | Nhắc thanh toán định kỳ (thông báo/email/SMS) | ✅ | #18, `feat/settings`. Màn hình Nhắc thanh toán (tab Thêm): hóa đơn, thẻ tín dụng, trả góp; số tiền dự kiến, danh mục, ngày đến hạn, lặp Không/Hằng tháng/Hằng năm. **Thông báo mỗi sáng 8h** cho khoản còn ≤ 3 ngày đến hạn hoặc quá hạn. Bấm **"Đã thanh toán"** → nhập số tiền thật → tạo khoản chi, lời nhắc chuyển sang kỳ sau (hoặc tắt nếu không lặp), có kiểm tra ngân sách. **Chưa có email/SMS** vì cần tài khoản có địa chỉ (đăng nhập Firebase). |
 | 5 | Đồng bộ Google/Firebase | ❌ | **Chưa có issue.** |
-| 5 | Xuất dữ liệu PDF/Excel | 🟡 | Gộp với báo cáo: xuất được giao dịch **từng tháng** ra CSV/PDF. Chưa xuất toàn bộ dữ liệu một lần. |
+| 5 | Xuất dữ liệu PDF/Excel | ✅ | Tab Báo cáo xuất **từng tháng** ra CSV/PDF. Cài đặt → Dữ liệu → **"Xuất toàn bộ giao dịch ra Excel (CSV)"** xuất mọi giao dịch từ trước tới nay (cùng định dạng, bỏ giao dịch đã ẩn). Khoản vay, ngân sách, lời nhắc không có trong file này; muốn mang hết dữ liệu thì dùng Sao lưu (nhóm 8). |
 | 5 | Chế độ offline | 🟡 | Room lưu trên máy nên dùng offline được. Chưa có đồng bộ lại. |
-| 6 | Chọn theme và màu theo sở thích | ❌ | Chưa có. Bản đơn giản: vài màu chủ đạo cho người dùng chọn trong Cài đặt. |
+| 6 | Chọn theme và màu theo sở thích | ✅ | `feat/settings`. Cài đặt → Màu chủ đạo: Xanh ngọc (mặc định), Xanh dương, Tím, Cam, Hồng, mỗi màu có bản sáng/tối riêng; áp dụng ngay cho mọi màn hình, nút, thanh điều hướng, thanh ngân sách. Kết hợp với Sáng/Tối/Theo máy. |
 | 6 | Dark mode | ✅ | `feat/settings`. Cài đặt → Giao diện: Theo máy / Sáng / Tối, áp dụng ngay, mở lại app vẫn giữ. |
 | 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`, chưa có `values-en/`. Chuỗi của Ngân sách và Tổng quan đã nằm trong `strings.xml`; phần danh mục, thẻ, giao dịch còn viết thẳng trong Java (lỗi 7, mục 4). |
 | 6 | Nhập bằng giọng nói | ❌ | |
@@ -368,7 +371,27 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 2. [ ] Commit, push, PR vào `dev`. Tạo issue "Nợ & khoản vay".
 3. [ ] Báo partner về database version 3 (xem mục 0).
 
-**Chưa làm:** sau khi máy khởi động lại, nhắc hạn trả chỉ chạy lại khi mở app (có comment `shortcut:` trong `DebtReminder`). Ngày trả nợ luôn là hôm nay, chưa chọn được ngày khác. Chưa sửa/xóa một lần trả đã ghi. Tiền lãi tự ghi chưa kích hoạt cảnh báo ngân sách.
+**Chưa làm:** sau khi máy khởi động lại, nhắc hạn trả chỉ chạy lại khi mở app (có comment `shortcut:` trong `DailyReminder`). Ngày trả nợ luôn là hôm nay, chưa chọn được ngày khác. Chưa sửa/xóa một lần trả đã ghi. Tiền lãi tự ghi chưa kích hoạt cảnh báo ngân sách.
+
+### Bước 7 — **Nhắc thanh toán định kỳ** (#18), **màu chủ đạo**, **xuất toàn bộ** · ✅ code xong trên `feat/settings`, chưa commit
+
+**Đã làm** (2 commit: phần dữ liệu riêng, còn 3 phần giao diện dùng chung `strings.xml`, `ExpenseApp`, `SettingsScreen` nên đi chung một commit):
+
+| Phần | Nội dung |
+|---|---|
+| Dữ liệu nhắc thanh toán, database version 4 | `ReminderEntity` (kèm `nextDueDate()` theo mục 6.3 tài liệu), `ReminderWithCategory`, `ReminderDao`, `ReminderRepository` (kiểm tra đầu vào; "Đã thanh toán" lưu khoản chi và chuyển kỳ trong **một transaction**). `AppDatabase` version 4, `AutoMigration(3→4)`, `4.json`. `CategoryRepository.delete` chuyển lời nhắc sang "Khác" (mục 4.2). |
+| Màn hình Nhắc thanh toán và thông báo hằng ngày | `ui/reminder/`: `ReminderScreen` thay placeholder; `ReminderEditDialog`, `ReminderPaidDialog`. `DebtReminder` đổi thành `DailyReminder`: một alarm 8h sáng kiểm tra cả khoản vay lẫn lời nhắc, hai thông báo riêng (hai kênh). Không thêm WorkManager. `NavigationTest` chuyển phần kiểm tra placeholder sang màn hình Nhóm. |
+| Chọn màu chủ đạo | 4 theme overlay (`themes.xml`, `accent_colors.xml` sáng và tối), `AppSettings.applyAccent` chạy trong `ExpenseApp` trước khi mỗi Activity tạo giao diện. Thanh ngân sách đọc màu từ theme thay vì `R.color.primary`. |
+| Xuất toàn bộ giao dịch ra CSV | `ReportExporter.shareAll` dùng chung phần ghi file và chia sẻ với xuất theo tháng; `MonthReport.toCsv` nhận danh sách bất kỳ; nút trong Cài đặt → Dữ liệu. |
+
+**Kiểm tra:** build, lint, unit test (`ReminderEntityTest`, CSV nhiều tháng) qua. Trên điện thoại: 26 test qua; dữ liệu thật lên v4; ảnh chụp màn hình Nhắc thanh toán và Cài đặt với màu Tím; `dumpsys alarm` thấy `DailyReminder`.
+
+**Còn lại:**
+1. [x] Test tay: thêm lời nhắc, bấm "Đã thanh toán" (xem khoản chi ở tab Giao dịch, lời nhắc nhảy sang tháng sau), đổi từng màu chủ đạo ở cả chế độ sáng và tối, xuất toàn bộ rồi mở bằng Excel.
+2. [ ] Commit, push, PR vào `dev`. Đóng #18 trong PR.
+3. [ ] Báo partner: database version 4, `DailyReminder` thay `DebtReminder`.
+
+**Chưa làm:** nhắc qua email/SMS. Kiểu `DEBT` của `reminders` không có trên form, vì khoản vay đã tự nhắc theo hạn trả. Ngày thanh toán luôn là hôm nay.
 
 ### Thứ tự sau đó
 
@@ -379,8 +402,8 @@ Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 | 2–3 | #7 Gợi ý danh mục | Partner | Đụng form thêm/sửa giao dịch mà partner đang nắm. Bản đơn giản: so từ khóa trong ghi chú với lịch sử. |
 | 3–4 | #8 Đa tiền tệ | Partner | Cũng đụng form giao dịch. `MoneyUtils.toVnd` đã có. |
 | 4 | Nợ & khoản vay (**issue mới**) · ✅ code xong | Bạn | Xem bước 6. Database version 3. |
-| 5 | Nhắc thanh toán (**issue mới**) · **tiếp theo** | Bạn | Alarm + thông báo như `DebtReminder`, không cần thêm WorkManager. Bảng `reminders` cần database version 4. |
-| 3b | Cài đặt & bảo mật (**issue mới**) · ✅ dark mode, khóa app, sao lưu/khôi phục xong | Bạn | Xem bước 5 và 6. Còn chọn màu chủ đạo. Ngôn ngữ Anh để sau vì đụng chuỗi trong file của partner. |
+| 5 | #18 Nhắc thanh toán · ✅ code xong | Bạn | Xem bước 7. Database version 4. |
+| 3b | Cài đặt & bảo mật (**issue mới**) · ✅ dark mode, khóa app, sao lưu/khôi phục, màu chủ đạo, xuất toàn bộ xong | Bạn | Xem bước 5, 6, 7. Ngôn ngữ Anh để sau vì đụng chuỗi trong file của partner. |
 | 7 | Đồng bộ Firebase + sao lưu (**issue mới**) | | Tốn công nhất. Cần UUID (đã có sau bước 0). |
 | 8 | Nhóm/chia tiền, chia sẻ ngân sách, chatbot AI (vẫn thuộc phần II) | | Cần đồng bộ online trước. |
 | 9 | **Phần III – mở rộng** (AI dự đoán, OCR, 50/30/20, đầu tư, liên kết ngân hàng) | | ⏸️ Chỉ làm sau khi phần II xong. Xem bảng ở mục 3, phần III. |

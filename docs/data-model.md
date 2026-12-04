@@ -484,6 +484,8 @@ Trạng thái không lưu, mà tính ra:
 | `channel` | String | ✔ | `APP` \| `EMAIL` \| `SMS`. EMAIL cần `users.email`, SMS cần `users.phone` |
 | `isActive` | boolean | ✔ | |
 
+Hiện app (database version 4) chỉ tạo `channel = APP`, vì chưa có tài khoản nên chưa có email/số điện thoại. Form chỉ có `BILL`, `CREDIT_CARD`, `INSTALLMENT`: khoản vay đã tự nhắc theo `debts.dueDate` (mục 9), nên chưa cần `DEBT`.
+
 ### 3.10 `groups`, `group_members`, `group_transactions` – Nhóm và quỹ chung
 
 **`groups`**
@@ -752,7 +754,8 @@ Những tính năng sau chỉ đọc dữ liệu đã có, nên không cần th�
 - **Biểu đồ và so sánh xu hướng các tháng:** tính từ `transactions`.
 - **Xuất PDF/Excel, gửi báo cáo email:** đọc `transactions`, `budgets`, `debts`. Email lấy ở `users.email`.
 - **Gợi ý tiết kiệm (AI), cảnh báo chi bất thường:** phân tích `transactions` theo danh mục.
-- **Đăng nhập, OTP, vân tay:** do Firebase Auth và `BiometricPrompt` xử lý. App chỉ lưu `firebaseUid`. Bật/tắt khóa ứng dụng và chế độ màu lưu trong SharedPreferences (`AppSettings`) vì là cài đặt của từng máy, không nằm trong database.
+- **Đăng nhập, OTP, vân tay:** do Firebase Auth và `BiometricPrompt` xử lý. App chỉ lưu `firebaseUid`. Bật/tắt khóa ứng dụng, chế độ sáng/tối và màu chủ đạo lưu trong SharedPreferences (`AppSettings`) vì là cài đặt của từng máy, không nằm trong database.
 - **Nhập bằng giọng nói:** chuyển giọng nói thành chữ, rồi điền vào form giao dịch như bình thường.
 - **Sao lưu/khôi phục:** xuất cả file database ra một file `.db` rồi gửi qua bảng chia sẻ (Drive, mail…); khôi phục bằng cách chọn lại file đó, chỉ nhận file có `user_version` không mới hơn app. Đồng bộ tự động lên Firebase thuộc phần đồng bộ, làm sau.
-- **Nhắc hạn trả nợ:** mỗi sáng app đọc `debts.dueDate` và số còn lại, báo các khoản còn ≤ 3 ngày đến hạn hoặc đã quá hạn. Không cần dòng nào trong `reminders`; kiểu `DEBT` của `reminders` (mục 3.9) vẫn dùng khi người dùng muốn tự đặt lịch nhắc riêng.
+- **Xuất toàn bộ giao dịch ra Excel (CSV):** đọc `transactions` từ trước tới nay, bỏ giao dịch đã ẩn.
+- **Nhắc hạn trả nợ:** mỗi sáng (cùng lần kiểm tra với `reminders`) app đọc `debts.dueDate` và số còn lại, báo các khoản còn ≤ 3 ngày đến hạn hoặc đã quá hạn. Không cần dòng nào trong `reminders`; kiểu `DEBT` của `reminders` (mục 3.9) vẫn dùng khi người dùng muốn tự đặt lịch nhắc riêng.
