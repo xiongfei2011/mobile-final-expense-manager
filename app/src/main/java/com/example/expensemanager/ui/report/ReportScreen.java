@@ -1,10 +1,13 @@
 package com.example.expensemanager.ui.report;
 
 import android.graphics.Color;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -27,6 +30,7 @@ import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -69,6 +73,7 @@ public class ReportScreen {
         root.findViewById(R.id.report_next_month).setOnClickListener(v -> viewModel.moveMonth(1));
         root.findViewById(R.id.report_export_csv).setOnClickListener(v -> export(false));
         root.findViewById(R.id.report_export_pdf).setOnClickListener(v -> export(true));
+        root.findViewById(R.id.report_plan_edit).setOnClickListener(v -> editPlan());
         MaterialButtonToggleGroup period = root.findViewById(R.id.report_period);
         period.check(viewModel.isWeekly() ? R.id.report_period_week : R.id.report_period_day);
         period.addOnButtonCheckedListener((group, buttonId, checked) -> {
@@ -137,11 +142,81 @@ public class ReportScreen {
             }
             ((TextView) root.findViewById(R.id.report_insights)).setText(
                     String.join(System.lineSeparator(), bullets));
+            renderPlan(report.plan(AppSettings.incomePlan(activity)), displayCurrency, rate);
             renderCategories(root.findViewById(R.id.report_category_chart), report, displayCurrency, rate);
             renderSpending(root.findViewById(R.id.report_daily_chart), report, viewModel.isWeekly(),
                     effectiveCurrency, rate);
         }
         renderMonths(root.findViewById(R.id.report_month_chart), report, effectiveCurrency, rate);
+    }
+
+    private void renderPlan(IncomePlan plan, String displayCurrency, @Nullable ExchangeRateEntity rate) {
+        int[] percents = plan.percents;
+        ((TextView) root.findViewById(R.id.report_plan_title)).setText(
+                activity.getString(R.string.plan_title, percents[0], percents[1], percents[2]));
+        List<String> lines = new ArrayList<>();
+        if (plan.income <= 0) {
+            lines.add(activity.getString(R.string.plan_no_income));
+        } else {
+            int[] names = {R.string.plan_needs, R.string.plan_wants, R.string.plan_savings};
+            List<String> advice = new ArrayList<>();
+            for (int group = IncomePlan.NEEDS; group <= IncomePlan.SAVINGS; group++) {
+                String name = activity.getString(names[group]);
+                lines.add(activity.getString(R.string.report_bullet, activity.getString(R.string.plan_line, name,
+                        percents[group],
+                        MoneyUtils.formatDisplay(plan.target(group), displayCurrency, rate),
+                        MoneyUtils.formatDisplay(plan.actual(group), displayCurrency, rate))));
+                long over = plan.overBy(group);
+                if (over > 0) {
+                    String money = MoneyUtils.formatDisplay(over, displayCurrency, rate);
+                    advice.add(group == IncomePlan.SAVINGS
+                            ? activity.getString(R.string.plan_saving_short, money)
+                            : activity.getString(R.string.plan_over, name, money));
+                }
+            }
+            if (advice.isEmpty()) {
+                advice.add(activity.getString(R.string.plan_on_track));
+            }
+            lines.addAll(advice);
+        }
+        ((TextView) root.findViewById(R.id.report_plan)).setText(String.join(System.lineSeparator(), lines));
+    }
+
+    /** Three shares that must add up to 100; the neutral button puts back 50/30/20. */
+    private void editPlan() {
+        View form = LayoutInflater.from(activity).inflate(R.layout.dialog_income_plan, null);
+        EditText[] fields = {form.findViewById(R.id.edtPlanNeeds), form.findViewById(R.id.edtPlanWants),
+                form.findViewById(R.id.edtPlanSavings)};
+        int[] current = AppSettings.incomePlan(activity);
+        for (int i = 0; i < fields.length; i++) {
+            fields[i].setText(String.valueOf(current[i]));
+        }
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.plan_dialog_title)
+                .setView(form)
+                .setPositiveButton(R.string.action_save, null)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setNeutralButton(R.string.plan_reset, (d, which) -> {
+                    AppSettings.setIncomePlan(activity, IncomePlan.RULE_50_30_20);
+                    render();
+                })
+                .create();
+        dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            int[] percents = new int[fields.length];
+            for (int i = 0; i < fields.length; i++) {
+                String text = fields[i].getText().toString().trim();
+                percents[i] = text.isEmpty() ? -1 : Integer.parseInt(text);
+            }
+            TextInputLayout first = form.findViewById(R.id.layoutPlanNeeds);
+            if (!IncomePlan.isValid(percents)) {
+                first.setError(activity.getString(R.string.plan_invalid));
+                return;
+            }
+            AppSettings.setIncomePlan(activity, percents);
+            dialog.dismiss();
+            render();
+        }));
+        dialog.show();
     }
 
     private void renderCategories(PieChart chart, MonthReport report,

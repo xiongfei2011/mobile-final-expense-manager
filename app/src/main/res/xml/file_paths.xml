@@ -3,4 +3,6 @@
     <!-- Only exported reports and backups are shareable. -->
     <cache-path name="reports" path="reports/" />
     <cache-path name="backups" path="backups/" />
+    <!-- The camera app writes the receipt photo here; it is deleted once read. -->
+    <cache-path name="receipts" path="receipts/" />
 </paths>

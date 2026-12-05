@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.data.repository.ExchangeRateRepository;
+import com.example.expensemanager.ui.report.IncomePlan;
 import com.example.expensemanager.util.MoneyUtils;
 
 import java.util.Arrays;
@@ -25,6 +26,7 @@ public final class AppSettings {
     private static final String KEY_APP_LOCK = "app_lock";
     private static final String KEY_ACCENT = "accent";
     private static final String KEY_DISPLAY_CURRENCY = "display_currency";
+    private static final String KEY_INCOME_PLAN = "income_plan";
 
     /** Accent names in the order of the Settings radio buttons; the first is the theme's own teal. */
     static final String[] ACCENTS = {"teal", "blue", "purple", "orange", "pink"};
@@ -89,6 +91,30 @@ public final class AppSettings {
             return context.getString(R.string.currency_display_stale_note, displayCurrency, date);
         }
         return context.getString(R.string.currency_display_note, displayCurrency, rate.rateToVnd, date);
+    }
+
+    /** Needs, wants and savings shares of income; 50/30/20 until the user sets their own. */
+    public static int[] incomePlan(Context context) {
+        String saved = prefs(context).getString(KEY_INCOME_PLAN, null);
+        if (saved != null) {
+            try {
+                String[] parts = saved.split(",");
+                int[] percents = {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])};
+                if (IncomePlan.isValid(percents)) {
+                    return percents;
+                }
+            } catch (RuntimeException unreadable) {
+                // fall back to the rule below
+            }
+        }
+        return IncomePlan.RULE_50_30_20.clone();
+    }
+
+    public static void setIncomePlan(Context context, int[] percents) {
+        if (IncomePlan.isValid(percents)) {
+            prefs(context).edit().putString(KEY_INCOME_PLAN,
+                    percents[0] + "," + percents[1] + "," + percents[2]).apply();
+        }
     }
 
     /** Puts the picked accent over the activity's theme; call before the activity inflates any view. */

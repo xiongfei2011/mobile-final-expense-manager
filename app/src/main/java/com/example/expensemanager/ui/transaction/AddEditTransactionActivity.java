@@ -3,6 +3,8 @@ package com.example.expensemanager.ui.transaction;
 import android.app.DatePickerDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Rect;
+import android.net.Uri;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.text.Editable;
@@ -19,11 +21,16 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
+import androidx.core.os.BundleCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.expensemanager.R;
@@ -45,7 +52,14 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -59,6 +73,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     /** The id of the transaction to edit; absent to add a new one. */
     public static final String EXTRA_TRANSACTION_ID = "transaction_id";
     private static final String KEY_DATE = "selected_date";
+    private static final String KEY_RECEIPT_PHOTO = "receipt_photo";
     private static final String KEY_CURRENCY = "selected_currency";
     private static final String KEY_MANUAL_CATEGORY = "manual_category";
     private static final String KEY_SELECTED_CATEGORY_ID = "selected_category_id";
@@ -107,7 +122,24 @@ public class AddEditTransactionActivity extends AppCompatActivity {
                 }
                 ArrayList<String> heard = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
                 if (heard != null && !heard.isEmpty()) {
-                    applyVoice(heard.get(0));
+                    fill(VoiceParser.parse(heard.get(0)), R.string.tx_voice_no_amount);
+                }
+            });
+    /** Where the camera app saves the receipt; kept across rotation because the camera may outlive us. */
+    @Nullable
+    private Uri receiptPhoto;
+    /** The phone's camera app writes into our cache through the FileProvider: no camera permission needed. */
+    private final ActivityResultLauncher<Uri> takeReceipt = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), saved -> {
+                if (saved && receiptPhoto != null) {
+                    readReceipt(receiptPhoto, true);
+                }
+            });
+    /** The system photo picker: no storage permission needed. */
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickReceipt = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null) {
+                    readReceipt(uri, false);
                 }
             });
 
@@ -127,6 +159,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             userSelectedCategoryManually = savedInstanceState.getBoolean(KEY_MANUAL_CATEGORY, false);
             selectedCategoryId = savedInstanceState.getString(KEY_SELECTED_CATEGORY_ID);
             selectedDate = savedInstanceState.getLong(KEY_DATE, selectedDate);
+            receiptPhoto = BundleCompat.getParcelable(savedInstanceState, KEY_RECEIPT_PHOTO, Uri.class);
         }
         editingId = getIntent().getStringExtra(EXTRA_TRANSACTION_ID);
         if (editingId != null) {
@@ -149,6 +182,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         btnPickDate = findViewById(R.id.btnPickDate);
         btnPickDate.setOnClickListener(v -> pickDate());
         findViewById(R.id.btnVoiceInput).setOnClickListener(v -> startVoiceInput());
+        findViewById(R.id.btnScanReceipt).setOnClickListener(v -> chooseReceipt());
         updateDateButton();
 
         setupCurrencySpinner();
@@ -328,9 +362,73 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         }
     }
 
+    private void chooseReceipt() {
+        String[] sources = {getString(R.string.tx_scan_camera), getString(R.string.tx_scan_gallery)};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.tx_scan_receipt)
+                .setItems(sources, (dialog, which) -> {
+                    if (which == 0) {
+                        takeReceiptPhoto();
+                    } else {
+                        pickReceipt.launch(new PickVisualMediaRequest.Builder()
+                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build());
+                    }
+                })
+                .show();
+    }
+
+    private void takeReceiptPhoto() {
+        File folder = new File(getCacheDir(), "receipts");
+        if (!folder.isDirectory() && !folder.mkdirs()) {
+            Toast.makeText(this, R.string.tx_scan_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        receiptPhoto = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider",
+                new File(folder, "receipt.jpg"));
+        try {
+            takeReceipt.launch(receiptPhoto);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.tx_scan_unavailable, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Reads the photo on the phone with ML Kit, then fills the form like voice input does. */
+    private void readReceipt(Uri photo, boolean ownPhoto) {
+        InputImage image;
+        try {
+            image = InputImage.fromFilePath(this, photo);
+        } catch (IOException e) {
+            Toast.makeText(this, R.string.tx_scan_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+        recognizer.process(image)
+                .addOnSuccessListener(this, text -> {
+                    List<ReceiptParser.Line> lines = new ArrayList<>();
+                    for (Text.TextBlock block : text.getTextBlocks()) {
+                        for (Text.Line line : block.getLines()) {
+                            Rect box = line.getBoundingBox();
+                            lines.add(new ReceiptParser.Line(line.getText(),
+                                    box == null ? 0 : box.top, box == null ? 0 : box.bottom));
+                        }
+                    }
+                    fill(ReceiptParser.parse(lines), R.string.tx_scan_no_amount);
+                })
+                .addOnFailureListener(this, e ->
+                        Toast.makeText(this, R.string.tx_scan_failed, Toast.LENGTH_LONG).show())
+                .addOnCompleteListener(done -> {
+                    recognizer.close();
+                    if (ownPhoto) {
+                        // A receipt is personal: do not keep the photo once it is read.
+                        //noinspection ResultOfMethodCallIgnored
+                        new File(new File(getCacheDir(), "receipts"), "receipt.jpg").delete();
+                    }
+                });
+    }
+
     /** Fills the amount (in đồng) and the note; the note then suggests a category as if typed. */
-    private void applyVoice(String spoken) {
-        VoiceParser.Result result = VoiceParser.parse(spoken);
+    private void fill(VoiceParser.Result result, @StringRes int noAmount) {
         if (result.amountVnd > 0) {
             if (!MoneyUtils.VND.equals(selectedCurrency)) {
                 selectedCurrency = MoneyUtils.VND;
@@ -339,7 +437,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             }
             edtAmount.setText(String.valueOf(result.amountVnd));
         } else {
-            Toast.makeText(this, R.string.tx_voice_no_amount, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, noAmount, Toast.LENGTH_LONG).show();
         }
         if (!result.note.isEmpty()) {
             edtNote.setText(result.note);
@@ -588,6 +686,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         outState.putBoolean(KEY_MANUAL_CATEGORY, userSelectedCategoryManually);
         outState.putString(KEY_SELECTED_CATEGORY_ID, currentSelectedCategoryId());
         outState.putLong(KEY_DATE, selectedDate);
+        outState.putParcelable(KEY_RECEIPT_PHOTO, receiptPhoto);
     }
 
     private void renderSelectedTags(ChipGroup chipGroup) {
