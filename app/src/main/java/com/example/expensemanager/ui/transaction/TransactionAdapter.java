@@ -113,7 +113,7 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
                 formatted += " (" + CurrencyFormatter.formatVND(item.transaction.amountVnd) + ")";
             }
             tvAmount.setText(prefix + formatted);
-            int colorRes = isExpense ? android.R.color.holo_red_dark : android.R.color.holo_green_dark;
+            int colorRes = isExpense ? R.color.expense : R.color.income;
             tvAmount.setTextColor(ContextCompat.getColor(itemView.getContext(), colorRes));
 
             chipGroupTags.removeAllViews();

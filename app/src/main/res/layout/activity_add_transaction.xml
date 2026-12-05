@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:padding="@dimen/space_medium">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,7 +20,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnTypeExpense"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -28,7 +28,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnTypeIncome"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -38,7 +38,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_medium"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -78,7 +78,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_caption" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRefreshRates"
@@ -91,7 +91,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_medium"
             android:text="@string/tx_category_label"
             android:textStyle="bold" />
 
@@ -99,20 +99,20 @@
             android:id="@+id/spinnerCategory"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="4dp" />
+            android:layout_marginTop="@dimen/space_extra_small" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipCategorySuggestion"
             style="@style/Widget.Material3.Chip.Assist"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="@dimen/space_extra_small"
             android:visibility="gone" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/space_12"
             android:hint="@string/tx_note_hint">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -123,30 +123,30 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPickDate"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
+            android:layout_marginTop="@dimen/space_12" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSelectTags"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_medium"
             android:text="+ Gắn thẻ (Tags)" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupSelectedTags"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="@dimen/space_small" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveTransaction"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/space_large"
             android:text="Lưu giao dịch" />
     </LinearLayout>
 </ScrollView>
