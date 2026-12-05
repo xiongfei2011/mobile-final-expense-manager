@@ -31,6 +31,7 @@ import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -185,7 +186,7 @@ public class ReportScreen {
         for (int i = 0; i < fields.length; i++) {
             fields[i].setText(String.valueOf(current[i]));
         }
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.plan_dialog_title)
                 .setView(form)
                 .setPositiveButton(R.string.action_save, null)

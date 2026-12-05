@@ -37,9 +37,10 @@
             android:textSize="@dimen/text_caption" />
 
         <Spinner
+            style="@style/Widget.ExpenseManager.Spinner"
             android:id="@+id/spinnerReminderType"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/touch_target_min"
+            android:layout_height="wrap_content"
             android:entries="@array/reminder_types" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -69,9 +70,10 @@
             android:textSize="@dimen/text_caption" />
 
         <Spinner
+            style="@style/Widget.ExpenseManager.Spinner"
             android:id="@+id/spinnerReminderCategory"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/touch_target_min" />
+            android:layout_height="wrap_content" />
 
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.ExpenseManager.TextInputLayout"
@@ -99,9 +101,10 @@
             android:textSize="@dimen/text_caption" />
 
         <Spinner
+            style="@style/Widget.ExpenseManager.Spinner"
             android:id="@+id/spinnerReminderRepeat"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/touch_target_min"
+            android:layout_height="wrap_content"
             android:entries="@array/reminder_repeats" />
     </LinearLayout>
 </ScrollView>

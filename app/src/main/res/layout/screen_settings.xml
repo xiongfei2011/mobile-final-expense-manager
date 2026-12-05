@@ -257,9 +257,10 @@
                     android:text="@string/settings_display_currency_label" />
 
                 <Spinner
+                    style="@style/Widget.ExpenseManager.Spinner"
                     android:id="@+id/settings_display_currency"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/touch_target_min"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_extra_small" />
 
                 <TextView

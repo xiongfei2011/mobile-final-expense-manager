@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/corner_input" />
+            <stroke android:width="@dimen/outline_width" android:color="?attr/colorOutline" />
+        </shape>
+    </item>
+    <item android:gravity="end|center_vertical" android:end="@dimen/space_12"
+        android:width="@dimen/navigation_icon_size" android:height="@dimen/navigation_icon_size"
+        android:drawable="@drawable/ic_arrow_drop_down" />
+</layer-list>

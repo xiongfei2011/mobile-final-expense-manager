@@ -99,6 +99,11 @@
         <item name="rippleColor">?attr/colorPrimaryContainer</item>
     </style>
 
+    <style name="Widget.ExpenseManager.Spinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:background">@drawable/bg_spinner</item>
+        <item name="android:minHeight">@dimen/field_height</item>
+        <item name="android:paddingEnd">@dimen/space_large</item>
+    </style>
     <style name="Widget.ExpenseManager.Card" parent="Widget.Material3.CardView.Outlined">
         <item name="cardCornerRadius">@dimen/corner_card</item>
         <item name="cardElevation">@dimen/elevation_card</item>

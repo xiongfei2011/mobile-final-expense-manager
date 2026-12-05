@@ -22,6 +22,7 @@ import com.example.expensemanager.ui.budget.BudgetNotifier;
 import com.example.expensemanager.ui.transaction.UnusualExpense;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class ReminderPaidDialog extends DialogFragment {
     static final String TAG = "ReminderPaidDialog";
@@ -57,7 +58,7 @@ public class ReminderPaidDialog extends DialogFragment {
             amount.setText(String.valueOf(args.getLong(ARG_AMOUNT)));
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.reminder_mark_paid)
                 .setView(view)
                 .setPositiveButton(R.string.action_save, null)

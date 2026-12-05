@@ -19,7 +19,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
@@ -43,6 +42,7 @@ import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -149,7 +149,7 @@ public class SettingsScreen {
             boolean turnOn = lock.isChecked();
             lock.setChecked(!turnOn);
             if (turnOn && !AppLock.isAvailable(activity)) {
-                new AlertDialog.Builder(activity)
+                new MaterialAlertDialogBuilder(activity)
                         .setTitle(R.string.settings_app_lock)
                         .setMessage(R.string.settings_app_lock_unavailable)
                         .setPositiveButton(android.R.string.ok, null)
@@ -275,7 +275,7 @@ public class SettingsScreen {
                 @Override
                 public void onError(Exception error) {
                     action.setEnabled(true);
-                    new AlertDialog.Builder(activity)
+                    new MaterialAlertDialogBuilder(activity)
                             .setTitle(R.string.settings_sign_out_unsynced_title)
                             .setMessage(R.string.settings_sign_out_unsynced)
                             .setPositiveButton(R.string.settings_sign_out, (d, w) -> {
@@ -306,7 +306,7 @@ public class SettingsScreen {
                 toggle.setChecked(true);
                 return;
             }
-            user.sendEmailVerification().addOnCompleteListener(activity, sent -> new AlertDialog.Builder(activity)
+            user.sendEmailVerification().addOnCompleteListener(activity, sent -> new MaterialAlertDialogBuilder(activity)
                     .setTitle(R.string.settings_email_reminder)
                     .setMessage(sent.isSuccessful()
                             ? activity.getString(R.string.settings_email_verify_sent, user.getEmail())
@@ -412,7 +412,7 @@ public class SettingsScreen {
     }
 
     private void confirmRestore(Uri uri) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.settings_restore)
                 .setMessage(R.string.settings_restore_message)
                 .setNegativeButton(R.string.action_cancel, null)

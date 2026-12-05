@@ -10,7 +10,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -24,6 +23,8 @@ import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.settings.AppSettings;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.YearMonth;
 import java.util.HashMap;
@@ -108,7 +109,7 @@ public class BudgetScreen {
     }
 
     private void confirmDelete(BudgetProgress progress) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.budget_delete_title)
                 .setMessage(activity.getString(R.string.budget_delete_message,
                         BudgetAdapter.nameOf(activity, progress)))

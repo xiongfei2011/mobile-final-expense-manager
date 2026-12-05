@@ -62,7 +62,7 @@
             android:layout_marginStart="@dimen/space_extra_small"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/chat_send"
-            android:src="@android:drawable/ic_menu_send"
+            android:src="@drawable/ic_send"
             app:tint="?attr/colorPrimary" />
     </LinearLayout>
 </LinearLayout>

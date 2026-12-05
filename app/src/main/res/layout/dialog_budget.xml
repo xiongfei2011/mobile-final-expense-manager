@@ -16,9 +16,10 @@
         android:textSize="@dimen/text_caption" />
 
     <Spinner
+        style="@style/Widget.ExpenseManager.Spinner"
         android:id="@+id/spinnerBudgetCategory"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/touch_target_min" />
+        android:layout_height="wrap_content" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/layoutBudgetLimit"

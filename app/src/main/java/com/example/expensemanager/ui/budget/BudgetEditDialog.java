@@ -23,6 +23,7 @@ import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -98,7 +99,7 @@ public class BudgetEditDialog extends DialogFragment {
             selectedCategoryId = categoryIds.get(index);
         });
 
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(args.containsKey(ARG_ID) ? R.string.budget_edit : R.string.budget_add)
                 .setView(view)
                 .setPositiveButton(R.string.action_save, null)

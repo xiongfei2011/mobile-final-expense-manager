@@ -43,11 +43,14 @@ import com.example.expensemanager.data.model.TransactionWithDetails;
 import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.budget.BudgetNotifier;
+import com.example.expensemanager.ui.common.ListSheet;
 import com.example.expensemanager.ui.category.CategoryViewModel;
+import com.example.expensemanager.ui.common.SafeArea;
 import com.example.expensemanager.ui.tag.TagManagementBottomSheet;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -140,7 +143,9 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_add_transaction);
+        SafeArea.setContentView(this, R.layout.activity_add_transaction, R.id.addTransactionRoot);
+        MaterialToolbar toolbar = findViewById(R.id.toolbarTransaction);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         categoryViewModel = new ViewModelProvider(this).get(CategoryViewModel.class);
@@ -157,7 +162,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         }
         editingId = getIntent().getStringExtra(EXTRA_TRANSACTION_ID);
         if (editingId != null) {
-            setTitle(R.string.tx_edit_title);
+            toolbar.setTitle(R.string.tx_edit_title);
         }
 
         MaterialButtonToggleGroup toggleType = findViewById(R.id.toggleTransactionType);
@@ -354,18 +359,15 @@ public class AddEditTransactionActivity extends AppCompatActivity {
 
     private void chooseReceipt() {
         String[] sources = {getString(R.string.tx_scan_camera), getString(R.string.tx_scan_gallery)};
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.tx_scan_receipt)
-                .setItems(sources, (dialog, which) -> {
-                    if (which == 0) {
-                        takeReceiptPhoto();
-                    } else {
-                        pickReceipt.launch(new PickVisualMediaRequest.Builder()
-                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                                .build());
-                    }
-                })
-                .show();
+        ListSheet.menu(this, getString(R.string.tx_scan_receipt), sources, which -> {
+            if (which == 0) {
+                takeReceiptPhoto();
+            } else {
+                pickReceipt.launch(new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build());
+            }
+        });
     }
 
     private void takeReceiptPhoto() {

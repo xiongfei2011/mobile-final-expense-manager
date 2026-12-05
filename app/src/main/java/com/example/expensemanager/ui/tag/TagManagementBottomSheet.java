@@ -9,13 +9,13 @@ import android.widget.EditText;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.TagEntity;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -116,7 +116,7 @@ public class TagManagementBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void confirmDeleteTag(TagEntity tag) {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.tag_delete_title, tag.name))
                 .setMessage(R.string.tag_delete_message)
                 .setPositiveButton(R.string.tag_delete_action, (d, w) -> {

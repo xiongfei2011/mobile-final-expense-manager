@@ -12,7 +12,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -27,9 +26,12 @@ import com.example.expensemanager.data.shared.SharedBudgetRepository;
 import com.example.expensemanager.data.shared.SharedExpense;
 import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.common.FormDialog;
+import com.example.expensemanager.ui.common.ListSheet;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.util.DateRanges;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -119,32 +121,30 @@ public class SharedBudgetScreen {
         askForNotifications();
         String[] choices = {activity.getString(R.string.shared_budget_create),
                 activity.getString(R.string.shared_budget_join)};
-        new AlertDialog.Builder(activity)
-                .setItems(choices, (dialog, which) -> {
-                    if (which == 0) {
-                        showForm(R.string.shared_budget_create, R.string.shared_budget_name_hint,
-                                R.string.shared_budget_name_required, null, R.string.shared_budget_limit_hint, 0,
-                                false, form -> repository.create(form.name, form.amount, done(code -> {
-                                    toast(R.string.shared_budget_created);
-                                    invite(form.name, code);
-                                })));
-                    } else {
-                        showForm(R.string.shared_budget_join, R.string.shared_budget_code_hint,
-                                R.string.shared_budget_code_required, null, 0, 0, false,
-                                form -> repository.join(form.name, new RepositoryCallback<Void>() {
-                                    @Override
-                                    public void onSuccess(Void result) {
-                                        toast(R.string.shared_budget_joined);
-                                    }
+        ListSheet.menu(activity, null, choices, which -> {
+            if (which == 0) {
+                showForm(R.string.shared_budget_create, R.string.shared_budget_name_hint,
+                        R.string.shared_budget_name_required, null, R.string.shared_budget_limit_hint, 0,
+                        false, form -> repository.create(form.name, form.amount, done(code -> {
+                            toast(R.string.shared_budget_created);
+                            invite(form.name, code);
+                        })));
+            } else {
+                showForm(R.string.shared_budget_join, R.string.shared_budget_code_hint,
+                        R.string.shared_budget_code_required, null, 0, 0, false,
+                        form -> repository.join(form.name, new RepositoryCallback<Void>() {
+                            @Override
+                            public void onSuccess(Void result) {
+                                toast(R.string.shared_budget_joined);
+                            }
 
-                                    @Override
-                                    public void onError(Exception error) {
-                                        toast(R.string.shared_budget_join_failed);
-                                    }
-                                }));
-                    }
-                })
-                .show();
+                            @Override
+                            public void onError(Exception error) {
+                                toast(R.string.shared_budget_join_failed);
+                            }
+                        }));
+            }
+        });
     }
 
     private void showActions(BudgetProgress card) {
@@ -163,67 +163,52 @@ public class SharedBudgetScreen {
         for (int i = 0; i < labels.length; i++) {
             labels[i] = activity.getString(actions.get(i));
         }
-        new AlertDialog.Builder(activity)
-                .setTitle(budget.name)
-                .setItems(labels, (dialog, which) -> {
-                    int action = actions.get(which);
-                    if (action == R.string.shared_budget_action_add_expense) {
-                        showForm(R.string.shared_budget_action_add_expense, 0, 0, null,
-                                R.string.shared_budget_amount_hint, 0, true,
-                                form -> repository.addExpense(budget, form.amount,
-                                        form.note.isEmpty() ? null : form.note,
-                                        done(ignored -> toast(R.string.shared_budget_expense_added))));
-                    } else if (action == R.string.shared_budget_action_expenses) {
-                        showExpenses(budget, owner);
-                    } else if (action == R.string.shared_budget_action_members) {
-                        showMembers(budget);
-                    } else if (action == R.string.shared_budget_action_invite) {
-                        invite(budget.name, budget.id);
-                    } else {
-                        showForm(R.string.shared_budget_action_edit, R.string.shared_budget_name_hint,
-                                R.string.shared_budget_name_required, budget.name,
-                                R.string.shared_budget_limit_hint, budget.limitAmount, false,
-                                form -> repository.update(budget, form.name, form.amount,
-                                        done(ignored -> toast(R.string.shared_budget_done))));
-                    }
-                })
-                .show();
+        ListSheet.menu(activity, budget.name, labels, which -> {
+            int action = actions.get(which);
+            if (action == R.string.shared_budget_action_add_expense) {
+                showForm(R.string.shared_budget_action_add_expense, 0, 0, null,
+                        R.string.shared_budget_amount_hint, 0, true,
+                        form -> repository.addExpense(budget, form.amount,
+                                form.note.isEmpty() ? null : form.note,
+                                done(ignored -> toast(R.string.shared_budget_expense_added))));
+            } else if (action == R.string.shared_budget_action_expenses) {
+                showExpenses(budget, owner);
+            } else if (action == R.string.shared_budget_action_members) {
+                showMembers(budget);
+            } else if (action == R.string.shared_budget_action_invite) {
+                invite(budget.name, budget.id);
+            } else {
+                showForm(R.string.shared_budget_action_edit, R.string.shared_budget_name_hint,
+                        R.string.shared_budget_name_required, budget.name,
+                        R.string.shared_budget_limit_hint, budget.limitAmount, false,
+                        form -> repository.update(budget, form.name, form.amount,
+                                done(ignored -> toast(R.string.shared_budget_done))));
+            }
+        });
     }
 
     private void showExpenses(SharedBudget budget, boolean owner) {
         repository.getExpenses(budget, done(expenses -> {
-            if (expenses.isEmpty()) {
-                new AlertDialog.Builder(activity)
-                        .setTitle(budget.name)
-                        .setMessage(R.string.shared_budget_no_expenses)
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show();
-                return;
-            }
             String me = SharedBudgetRepository.currentUid();
-            String[] lines = new String[expenses.size()];
-            for (int i = 0; i < lines.length; i++) {
-                SharedExpense expense = expenses.get(i);
-                String line = activity.getString(R.string.shared_budget_expense_line,
-                        Instant.ofEpochMilli(expense.date).atZone(DateRanges.ZONE).format(DateRanges.DAY),
-                        expense.byName, MoneyUtils.formatVND(expense.amountVnd));
-                lines[i] = expense.note == null ? line : line + "\n" + expense.note;
+            List<ListSheet.Row> rows = new ArrayList<>();
+            for (SharedExpense expense : expenses) {
+                String day = Instant.ofEpochMilli(expense.date).atZone(DateRanges.ZONE).format(DateRanges.DAY);
+                rows.add(new ListSheet.Row(expense.byName,
+                        expense.note == null ? day : day + " · " + expense.note,
+                        MoneyUtils.formatVND(expense.amountVnd), R.color.expense));
             }
-            new AlertDialog.Builder(activity)
-                    .setTitle(budget.name)
-                    .setItems(lines, (dialog, which) -> {
+            ListSheet.show(activity, budget.name, activity.getString(R.string.list_delete_hint),
+                    activity.getString(R.string.shared_budget_no_expenses), rows, which -> {
                         SharedExpense expense = expenses.get(which);
                         if (owner || expense.byUid.equals(me)) {
                             confirmDeleteExpense(budget, expense);
                         }
-                    })
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+                    });
         }));
     }
 
     private void confirmDeleteExpense(SharedBudget budget, SharedExpense expense) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setMessage(activity.getString(R.string.shared_budget_expense_delete,
                         MoneyUtils.formatVND(expense.amountVnd)))
                 .setPositiveButton(R.string.action_delete, (dialog, which) ->
@@ -233,20 +218,13 @@ public class SharedBudgetScreen {
     }
 
     private void showMembers(SharedBudget budget) {
-        StringBuilder names = new StringBuilder();
+        List<ListSheet.Row> rows = new ArrayList<>();
         for (Map.Entry<String, String> member : budget.memberNames.entrySet()) {
-            if (names.length() > 0) {
-                names.append('\n');
-            }
-            names.append(budget.isOwner(member.getKey())
+            rows.add(new ListSheet.Row(budget.isOwner(member.getKey())
                     ? activity.getString(R.string.shared_budget_owner_suffix, member.getValue())
-                    : member.getValue());
+                    : member.getValue(), null, null, 0));
         }
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.shared_budget_action_members)
-                .setMessage(names)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        ListSheet.show(activity, activity.getString(R.string.shared_budget_action_members), null, "", rows, null);
     }
 
     private void invite(String name, String code) {
@@ -262,7 +240,7 @@ public class SharedBudgetScreen {
             return;
         }
         boolean owner = budget.isOwner(String.valueOf(SharedBudgetRepository.currentUid()));
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(owner ? R.string.shared_budget_delete_title : R.string.shared_budget_leave_title)
                 .setMessage(activity.getString(owner ? R.string.shared_budget_delete_message
                         : R.string.shared_budget_leave_message, budget.name))
