@@ -43,6 +43,11 @@ public class ReportRepository {
         return db.reportDao().observeRows(LocalUser.ID, from, to);
     }
 
+    /** Transactions dated in [from, to), oldest first. Blocks: call it off the main thread. */
+    public List<ReportRow> getRows(long from, long to) {
+        return db.reportDao().getRows(LocalUser.ID, from, to);
+    }
+
     /** Every transaction, oldest first. Blocks: call it off the main thread. */
     public List<ReportRow> getAllRows() {
         return db.reportDao().getRows(LocalUser.ID, Long.MIN_VALUE, Long.MAX_VALUE);

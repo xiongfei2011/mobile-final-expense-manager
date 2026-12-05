@@ -662,6 +662,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             @Override
             public void onSuccess(TransactionEntity result) {
                 BudgetNotifier.checkAfterSave(AddEditTransactionActivity.this, result);
+                UnusualExpense.checkAfterSave(AddEditTransactionActivity.this, result);
                 Toast.makeText(AddEditTransactionActivity.this, R.string.tx_saved, Toast.LENGTH_SHORT).show();
                 finish();
             }

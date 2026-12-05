@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -155,35 +156,22 @@ public final class MonthReport {
     }
 
     /**
-     * The month as CSV that Excel opens with Vietnamese intact (UTF-8 with BOM).
+     * The month as rows for the Excel file: the header, then date, type, category, amount (VND) and note.
      * The labels come from string resources so the file follows the app language.
      */
-    public String toCsv(String header, String incomeWord, String expenseWord) {
-        return toCsv(exported, header, incomeWord, expenseWord);
+    public List<List<Object>> toTable(String header, String incomeWord, String expenseWord) {
+        return toTable(exported, header, incomeWord, expenseWord);
     }
 
-    /** Any list of rows in the same CSV layout, for the export of every transaction. */
-    static String toCsv(List<ReportRow> rows, String header, String incomeWord, String expenseWord) {
-        StringBuilder csv = new StringBuilder().append(BOM).append(header).append("\r\n");
+    /** Any list of rows in the same layout, for the export of every transaction. */
+    static List<List<Object>> toTable(List<ReportRow> rows, String header, String incomeWord, String expenseWord) {
+        List<List<Object>> table = new ArrayList<>();
+        table.add(Arrays.asList((Object[]) header.split(",")));
         for (ReportRow row : rows) {
-            csv.append(DateRanges.DAY.format(Instant.ofEpochMilli(row.date))).append(',')
-                    .append(TransactionType.EXPENSE.equals(row.type) ? expenseWord : incomeWord).append(',')
-                    .append(csvField(row.categoryName)).append(',')
-                    .append(row.amountVnd).append(',')
-                    .append(csvField(row.note == null ? "" : row.note)).append("\r\n");
+            table.add(Arrays.asList(DateRanges.DAY.format(Instant.ofEpochMilli(row.date)),
+                    TransactionType.EXPENSE.equals(row.type) ? expenseWord : incomeWord,
+                    row.categoryName, row.amountVnd, row.note == null ? "" : row.note));
         }
-        return csv.toString();
-    }
-
-    /** Excel only reads the file as UTF-8 when it starts with this mark. */
-    static final char BOM = (char) 0xFEFF;
-
-    static String csvField(String text) {
-        // A note starting with = + - @ would run as a formula when the file is opened in Excel.
-        String safe = !text.isEmpty() && "=+-@".indexOf(text.charAt(0)) >= 0 ? "'" + text : text;
-        if (safe.contains(",") || safe.contains("\"") || safe.contains("\n") || safe.contains("\r")) {
-            return '"' + safe.replace("\"", "\"\"") + '"';
-        }
-        return safe;
+        return table;
     }
 }

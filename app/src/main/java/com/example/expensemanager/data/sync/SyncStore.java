@@ -81,6 +81,21 @@ public final class SyncStore {
         });
     }
 
+    /**
+     * Deletes everything the user recorded on this phone, children first; the default categories every
+     * install creates stay. Used when the data belongs to an account that is no longer signed in.
+     */
+    public void deleteUserData() {
+        db.runInTransaction(() -> {
+            SupportSQLiteDatabase writable = db.getOpenHelper().getWritableDatabase();
+            writable.delete("transaction_tags", null, null);
+            for (int i = TABLES.size() - 1; i >= 0; i--) {
+                String table = TABLES.get(i);
+                writable.delete(table, "categories".equals(table) ? "userId IS NOT NULL" : null, null);
+            }
+        });
+    }
+
     private List<Map<String, Object>> read(String table, long since) {
         String onlyOwn = "categories".equals(table) ? " AND userId IS NOT NULL" : "";
         List<Map<String, Object>> rows = new ArrayList<>();

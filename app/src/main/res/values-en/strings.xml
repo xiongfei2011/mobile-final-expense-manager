@@ -122,7 +122,7 @@
     <string name="report_insight_no_income">No income recorded this month, so the savings rate cannot be worked out yet.</string>
     <string name="report_by_month">Income and spending, last 6 months</string>
     <string name="report_month_short">%1$d/%2$02d</string>
-    <string name="report_export_csv">Export CSV</string>
+    <string name="report_export_csv">Export Excel</string>
     <string name="report_export_pdf">Export PDF</string>
     <string name="report_share">Send report</string>
     <string name="report_export_failed">Could not export the report</string>
@@ -205,7 +205,15 @@
     <string name="settings_account_signed_in">Signed in: %1$s</string>
     <string name="settings_sign_in">Sign in</string>
     <string name="settings_sign_out">Sign out</string>
-    <string name="settings_signed_out">Signed out. The data on this phone is still here.</string>
+    <string name="settings_signed_out">Signed out. Your data is saved in your account and comes back when you sign in.</string>
+    <string name="settings_sign_out_unsynced_title">Could not sync</string>
+    <string name="settings_sign_out_unsynced">There is no connection, so new data is not uploaded yet. If you sign out anyway, it stays on this phone and goes up when this account signs in again; if another account signs in first, what was not uploaded is deleted.</string>
+    <string name="monthly_report_channel">Monthly report</string>
+    <string name="monthly_report_title">Report for %1$d/%2$d</string>
+    <string name="monthly_report_summary">Income %1$s, spending %2$s</string>
+    <string name="unusual_expense_channel">Unusual spending</string>
+    <string name="unusual_expense_title">Unusually large expense</string>
+    <string name="unusual_expense_text">%1$s on %2$s: %3$d× your usual spending (%4$s).</string>
     <string name="settings_sync">Sync now</string>
     <string name="settings_syncing">Syncing…</string>
     <string name="settings_sync_never">Never synced. Your data will be copied to your account to use on other phones.</string>
@@ -260,7 +268,7 @@
     <string name="settings_app_lock_confirm">Verify to change the app lock</string>
     <string name="settings_data">Data</string>
     <string name="settings_data_hint">Back up to a file and send it to Drive, email… to move to another phone or restore after reinstalling.</string>
-    <string name="settings_export_all">Export all transactions to Excel (CSV)</string>
+    <string name="settings_export_all">Export all transactions to Excel</string>
     <string name="settings_backup">Back up data</string>
     <string name="settings_backup_failed">Could not back up the data</string>
     <string name="settings_restore">Restore from a backup file</string>

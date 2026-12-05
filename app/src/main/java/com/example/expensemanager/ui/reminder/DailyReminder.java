@@ -9,6 +9,7 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
@@ -16,19 +17,25 @@ import com.example.expensemanager.data.model.DebtProgress;
 import com.example.expensemanager.data.model.ReminderWithCategory;
 import com.example.expensemanager.data.repository.DebtRepository;
 import com.example.expensemanager.data.repository.ReminderRepository;
+import com.example.expensemanager.data.repository.ReportRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.ui.navigation.Screen;
+import com.example.expensemanager.ui.report.MonthReport;
+import com.example.expensemanager.ui.report.ReportInsights;
+import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.DateRanges;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Once a day at about 8:00: one notification for debts and one for payment reminders that are due
- * within {@link #DAYS_AHEAD} days or already late.
+ * within {@link #DAYS_AHEAD} days or already late; on the first check of a month, last month's report.
  */
 public class DailyReminder extends BroadcastReceiver {
     static final int DAYS_AHEAD = 3;
@@ -36,6 +43,10 @@ public class DailyReminder extends BroadcastReceiver {
     private static final String PAYMENT_CHANNEL = "payment_reminders";
     private static final int DEBT_NOTIFICATION = 3001;
     private static final int PAYMENT_NOTIFICATION = 3002;
+    private static final String REPORT_CHANNEL = "monthly_report";
+    private static final int REPORT_NOTIFICATION = 3003;
+    private static final String PREFS = "daily_reminder";
+    private static final String KEY_REPORTED_MONTH = "reported_month";
 
     /** Called on every app start and after each check; the same PendingIntent replaces the alarm set last time. */
     public static void schedule(Context context) {
@@ -57,7 +68,20 @@ public class DailyReminder extends BroadcastReceiver {
         Context app = context.getApplicationContext();
         schedule(app);
         LocalDate today = LocalDate.now(DateRanges.ZONE);
-        // Both callbacks run in order on the main thread, so the second one finishes the broadcast.
+        AtomicInteger left = new AtomicInteger(2); // the reminders chain and the monthly report
+        Runnable done = () -> {
+            if (left.decrementAndGet() == 0) {
+                pending.finish();
+            }
+        };
+        AppExecutors.getInstance().io().execute(() -> {
+            try {
+                notifyMonthlyReport(app, today);
+            } finally {
+                done.run();
+            }
+        });
+        // Both callbacks run in order on the main thread, so the second one ends this chain.
         DebtRepository.getInstance(app).getAll(new RepositoryCallback<List<DebtProgress>>() {
             @Override
             public void onSuccess(List<DebtProgress> debts) {
@@ -72,12 +96,12 @@ public class DailyReminder extends BroadcastReceiver {
             @Override
             public void onSuccess(List<ReminderWithCategory> reminders) {
                 notifyPayments(app, reminders, today);
-                pending.finish();
+                done.run();
             }
 
             @Override
             public void onError(Exception error) {
-                pending.finish();
+                done.run();
             }
         });
     }
@@ -92,7 +116,7 @@ public class DailyReminder extends BroadcastReceiver {
             }
         }
         post(context, lines, DEBT_CHANNEL, R.string.debt_channel_name, DEBT_NOTIFICATION,
-                R.string.debt_reminder_title, R.drawable.ic_debt, Screen.DEBT);
+                context.getString(R.string.debt_reminder_title, lines.size()), R.drawable.ic_debt, Screen.DEBT);
         return lines.size();
     }
 
@@ -105,12 +129,40 @@ public class DailyReminder extends BroadcastReceiver {
             }
         }
         post(context, lines, PAYMENT_CHANNEL, R.string.reminder_channel_name, PAYMENT_NOTIFICATION,
-                R.string.reminder_notification_title, R.drawable.ic_reminder, Screen.REMINDER);
+                context.getString(R.string.reminder_notification_title, lines.size()), R.drawable.ic_reminder,
+                Screen.REMINDER);
         return lines.size();
     }
 
-    private static void post(Context context, List<String> lines, String channel, int channelName, int id,
-                             int title, int icon, Screen screen) {
+    /**
+     * Last month's totals and insights, once per month: the first check after the month ends sends
+     * it, even if the phone was off on the 1st. Blocks: call it off the main thread.
+     */
+    static void notifyMonthlyReport(Context context, LocalDate today) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        YearMonth last = YearMonth.from(today).minusMonths(1);
+        if (last.toString().equals(prefs.getString(KEY_REPORTED_MONTH, null))) {
+            return;
+        }
+        long from = DateRanges.month(last.minusMonths(ReportRepository.COMPARED_MONTHS - 1)).from;
+        MonthReport report = new MonthReport(last,
+                ReportRepository.getInstance(context).getRows(from, DateRanges.month(last).to));
+        prefs.edit().putString(KEY_REPORTED_MONTH, last.toString()).apply();
+        if (report.isEmpty()) {
+            return;
+        }
+        List<String> lines = new ArrayList<>();
+        lines.add(context.getString(R.string.monthly_report_summary,
+                MoneyUtils.formatVND(report.income), MoneyUtils.formatVND(report.expense)));
+        lines.addAll(ReportInsights.describe(context, report));
+        post(context, lines, REPORT_CHANNEL, R.string.monthly_report_channel, REPORT_NOTIFICATION,
+                context.getString(R.string.monthly_report_title, last.getMonthValue(), last.getYear()),
+                R.drawable.ic_report, Screen.REPORT);
+    }
+
+    /** One notification that opens {@code screen}; nothing when {@code lines} is empty or notifications are off. */
+    public static void post(Context context, List<String> lines, String channel, int channelName, int id,
+                            String title, int icon, Screen screen) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         // False when the user denied the permission or turned the app's notifications off.
         if (lines.isEmpty() || !manager.areNotificationsEnabled()) {
@@ -125,7 +177,7 @@ public class DailyReminder extends BroadcastReceiver {
         lines.forEach(style::addLine);
         Notification notification = new Notification.Builder(context, channel)
                 .setSmallIcon(icon)
-                .setContentTitle(context.getString(title, lines.size()))
+                .setContentTitle(title)
                 .setContentText(lines.get(0))
                 .setStyle(style)
                 // A request code per screen, so the two notifications do not share one PendingIntent.
@@ -133,7 +185,7 @@ public class DailyReminder extends BroadcastReceiver {
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
                 .build();
-        // One id each, so today's list replaces yesterday's.
+        // One id each, so a new list replaces the last one.
         manager.notify(id, notification);
     }
 }

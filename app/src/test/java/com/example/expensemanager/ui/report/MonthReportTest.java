@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 public class MonthReportTest {
     private static final YearMonth NOVEMBER = YearMonth.of(2026, 11);
@@ -82,28 +83,26 @@ public class MonthReportTest {
     }
 
     @Test
-    public void csvQuotesSpecialCharactersAndDisarmsFormulas() {
+    public void tableKeepsAmountsAsNumbersAndNotesAsText() {
         ReportRow lunch = row(TransactionType.EXPENSE, "Ăn uống", 120_000, NOV_15, false);
-        lunch.note = "Bún, chả \"ngon\"";
-        ReportRow formula = row(TransactionType.INCOME, "Lương", 5_000_000, NOV_15, false);
-        formula.note = "=HYPERLINK(\"x\")";
-        String csv = new MonthReport(NOVEMBER, Arrays.asList(lunch, formula)).toCsv("Ngày,Loại", "Thu", "Chi");
+        lunch.note = "Bún, chả";
+        ReportRow salary = row(TransactionType.INCOME, "Lương", 5_000_000, NOV_15, false);
+        List<List<Object>> table = new MonthReport(NOVEMBER, Arrays.asList(lunch, salary))
+                .toTable("Ngày,Loại,Danh mục,Số tiền,Ghi chú", "Thu", "Chi");
 
-        String[] lines = csv.split("\r\n");
-        assertEquals(MonthReport.BOM + "Ngày,Loại", lines[0]);
-        assertEquals("15/11/2026,Chi,Ăn uống,120000,\"Bún, chả \"\"ngon\"\"\"", lines[1]);
-        assertEquals("15/11/2026,Thu,Lương,5000000,\"'=HYPERLINK(\"\"x\"\")\"", lines[2]);
+        assertEquals(Arrays.asList("Ngày", "Loại", "Danh mục", "Số tiền", "Ghi chú"), table.get(0));
+        assertEquals(Arrays.asList("15/11/2026", "Chi", "Ăn uống", 120_000L, "Bún, chả"), table.get(1));
+        assertEquals(Arrays.asList("15/11/2026", "Thu", "Lương", 5_000_000L, ""), table.get(2));
     }
 
     @Test
-    public void csvOfEveryTransactionKeepsAllMonths() {
-        String csv = MonthReport.toCsv(Arrays.asList(
+    public void tableOfEveryTransactionKeepsAllMonths() {
+        List<List<Object>> table = MonthReport.toTable(Arrays.asList(
                 row(TransactionType.EXPENSE, "Ăn uống", 999_000, MAY_10, false),
                 row(TransactionType.INCOME, "Lương", 10_000_000, NOV_15, false)), "Ngày,Loại", "Thu", "Chi");
-        String[] lines = csv.split("\r\n");
-        assertEquals(3, lines.length);
-        assertTrue(lines[1].startsWith("10/05/2026,Chi,"));
-        assertTrue(lines[2].startsWith("15/11/2026,Thu,"));
+        assertEquals(3, table.size());
+        assertEquals("10/05/2026", table.get(1).get(0));
+        assertEquals("15/11/2026", table.get(2).get(0));
     }
 
     @Test

@@ -28,14 +28,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Writes a month, or every transaction, as CSV or PDF and hands it to the share sheet. */
+/** Writes a month, or every transaction, as Excel (.xlsx) or PDF and hands it to the share sheet. */
 public final class ReportExporter {
     private ReportExporter() {
     }
@@ -45,33 +44,31 @@ public final class ReportExporter {
         Context app = activity.getApplicationContext();
         String title = app.getString(R.string.report_title, report.month.getMonthValue(), report.month.getYear());
         String name = app.getString(R.string.report_file_name, report.month.getYear(), report.month.getMonthValue())
-                + (pdf ? ".pdf" : ".csv");
-        writeAndShare(activity, name, pdf ? "application/pdf" : "text/csv", title, out -> {
+                + (pdf ? ".pdf" : ".xlsx");
+        writeAndShare(activity, name, pdf ? "application/pdf" : XlsxWriter.MIME, title, out -> {
             if (pdf) {
                 writePdf(app, report, title, displayCurrency, rate, out);
             } else {
-                out.write(report.toCsv(app.getString(R.string.report_csv_header),
-                                app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense))
-                        .getBytes(StandardCharsets.UTF_8));
+                XlsxWriter.write(out, report.toTable(app.getString(R.string.report_csv_header),
+                        app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense)));
             }
         });
     }
 
-    /** Every transaction ever recorded, as one CSV for Excel. Hidden ones are left out, like the monthly file. */
+    /** Every transaction ever recorded, as one Excel file. Hidden ones are left out, like the monthly file. */
     public static void shareAll(AppCompatActivity activity) {
         Context app = activity.getApplicationContext();
         String title = app.getString(R.string.report_all_title);
-        String name = app.getString(R.string.report_all_file_name, LocalDate.now(DateRanges.ZONE).toString()) + ".csv";
-        writeAndShare(activity, name, "text/csv", title, out -> {
+        String name = app.getString(R.string.report_all_file_name, LocalDate.now(DateRanges.ZONE).toString()) + ".xlsx";
+        writeAndShare(activity, name, XlsxWriter.MIME, title, out -> {
             List<ReportRow> shown = new ArrayList<>();
             for (ReportRow row : ReportRepository.getInstance(app).getAllRows()) {
                 if (!row.isHidden) {
                     shown.add(row);
                 }
             }
-            out.write(MonthReport.toCsv(shown, app.getString(R.string.report_csv_header),
-                            app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense))
-                    .getBytes(StandardCharsets.UTF_8));
+            XlsxWriter.write(out, MonthReport.toTable(shown, app.getString(R.string.report_csv_header),
+                    app.getString(R.string.dashboard_income), app.getString(R.string.dashboard_expense)));
         });
     }
 

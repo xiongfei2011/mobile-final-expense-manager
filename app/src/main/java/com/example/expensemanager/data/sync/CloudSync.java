@@ -45,6 +45,8 @@ public final class CloudSync {
     /** Set by the server on every write, so pulls do not depend on the phones' clocks. */
     static final String SYNCED_AT = "syncedAt";
     private static final String PREFS = "sync";
+    /** The account whose data is in the local database; unset while nobody has synced it. */
+    private static final String OWNER = "owner";
     private static final int BATCH_LIMIT = 500; // Firestore's maximum writes per batch
     private static final long TIMEOUT_SECONDS = 60;
     /**
@@ -100,6 +102,33 @@ public final class CloudSync {
                 });
     }
 
+    /**
+     * Uploads what is left, then empties the phone so the next account to sign in starts clean;
+     * only then signs out. On error nothing is deleted and the user is still signed in.
+     */
+    public static void signOut(Context context, RepositoryCallback<Void> callback) {
+        Context app = context.getApplicationContext();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        AppExecutors executors = AppExecutors.getInstance();
+        if (user == null) {
+            callback.onSuccess(null);
+            return;
+        }
+        EXECUTOR.execute(() -> {
+            try {
+                run(app, user.getUid());
+                forgetLocalData(app);
+                executors.main().execute(() -> {
+                    FirebaseAuth.getInstance().signOut();
+                    callback.onSuccess(null);
+                });
+            } catch (Exception error) {
+                Log.w(TAG, "Sync before sign-out failed", error);
+                executors.main().execute(() -> callback.onError(error));
+            }
+        });
+    }
+
     /** When the signed-in user last finished a sync on this phone, or 0. */
     public static long lastSyncedAt(Context context, String uid) {
         return prefs(context).getLong("last_" + uid, 0);
@@ -111,6 +140,13 @@ public final class CloudSync {
         SyncStore store = new SyncStore(AppDatabase.getInstance(context));
         FirebaseFirestore firestore = FirebaseFirestore.getInstance();
         DocumentReference home = firestore.collection("users").document(uid);
+        String owner = prefs.getString(OWNER, null);
+        if (owner != null && !owner.equals(uid)) {
+            // Another account's data (it signed out offline): never upload it into this account.
+            forgetLocalData(context);
+        }
+        // Data saved before any account signed in goes up with the first one.
+        prefs.edit().putString(OWNER, uid).apply();
 
         int pulled = 0;
         for (String table : SyncStore.TABLES) {
@@ -156,6 +192,19 @@ public final class CloudSync {
                 .putLong("last_" + uid, System.currentTimeMillis())
                 .apply();
         return pulled;
+    }
+
+    /** Empties the local database and every sync mark, so the next pull starts from the beginning. */
+    private static void forgetLocalData(Context context) {
+        new SyncStore(AppDatabase.getInstance(context)).deleteUserData();
+        SharedPreferences prefs = prefs(context);
+        SharedPreferences.Editor editor = prefs.edit().remove(OWNER);
+        for (String key : prefs.getAll().keySet()) {
+            if (key.startsWith("pull_") || key.startsWith("push_")) {
+                editor.remove(key);
+            }
+        }
+        editor.apply();
     }
 
     // A timeout, because an offline commit would otherwise wait for the network forever.

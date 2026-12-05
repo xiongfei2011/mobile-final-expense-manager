@@ -258,8 +258,29 @@ public class SettingsScreen {
                 email != null && !email.isEmpty() ? email : user.getPhoneNumber()));
         action.setText(R.string.settings_sign_out);
         action.setOnClickListener(v -> {
-            FirebaseAuth.getInstance().signOut();
-            Toast.makeText(activity, R.string.settings_signed_out, Toast.LENGTH_SHORT).show();
+            action.setEnabled(false);
+            CloudSync.signOut(activity, new RepositoryCallback<Void>() {
+                @Override
+                public void onSuccess(Void unused) {
+                    action.setEnabled(true);
+                    Toast.makeText(activity, R.string.settings_signed_out, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onError(Exception error) {
+                    action.setEnabled(true);
+                    // Offline: the data stays here and is kept out of any other account until this one returns.
+                    new AlertDialog.Builder(activity)
+                            .setTitle(R.string.settings_sign_out_unsynced_title)
+                            .setMessage(R.string.settings_sign_out_unsynced)
+                            .setPositiveButton(R.string.settings_sign_out, (d, w) -> {
+                                FirebaseAuth.getInstance().signOut();
+                                Toast.makeText(activity, R.string.settings_signed_out, Toast.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton(R.string.action_cancel, null)
+                            .show();
+                }
+            });
         });
     }
 

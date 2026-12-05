@@ -122,7 +122,7 @@
     <string name="report_insight_no_income">Tháng này chưa ghi khoản thu nào nên chưa tính được tỷ lệ để dành.</string>
     <string name="report_by_month">Thu chi 6 tháng gần nhất</string>
     <string name="report_month_short">%1$d/%2$02d</string>
-    <string name="report_export_csv">Xuất CSV</string>
+    <string name="report_export_csv">Xuất Excel</string>
     <string name="report_export_pdf">Xuất PDF</string>
     <string name="report_share">Gửi báo cáo</string>
     <string name="report_export_failed">Không xuất được báo cáo</string>
@@ -205,7 +205,15 @@
     <string name="settings_account_signed_in">Đã đăng nhập: %1$s</string>
     <string name="settings_sign_in">Đăng nhập</string>
     <string name="settings_sign_out">Đăng xuất</string>
-    <string name="settings_signed_out">Đã đăng xuất. Dữ liệu trên máy vẫn còn nguyên.</string>
+    <string name="settings_signed_out">Đã đăng xuất. Dữ liệu đã lưu trong tài khoản và sẽ về lại khi bạn đăng nhập.</string>
+    <string name="settings_sign_out_unsynced_title">Chưa đồng bộ được</string>
+    <string name="settings_sign_out_unsynced">Không có mạng nên dữ liệu mới chưa được tải lên. Nếu vẫn đăng xuất, dữ liệu ở lại trên máy và tự tải lên khi tài khoản này đăng nhập lại; nếu tài khoản khác đăng nhập trước, phần chưa tải lên sẽ bị xóa.</string>
+    <string name="monthly_report_channel">Báo cáo hằng tháng</string>
+    <string name="monthly_report_title">Báo cáo tháng %1$d/%2$d</string>
+    <string name="monthly_report_summary">Thu %1$s, chi %2$s</string>
+    <string name="unusual_expense_channel">Khoản chi bất thường</string>
+    <string name="unusual_expense_title">Khoản chi lớn bất thường</string>
+    <string name="unusual_expense_text">%1$s cho %2$s, gấp %3$d lần mức thường chi (%4$s).</string>
     <string name="settings_sync">Đồng bộ ngay</string>
     <string name="settings_syncing">Đang đồng bộ…</string>
     <string name="settings_sync_never">Chưa đồng bộ lần nào. Dữ liệu sẽ được sao lên tài khoản để dùng trên máy khác.</string>
@@ -260,7 +268,7 @@
     <string name="settings_app_lock_confirm">Xác thực để thay đổi khóa ứng dụng</string>
     <string name="settings_data">Dữ liệu</string>
     <string name="settings_data_hint">Sao lưu ra một file rồi gửi lên Drive, mail… để chuyển sang máy khác hoặc lấy lại khi cài lại ứng dụng.</string>
-    <string name="settings_export_all">Xuất toàn bộ giao dịch ra Excel (CSV)</string>
+    <string name="settings_export_all">Xuất toàn bộ giao dịch ra Excel</string>
     <string name="settings_backup">Sao lưu dữ liệu</string>
     <string name="settings_backup_failed">Không sao lưu được dữ liệu</string>
     <string name="settings_restore">Khôi phục từ file sao lưu</string>

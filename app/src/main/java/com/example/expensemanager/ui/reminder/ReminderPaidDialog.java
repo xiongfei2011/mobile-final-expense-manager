@@ -19,6 +19,7 @@ import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.repository.ReminderRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.budget.BudgetNotifier;
+import com.example.expensemanager.ui.transaction.UnusualExpense;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -78,6 +79,7 @@ public class ReminderPaidDialog extends DialogFragment {
                             Toast.makeText(app, R.string.reminder_paid, Toast.LENGTH_SHORT).show();
                             // It is a real expense, so it may push a budget past 80% or 100%.
                             BudgetNotifier.checkAfterSave(app, saved);
+                            UnusualExpense.checkAfterSave(app, saved);
                             if (isAdded()) {
                                 dismiss();
                             }
