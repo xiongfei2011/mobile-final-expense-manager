@@ -29,7 +29,7 @@
 | Khoản nợ/vay | `debts` | Đi vay hoặc cho vay |
 | Lần trả nợ | `debt_payments` | |
 | Nhắc thanh toán | `reminders` | |
-| Nhóm | `groups` | Có thêm `group_members` (thành viên) và `group_transactions` (góp/chi quỹ chung) |
+| Nhóm | `groups` | Có thêm `group_members` (thành viên) và `group_transactions` (góp/chi quỹ chung). **Chưa làm bằng Room:** app làm Nhóm/chia tiền trên Firestore, xem "Nhóm chia tiền" ở mục đồng bộ |
 | *(phụ)* Tỷ giá | `exchange_rates` | Lưu tỷ giá tự cập nhật để dùng cả khi offline |
 
 > Class Java cho giao dịch đặt là `TransactionEntity` để không trùng với annotation `@Transaction` của Room.
@@ -382,6 +382,28 @@ Ký hiệu: ✔ là bắt buộc, để trống là có thể `null`. Các trư�
 
 ### 3.2 `categories` – Danh mục
 
+Hiện app **chưa tạo bảng `users`**: mọi dòng dùng `userId = "local-user"` (`LocalUser.ID`). Đăng nhập (email + mật khẩu, hoặc số điện thoại + OTP) do **Firebase Authentication** giữ: `firebaseUid`, `email`, `phone` lấy từ `FirebaseAuth.getCurrentUser()`, không lưu vào Room. Các cài đặt (`themeMode`, `appLockEnabled`, màu chủ đạo) nằm trong SharedPreferences `settings`. Không đăng nhập thì app vẫn dùng bình thường. Đồng bộ **không cần** bảng này (xem dưới).
+
+**Đồng bộ với Firestore** (`data/sync/CloudSync`, `SyncStore`): mỗi dòng của `categories` (chỉ danh mục tự tạo, `userId` khác null), `tags`, `debts`, `transactions`, `budgets`, `debt_payments`, `reminders` là một document `users/{firebaseUid}/{tên bảng}/{id}`, các field giống hệt cột trong Room, thêm `syncedAt` do server ghi. `transaction_tags` không có `updatedAt` nên không thành collection riêng: mỗi document giao dịch mang mảng `tagIds`, và gỡ thẻ khỏi giao dịch thì cập nhật `updatedAt` của giao dịch. Mỗi lần đồng bộ: **kéo về** các document có `syncedAt` mới hơn lần trước (từng bảng, cha trước con), dòng nào có `updatedAt` mới hơn bản trên máy thì ghi đè; rồi **đẩy lên** các dòng có `updatedAt` mới hơn lần đẩy trước. Hai máy cùng sửa một dòng thì bản có `updatedAt` sau thắng. Xóa mềm (`isDeleted`) cũng được đồng bộ, nên **không được xóa cứng** dòng nào của các bảng trên (trừ `transaction_tags`). `userId` vẫn là `"local-user"` trên mọi máy.
+
+**Ngân sách chung** (`data/shared/SharedBudgetRepository`, màn hình Thêm → Ngân sách chung): không có bảng Room, chỉ nằm trên Firestore vì nhiều tài khoản cùng đọc ghi. Rule ở file `firestore.rules` trong repo.
+
+| Document | Field |
+|---|---|
+| `sharedBudgets/{id}` (id cũng là **mã mời**) | `name`, `limitAmount` (VND/tháng), `ownerUid`, `memberUids` (mảng uid, để tìm "ngân sách của tôi"), `memberNames` (uid → tên hiển thị), `spent` (map `"yyyy-MM"` → tổng đã chi tháng đó), `createdAt` |
+| `sharedBudgets/{id}/expenses/{id}` | `amountVnd`, `note`, `byUid`, `byName`, `date` (ms), `month` (`"yyyy-MM"`) |
+
+Thêm hoặc xóa một khoản chi ghi luôn `spent.<tháng>` bằng `FieldValue.increment` trong cùng một batch, nên danh sách chỉ cần đọc document ngân sách. Quyền theo rule: thành viên đọc được, thêm khoản chi của chính mình, xóa khoản chi của mình; người tạo sửa tên/hạn mức, xóa khoản chi bất kỳ, xóa cả ngân sách; ai có mã thì tự thêm mình vào `memberUids`; thành viên (trừ người tạo) tự rời. Khoản chi chung **không** tự thành giao dịch cá nhân. Bảng `groups`/`budgets.groupId` (mục 3.10) không dùng ở đây.
+
+**Nhóm chia tiền** (`data/shared/GroupRepository`, `GroupMath`, màn hình Thêm → Nhóm): cũng chỉ nằm trên Firestore, mời bằng mã như ngân sách chung (phần tham gia/rời dùng chung `Membership`). Thay cho thiết kế quỹ chung bằng Room ở mục 3.10.
+
+| Document | Field |
+|---|---|
+| `groups/{id}` (id là **mã mời**) | `name`, `ownerUid`, `memberUids`, `memberNames`, `balances` (uid → số dư VND: dương là người khác nợ người này, âm là người này nợ; tổng luôn bằng 0), `createdAt` |
+| `groups/{id}/expenses/{id}` | `amountVnd`, `note`, `paidByUid`, `paidByName`, `splitUids` (người cùng chia, giữ đúng thứ tự), `settlement` (true là "A đã trả B", khi đó `splitUids = [B]`), `byUid` (người ghi), `date` (ms) |
+
+Một khoản chi chia đều cho `splitUids`, tiền lẻ (từng đồng) tính cho người đứng đầu danh sách. Thêm hoặc xóa khoản chi cộng/trừ `balances` bằng `FieldValue.increment` trong cùng batch. "Ai trả ai" tính trên máy từ `balances` (người nợ nhiều nhất trả người được nhận nhiều nhất, lặp lại), bấm vào một dòng thì ghi một khoản `settlement`. Rule: thành viên đọc, ghi khoản chi của mình với người trả và người chia đều là thành viên, xóa khoản mình ghi; người tạo đổi tên, xóa khoản bất kỳ, xóa nhóm; thành viên (trừ người tạo) chỉ rời được khi số dư bằng 0. Khoản chi nhóm **không** tự thành giao dịch cá nhân.
+
 | Trường | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
 | `userId` | UUID | | `null` là **danh mục mặc định** của hệ thống. Có giá trị là danh mục người dùng tự tạo |
@@ -484,7 +506,11 @@ Trạng thái không lưu, mà tính ra:
 | `channel` | String | ✔ | `APP` \| `EMAIL` \| `SMS`. EMAIL cần `users.email`, SMS cần `users.phone` |
 | `isActive` | boolean | ✔ | |
 
+Hiện app (database version 4) chỉ tạo `channel = APP`, vì chưa có tài khoản nên chưa có email/số điện thoại. Form chỉ có `BILL`, `CREDIT_CARD`, `INSTALLMENT`: khoản vay đã tự nhắc theo `debts.dueDate` (mục 9), nên chưa cần `DEBT`.
+
 ### 3.10 `groups`, `group_members`, `group_transactions` – Nhóm và quỹ chung
+
+> **Không làm theo thiết kế này.** Nhóm/chia tiền đã làm trên Firestore (xem "Nhóm chia tiền" ở mục đồng bộ), vì các thành viên ở các máy khác nhau. Giữ lại phần dưới làm tư liệu.
 
 **`groups`**
 
@@ -752,6 +778,8 @@ Những tính năng sau chỉ đọc dữ liệu đã có, nên không cần th�
 - **Biểu đồ và so sánh xu hướng các tháng:** tính từ `transactions`.
 - **Xuất PDF/Excel, gửi báo cáo email:** đọc `transactions`, `budgets`, `debts`. Email lấy ở `users.email`.
 - **Gợi ý tiết kiệm (AI), cảnh báo chi bất thường:** phân tích `transactions` theo danh mục.
-- **Đăng nhập, OTP, vân tay:** do Firebase Auth và `BiometricPrompt` xử lý. App chỉ lưu `firebaseUid` và `appLockEnabled`.
+- **Đăng nhập, OTP, vân tay:** do Firebase Auth và `BiometricPrompt` xử lý. App chỉ lưu `firebaseUid`. Bật/tắt khóa ứng dụng, chế độ sáng/tối và màu chủ đạo lưu trong SharedPreferences (`AppSettings`) vì là cài đặt của từng máy, không nằm trong database.
 - **Nhập bằng giọng nói:** chuyển giọng nói thành chữ, rồi điền vào form giao dịch như bình thường.
-- **Sao lưu/khôi phục:** đồng bộ toàn bộ bảng lên Firebase.
+- **Sao lưu/khôi phục:** xuất cả file database ra một file `.db` rồi gửi qua bảng chia sẻ (Drive, mail…); khôi phục bằng cách chọn lại file đó, chỉ nhận file có `user_version` không mới hơn app. Đồng bộ tự động lên Firebase thuộc phần đồng bộ, làm sau.
+- **Xuất toàn bộ giao dịch ra Excel (CSV):** đọc `transactions` từ trước tới nay, bỏ giao dịch đã ẩn.
+- **Nhắc hạn trả nợ:** mỗi sáng (cùng lần kiểm tra với `reminders`) app đọc `debts.dueDate` và số còn lại, báo các khoản còn ≤ 3 ngày đến hạn hoặc đã quá hạn. Không cần dòng nào trong `reminders`; kiểu `DEBT` của `reminders` (mục 3.9) vẫn dùng khi người dùng muốn tự đặt lịch nhắc riêng.

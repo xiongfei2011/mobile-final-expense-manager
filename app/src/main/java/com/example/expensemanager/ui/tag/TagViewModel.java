@@ -1,26 +1,30 @@
 package com.example.expensemanager.ui.tag;
 
 import android.app.Application;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import com.example.expensemanager.data.local.entity.Tag;
+
+import com.example.expensemanager.data.model.TagEntity;
+import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.data.repository.TagRepository;
+
 import java.util.List;
 
 public class TagViewModel extends AndroidViewModel {
     private final TagRepository tagRepository;
-    private final LiveData<List<Tag>> allTags;
+    private final LiveData<List<TagEntity>> allTags;
     private final MutableLiveData<String> messageEvent = new MutableLiveData<>();
 
     public TagViewModel(@NonNull Application application) {
         super(application);
-        tagRepository = new TagRepository(application);
-        allTags = tagRepository.getAllTags();
+        tagRepository = TagRepository.getInstance(application);
+        allTags = tagRepository.observeAll();
     }
 
-    public LiveData<List<Tag>> getAllTags() {
+    public LiveData<List<TagEntity>> getAllTags() {
         return allTags;
     }
 
@@ -29,34 +33,31 @@ public class TagViewModel extends AndroidViewModel {
     }
 
     public void createTag(String name) {
-        tagRepository.createTag(name, new TagRepository.OperationCallback() {
-            @Override
-            public void onSuccess() {
-                messageEvent.postValue("Đã tạo thẻ #" + name.trim());
-            }
-
-            @Override
-            public void onError(String message) {
-                messageEvent.postValue(message);
-            }
-        });
+        tagRepository.add(name, report(tag -> "Đã tạo thẻ #" + tag.name));
     }
 
-    public void deleteTag(Tag tag) {
-        tagRepository.deleteTag(tag, new TagRepository.OperationCallback() {
-            @Override
-            public void onSuccess() {
-                messageEvent.postValue("Đã xóa thẻ #" + tag.name);
-            }
-
-            @Override
-            public void onError(String message) {
-                messageEvent.postValue(message);
-            }
-        });
+    public void deleteTag(TagEntity tag) {
+        tagRepository.delete(tag.id, report(ignored -> "Đã xóa thẻ #" + tag.name));
     }
 
-    public void detachTagFromTransaction(long transactionId, long tagId) {
-        tagRepository.removeTagFromTransaction(transactionId, tagId);
+    public void detachTagFromTransaction(String transactionId, String tagId) {
+        tagRepository.detach(transactionId, tagId, report(ignored -> null));
+    }
+
+    private <T> RepositoryCallback<T> report(java.util.function.Function<T, String> successMessage) {
+        return new RepositoryCallback<T>() {
+            @Override
+            public void onSuccess(T result) {
+                String message = successMessage.apply(result);
+                if (message != null) {
+                    messageEvent.setValue(message);
+                }
+            }
+
+            @Override
+            public void onError(Exception error) {
+                messageEvent.setValue(error.getMessage());
+            }
+        };
     }
 }

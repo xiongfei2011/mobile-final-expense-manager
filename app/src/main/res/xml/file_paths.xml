@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Only exported reports and backups are shareable. -->
+    <cache-path name="reports" path="reports/" />
+    <cache-path name="backups" path="backups/" />
+</paths>

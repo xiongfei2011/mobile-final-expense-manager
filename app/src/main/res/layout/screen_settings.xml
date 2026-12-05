@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_12">
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_account" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium">
+
+                <TextView
+                    android:id="@+id/settings_account_status"
+                    style="@style/TextAppearance.ExpenseManager.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_account_signed_out" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_account_action"
+                    style="@style/Widget.ExpenseManager.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:text="@string/settings_sign_in" />
+
+                <TextView
+                    android:id="@+id/settings_sync_status"
+                    style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_sync"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/settings_sync"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_appearance" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <RadioGroup
+                android:id="@+id/settings_theme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/space_medium"
+                android:paddingVertical="@dimen/space_small">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_theme_system"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:text="@string/settings_theme_system" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_theme_light"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:text="@string/settings_theme_light" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_theme_dark"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:text="@string/settings_theme_dark" />
+            </RadioGroup>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_accent" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <RadioGroup
+                android:id="@+id/settings_accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/space_medium"
+                android:paddingVertical="@dimen/space_small">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_teal"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/primary"
+                    android:text="@string/settings_accent_teal" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_blue"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/blue_primary"
+                    android:text="@string/settings_accent_blue" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_purple"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/purple_primary"
+                    android:text="@string/settings_accent_purple" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_orange"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/orange_primary"
+                    android:text="@string/settings_accent_orange" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_accent_pink"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    app:useMaterialThemeColors="false"
+                    app:buttonTint="@color/pink_primary"
+                    android:text="@string/settings_accent_pink" />
+            </RadioGroup>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_currency" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium">
+
+                <TextView
+                    style="@style/TextAppearance.ExpenseManager.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_display_currency_label" />
+
+                <Spinner
+                    android:id="@+id/settings_display_currency"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:layout_marginTop="@dimen/space_extra_small" />
+
+                <TextView
+                    android:id="@+id/settings_rates_status"
+                    style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_rates_refresh"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/settings_rates_refresh" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_security" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/settings_app_lock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:padding="@dimen/space_medium"
+                android:text="@string/settings_app_lock_label" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_data" />
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Body.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_data_hint" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_export_all"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_export_all" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_backup"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_backup" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_restore"
+            style="@style/Widget.ExpenseManager.MenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_restore" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

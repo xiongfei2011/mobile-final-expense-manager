@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // Reads app/google-services.json (project expense-manager-2b37d).
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -54,6 +56,19 @@ dependencies {
     // ViewModel & LiveData
     implementation(libs.lifecycle.livedata)
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.4")
+
+    // Charts on the Report tab
+    implementation(libs.mpandroidchart)
+
+    // App lock: fingerprint/face/screen lock prompt, and knowing when the whole app goes to the background
+    implementation(libs.biometric)
+    implementation(libs.lifecycle.process)
+
+    // Sign-in with email and password or a phone number and SMS code. The BoM picks matching versions.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    // Cloud copy of the data under users/{uid}/..., merged by updatedAt.
+    implementation(libs.firebase.firestore)
 
     // Testing
     testImplementation(libs.junit)

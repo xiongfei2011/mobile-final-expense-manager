@@ -3,26 +3,36 @@ package com.example.expensemanager.data;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.database.Cursor;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.expensemanager.data.local.AppDatabase;
 import com.example.expensemanager.data.local.DefaultCategories;
 import com.example.expensemanager.data.model.BudgetEntity;
+import com.example.expensemanager.data.model.BudgetProgress;
 import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.model.LocalUser;
+import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.model.TransactionWithDetails;
 import com.example.expensemanager.data.repository.BudgetRepository;
 import com.example.expensemanager.data.repository.CategoryRepository;
+import com.example.expensemanager.data.repository.TagRepository;
 import com.example.expensemanager.data.repository.TransactionRepository;
 import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.DateRanges;
+import com.example.expensemanager.util.MoneyUtils;
 
 import org.junit.After;
 import org.junit.Before;
@@ -31,7 +41,12 @@ import org.junit.runner.RunWith;
 
 import java.time.Instant;
 import java.time.YearMonth;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Add, read, update and delete through the repositories, with the rules from docs/data-model.md. */
 @RunWith(AndroidJUnit4.class)
@@ -44,6 +59,7 @@ public class RepositoryTest {
     private CategoryRepository categories;
     private TransactionRepository transactions;
     private BudgetRepository budgets;
+    private TagRepository tags;
 
     @Before
     public void setUp() {
@@ -54,6 +70,7 @@ public class RepositoryTest {
         categories = new CategoryRepository(db, direct);
         transactions = new TransactionRepository(db, direct);
         budgets = new BudgetRepository(db, direct);
+        tags = new TagRepository(db, direct);
     }
 
     @After
@@ -131,6 +148,21 @@ public class RepositoryTest {
     }
 
     @Test
+    public void foreignCurrencyTransactionKeepsOriginalAmountAndConvertedVnd() throws Exception {
+        TransactionEntity usd = transaction(TransactionType.EXPENSE, "sys_education", 2_000, NOV_3);
+        usd.currency = "USD";
+        usd.amountVnd = MoneyUtils.toVnd(usd.amount, usd.currency, "25400");
+        TransactionEntity saved = add(usd);
+
+        TransactionEntity reloaded = db.transactionDao().findById(saved.id);
+        assertNotNull(reloaded);
+        assertEquals("USD", reloaded.currency);
+        assertEquals(2_000, reloaded.amount);
+        assertEquals(508_000, reloaded.amountVnd);
+        assertEquals(508_000, total(TransactionType.EXPENSE));
+    }
+
+    @Test
     public void categoryAddRenameAndDuplicateName() throws Exception {
         CategoryEntity pets = addCategory("Nuôi mèo");
         assertEquals(LocalUser.ID, pets.userId);
@@ -148,6 +180,31 @@ public class RepositoryTest {
         categories.update(pets, renamed);
         renamed.awaitSuccess();
         assertEquals("Thú cưng", db.categoryDao().findById(pets.id).name);
+    }
+
+    @Test
+    public void emptyCategoryAndTagNamesAreRejected() throws Exception {
+        TestCallback<CategoryEntity> emptyCategory = new TestCallback<>();
+        categories.add(category("   "), emptyCategory);
+        assertEquals("Tên danh mục phải có từ 1 đến 30 ký tự.", emptyCategory.awaitError().getMessage());
+
+        CategoryEntity pets = addCategory("Nuôi mèo");
+        pets.name = "";
+        TestCallback<CategoryEntity> renamedEmpty = new TestCallback<>();
+        categories.update(pets, renamedEmpty);
+        renamedEmpty.awaitError();
+        assertEquals("Nuôi mèo", db.categoryDao().findById(pets.id).name);
+
+        TestCallback<TagEntity> emptyTag = new TestCallback<>();
+        tags.add("   ", emptyTag);
+        assertEquals("Tên thẻ phải có từ 1 đến 20 ký tự.", emptyTag.awaitError().getMessage());
+    }
+
+    @Test
+    public void categoryNameOnlyHasToBeUniqueWithinItsType() throws Exception {
+        // "Lương" is a default income category; an expense category may use the same name.
+        CategoryEntity expenseSalary = addCategory("Lương");
+        assertEquals(TransactionType.EXPENSE, expenseSalary.type);
     }
 
     @Test
@@ -206,6 +263,121 @@ public class RepositoryTest {
 
         // After the old budget is deleted, the same category can get a new one.
         addBudget("sys_food", 1_000_000);
+    }
+
+    @Test
+    public void budgetProgressCountsOnlyExpensesOfItsMonthAndCategory() throws Exception {
+        addBudget("sys_food", 1_000_000);
+        addBudget(null, 3_000_000);
+        add(transaction(TransactionType.EXPENSE, "sys_food", 700_000, NOV_3));
+        add(transaction(TransactionType.EXPENSE, "sys_health", 300_000, NOV_3));
+        add(transaction(TransactionType.EXPENSE, "sys_food", 999_000, OCT_31_NIGHT)); // still October
+        add(transaction(TransactionType.INCOME, "sys_salary", 5_000_000, NOV_3));
+
+        DateRanges.Range range = DateRanges.month(NOVEMBER);
+        List<BudgetProgress> progress = db.budgetDao().getProgress(
+                LocalUser.ID, NOVEMBER.toString(), range.from, range.to);
+        assertEquals(2, progress.size());
+        assertNull("The whole-month budget comes first", progress.get(0).budget.categoryId);
+        assertEquals(1_000_000, progress.get(0).spent);
+        assertEquals(700_000, progress.get(1).spent);
+        assertNotNull(progress.get(1).categoryName);
+
+        // Food goes 700k → 850k of 1M (passes 80%); the month goes 1M → 1.15M of 3M (no alert).
+        TestCallback<List<BudgetProgress>> crossed = new TestCallback<>();
+        budgets.findCrossedBy(add(transaction(TransactionType.EXPENSE, "sys_food", 150_000, NOV_3)), crossed);
+        List<BudgetProgress> alerts = crossed.awaitSuccess();
+        assertEquals(1, alerts.size());
+        assertEquals("sys_food", alerts.get(0).budget.categoryId);
+    }
+
+    @Test
+    public void tagsAreSavedWithTransactionAndDeletingATagKeepsTheTransaction() throws Exception {
+        TestCallback<TagEntity> travelAdded = new TestCallback<>();
+        tags.add("Du lịch", travelAdded);
+        TagEntity travel = travelAdded.awaitSuccess();
+
+        TestCallback<TagEntity> duplicate = new TestCallback<>();
+        tags.add("  DU LỊCH ", duplicate);
+        duplicate.awaitError();
+
+        TestCallback<TransactionEntity> added = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 120_000, NOV_3),
+                Collections.singletonList(travel.id), added);
+        TransactionEntity saved = added.awaitSuccess();
+        assertEquals(1, tagLinks(saved.id));
+
+        TestCallback<Void> deleted = new TestCallback<>();
+        tags.delete(travel.id, deleted);
+        deleted.awaitSuccess();
+        assertEquals(0, tagLinks(saved.id));
+        assertEquals(1, visibleInNovember().size());
+
+        // The tag check fails after the insert, so this proves the insert is rolled back too.
+        TestCallback<TransactionEntity> withDeletedTag = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 50_000, NOV_3),
+                Collections.singletonList(travel.id), withDeletedTag);
+        withDeletedTag.awaitError();
+        assertEquals(1, visibleInNovember().size());
+    }
+
+    @Test
+    public void transactionWithSeveralTagsCanBeFilteredAndUntagged() throws Exception {
+        TagEntity travel = addTag("Du lịch");
+        TagEntity work = addTag("Công tác");
+        TestCallback<TransactionEntity> added = new TestCallback<>();
+        transactions.add(transaction(TransactionType.EXPENSE, "sys_transport", 500_000, NOV_3),
+                Arrays.asList(travel.id, work.id), added);
+        TransactionEntity trip = added.awaitSuccess();
+        TransactionEntity lunch = add(transaction(TransactionType.EXPENSE, "sys_food", 80_000, NOV_3));
+        assertEquals(2, tagLinks(trip.id));
+
+        List<TransactionWithDetails> all = firstValue(transactions.observeWithDetails(null));
+        assertEquals(2, all.size());
+        List<TransactionWithDetails> byTravel = firstValue(transactions.observeWithDetails(travel.id));
+        assertEquals(1, byTravel.size());
+        assertEquals(trip.id, byTravel.get(0).transaction.id);
+        assertEquals(2, byTravel.get(0).tags.size());
+
+        TestCallback<Void> untagged = new TestCallback<>();
+        tags.detach(trip.id, work.id, untagged);
+        untagged.awaitSuccess();
+        assertEquals(1, tagLinks(trip.id));
+        assertTrue("Untagging keeps the transaction", firstValue(transactions.observeWithDetails(work.id)).isEmpty());
+        assertEquals(1, firstValue(transactions.observeWithDetails(travel.id)).size());
+        assertEquals(2, visibleInNovember().size());
+        assertNotNull(db.transactionDao().findById(lunch.id));
+    }
+
+    private TagEntity addTag(String name) throws InterruptedException {
+        TestCallback<TagEntity> callback = new TestCallback<>();
+        tags.add(name, callback);
+        return callback.awaitSuccess();
+    }
+
+    /** The first value a Room LiveData query emits; Room runs the query on its own thread. */
+    private static <T> T firstValue(LiveData<T> live) throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<T> value = new AtomicReference<>();
+        Observer<T> observer = emitted -> {
+            value.set(emitted);
+            latch.countDown();
+        };
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> live.observeForever(observer));
+        try {
+            assertTrue("LiveData emitted nothing", latch.await(5, TimeUnit.SECONDS));
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> live.removeObserver(observer));
+        }
+        return value.get();
+    }
+
+    private int tagLinks(String transactionId) {
+        try (Cursor cursor = db.query("SELECT COUNT(*) FROM transaction_tags WHERE transactionId = ?",
+                new Object[]{transactionId})) {
+            cursor.moveToFirst();
+            return cursor.getInt(0);
+        }
     }
 
     private List<TransactionEntity> visibleInNovember() {

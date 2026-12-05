@@ -2,6 +2,9 @@ package com.example.expensemanager.ui.transaction;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+
+import com.example.expensemanager.R;
 
 import java.util.Objects;
 
@@ -11,46 +14,30 @@ import java.util.Objects;
 public final class TransactionFilterState {
 
     public enum DateFilterOption {
-        ALL("Tất cả thời gian"),
-        TODAY("Hôm nay"),
-        THIS_WEEK("Tuần này"),
-        THIS_MONTH("Tháng này"),
-        CUSTOM("Khoảng ngày");
+        ALL(R.string.tx_filter_date_all),
+        TODAY(R.string.tx_filter_date_today),
+        THIS_WEEK(R.string.tx_filter_date_week),
+        THIS_MONTH(R.string.tx_filter_date_month),
+        CUSTOM(R.string.tx_filter_date_custom);
 
-        private final String label;
+        @StringRes
+        public final int labelRes;
 
-        DateFilterOption(String label) {
-            this.label = label;
-        }
-
-        public String getLabel() {
-            return label;
+        DateFilterOption(@StringRes int labelRes) {
+            this.labelRes = labelRes;
         }
     }
 
-    public enum SortOrder {
-        NEWEST_FIRST("Mới nhất trước"),
-        OLDEST_FIRST("Cũ nhất trước");
-
-        private final String label;
-
-        SortOrder(String label) {
-            this.label = label;
-        }
-
-        public String getLabel() {
-            return label;
-        }
-    }
+    public enum SortOrder { NEWEST_FIRST, OLDEST_FIRST }
 
     @NonNull
     public final String searchQuery;
     @Nullable
     public final String typeFilter;
     @Nullable
-    public final Long categoryIdFilter;
+    public final String categoryIdFilter;
     @Nullable
-    public final Long tagIdFilter;
+    public final String tagIdFilter;
     @NonNull
     public final DateFilterOption dateFilterOption;
     @Nullable
@@ -67,8 +54,8 @@ public final class TransactionFilterState {
     public TransactionFilterState(
             @NonNull String searchQuery,
             @Nullable String typeFilter,
-            @Nullable Long categoryIdFilter,
-            @Nullable Long tagIdFilter,
+            @Nullable String categoryIdFilter,
+            @Nullable String tagIdFilter,
             @NonNull DateFilterOption dateFilterOption,
             @Nullable Long customFromMillis,
             @Nullable Long customToMillis,
@@ -107,7 +94,7 @@ public final class TransactionFilterState {
                 dateFilterOption, customFromMillis, customToMillis, sortOrder);
     }
 
-    public TransactionFilterState withTagId(@Nullable Long tagId) {
+    public TransactionFilterState withTagId(@Nullable String tagId) {
         return new TransactionFilterState(
                 searchQuery, typeFilter, categoryIdFilter, tagId,
                 dateFilterOption, customFromMillis, customToMillis, sortOrder);
@@ -124,7 +111,7 @@ public final class TransactionFilterState {
             @Nullable Long fromMillis,
             @Nullable Long toMillis,
             @Nullable String type,
-            @Nullable Long categoryId) {
+            @Nullable String categoryId) {
         return new TransactionFilterState(
                 searchQuery, type, categoryId, tagIdFilter,
                 dateOption, fromMillis, toMillis, sortOrder);

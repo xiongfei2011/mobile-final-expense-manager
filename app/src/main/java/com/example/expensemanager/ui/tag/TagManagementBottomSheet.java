@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.expensemanager.R;
-import com.example.expensemanager.data.local.entity.Tag;
+import com.example.expensemanager.data.model.TagEntity;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -21,22 +21,42 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Picks tags for a transaction. The confirmed ids come back as a fragment result under
+ * {@link #RESULT_KEY}, because Android recreates this sheet after rotation and a listener
+ * passed to a constructor would be lost (and crash: fragments need an empty constructor).
+ */
 public class TagManagementBottomSheet extends BottomSheetDialogFragment {
-
-    public interface OnTagsSelectedListener {
-        void onTagsConfirmed(List<Tag> selectedTags);
-    }
+    public static final String RESULT_KEY = "tag_selection";
+    public static final String KEY_TAG_IDS = "tag_ids";
 
     private TagViewModel tagViewModel;
-    private final OnTagsSelectedListener listener;
-    private final Set<Long> preselectedTagIds = new HashSet<>();
-    private final List<Tag> currentAllTags = new ArrayList<>();
+    private final Set<String> preselectedTagIds = new HashSet<>();
+    private final List<TagEntity> currentAllTags = new ArrayList<>();
 
-    public TagManagementBottomSheet(List<Long> initialSelectedIds, OnTagsSelectedListener listener) {
-        if (initialSelectedIds != null) {
-            this.preselectedTagIds.addAll(initialSelectedIds);
+    public static TagManagementBottomSheet newInstance(ArrayList<String> selectedTagIds) {
+        Bundle args = new Bundle();
+        args.putStringArrayList(KEY_TAG_IDS, selectedTagIds);
+        TagManagementBottomSheet sheet = new TagManagementBottomSheet();
+        sheet.setArguments(args);
+        return sheet;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // After rotation, keep what the user ticked in the sheet, not what it opened with.
+        Bundle source = savedInstanceState != null ? savedInstanceState : requireArguments();
+        List<String> ids = source.getStringArrayList(KEY_TAG_IDS);
+        if (ids != null) {
+            preselectedTagIds.addAll(ids);
         }
-        this.listener = listener;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArrayList(KEY_TAG_IDS, new ArrayList<>(preselectedTagIds));
     }
 
     @Nullable
@@ -68,7 +88,7 @@ public class TagManagementBottomSheet extends BottomSheetDialogFragment {
             currentAllTags.addAll(tags);
             chipGroupSelectable.removeAllViews();
 
-            for (Tag tag : tags) {
+            for (TagEntity tag : tags) {
                 Chip chip = new Chip(requireContext());
                 chip.setText("#" + tag.name);
                 chip.setCheckable(true);
@@ -86,22 +106,22 @@ public class TagManagementBottomSheet extends BottomSheetDialogFragment {
         });
 
         btnConfirm.setOnClickListener(v -> {
-            List<Tag> selected = new ArrayList<>();
-            for (Tag t : currentAllTags) {
+            ArrayList<String> selected = new ArrayList<>();
+            for (TagEntity t : currentAllTags) {
                 if (preselectedTagIds.contains(t.id)) {
-                    selected.add(t);
+                    selected.add(t.id);
                 }
             }
-            if (listener != null) {
-                listener.onTagsConfirmed(selected);
-            }
+            Bundle result = new Bundle();
+            result.putStringArrayList(KEY_TAG_IDS, selected);
+            getParentFragmentManager().setFragmentResult(RESULT_KEY, result);
             dismiss();
         });
 
         return view;
     }
 
-    private void confirmDeleteTag(Tag tag) {
+    private void confirmDeleteTag(TagEntity tag) {
         new AlertDialog.Builder(requireContext())
                 .setTitle("Xóa thẻ #" + tag.name)
                 .setMessage("Thẻ này sẽ bị gỡ khỏi tất cả giao dịch nhưng các giao dịch vẫn được giữ nguyên. Tiếp tục?")

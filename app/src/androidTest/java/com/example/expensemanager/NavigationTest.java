@@ -17,12 +17,15 @@ import static org.junit.Assert.assertTrue;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.view.View;
 import android.widget.FrameLayout;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
 
 import com.example.expensemanager.ui.common.UiStateView;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -34,6 +37,7 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -97,7 +101,7 @@ public class NavigationTest {
     }
 
     @Test
-    public void rotationKeepsTabAndChild() throws IOException {
+    public void rotationKeepsTabAndChild() throws IOException, TimeoutException {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             onView(withId(R.id.navigation_budget)).perform(click());
             rotate(scenario, ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
@@ -118,19 +122,27 @@ public class NavigationTest {
     public void sharedStatesRenderAndRetryOnlyRunsCallback() throws IOException {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             AtomicInteger retries = new AtomicInteger();
-            onView(withId(R.id.state_title)).check(matches(withText(R.string.empty_dashboard_title)));
-            scenario.onActivity(activity -> state(activity).showLoading());
+            // No screen uses the placeholder any more: show the state view alone, away from live data.
+            AtomicReference<UiStateView> state = new AtomicReference<>();
+            onView(withId(R.id.navigation_more)).perform(click());
+            scenario.onActivity(activity -> {
+                FrameLayout container = activity.findViewById(R.id.screen_container);
+                container.removeAllViews();
+                state.set(new UiStateView(activity));
+                container.addView(state.get());
+                state.get().showLoading();
+            });
             onView(withId(R.id.state_progress)).check(matches(isDisplayed()));
             onView(withId(R.id.state_title)).check(matches(withText(R.string.state_loading_title)));
             onView(withId(R.id.state_retry)).check(matches(not(isDisplayed())));
             screenshot("11-loading");
-            scenario.onActivity(activity -> state(activity).showError(retries::incrementAndGet));
+            scenario.onActivity(activity -> state.get().showError(retries::incrementAndGet));
             onView(withId(R.id.state_title)).check(matches(withText(R.string.state_error_title)));
             onView(withId(R.id.state_progress)).check(matches(not(isDisplayed())));
             screenshot("12-error");
             onView(withId(R.id.state_retry)).perform(click());
             assertEquals(1, retries.get());
-            scenario.onActivity(activity -> state(activity).showEmpty(
+            scenario.onActivity(activity -> state.get().showEmpty(
                     activity.getText(R.string.state_empty_title),
                     activity.getText(R.string.state_empty_message)));
             onView(withId(R.id.state_retry)).check(matches(not(isDisplayed())));
@@ -138,10 +150,6 @@ public class NavigationTest {
             onView(withId(R.id.state_title)).check(matches(withText(R.string.state_empty_title)));
             screenshot("13-empty");
         }
-    }
-
-    private static UiStateView state(MainActivity activity) {
-        return activity.findViewById(R.id.screen_state);
     }
 
     private static void assertScreen(ActivityScenario<MainActivity> scenario, int title, int menuId) {
@@ -154,7 +162,8 @@ public class NavigationTest {
         });
     }
 
-    private static void rotate(ActivityScenario<MainActivity> scenario, int requested, int expected) {
+    private static void rotate(ActivityScenario<MainActivity> scenario, int requested, int expected)
+            throws TimeoutException {
         scenario.onActivity(activity -> activity.setRequestedOrientation(requested));
         // Wait for the configuration change, not an arbitrary fixed delay.
         long deadline = System.currentTimeMillis() + 5000;
@@ -164,6 +173,8 @@ public class NavigationTest {
             scenario.onActivity(activity -> orientation.set(
                     activity.getResources().getConfiguration().orientation));
             if (orientation.get() == expected) {
+                // The new activity is up before the rotation animation ends; a tap during it is lost (seen on MIUI).
+                InstrumentationRegistry.getInstrumentation().getUiAutomation().waitForIdle(500, 5000);
                 return;
             }
             android.os.SystemClock.sleep(100);
@@ -176,8 +187,16 @@ public class NavigationTest {
         File directory = new File(InstrumentationRegistry.getInstrumentation()
                 .getTargetContext().getExternalFilesDir(null), "p03");
         assertTrue(directory.isDirectory() || directory.mkdirs());
-        Bitmap bitmap = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
-        assertTrue("Screenshot must be available", bitmap != null);
+        // Draws the app's own window: MIUI refuses system screenshots for seconds at a time.
+        AtomicReference<Bitmap> shot = new AtomicReference<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            View decor = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .iterator().next().getWindow().getDecorView();
+            Bitmap drawn = Bitmap.createBitmap(decor.getWidth(), decor.getHeight(), Bitmap.Config.ARGB_8888);
+            decor.draw(new Canvas(drawn));
+            shot.set(drawn);
+        });
+        Bitmap bitmap = shot.get();
         try (FileOutputStream output = new FileOutputStream(new File(directory, name + ".png"))) {
             assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output));
         } finally {

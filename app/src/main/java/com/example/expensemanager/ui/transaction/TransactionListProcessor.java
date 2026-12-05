@@ -3,10 +3,10 @@ package com.example.expensemanager.ui.transaction;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.expensemanager.data.local.entity.Tag;
-import com.example.expensemanager.data.local.entity.Transaction;
-import com.example.expensemanager.data.local.entity.TransactionWithDetails;
-import com.example.expensemanager.util.Constants;
+import com.example.expensemanager.data.model.TagEntity;
+import com.example.expensemanager.data.model.TransactionEntity;
+import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.model.TransactionWithDetails;
 import com.example.expensemanager.util.DateRanges;
 
 import java.time.LocalDate;
@@ -55,18 +55,19 @@ public final class TransactionListProcessor {
     @NonNull
     public static TransactionSummary computeSummary(@Nullable List<TransactionWithDetails> items) {
         if (items == null || items.isEmpty()) {
-            return new TransactionSummary(0d, 0d, 0);
+            return new TransactionSummary(0, 0, 0);
         }
-        double income = 0d;
-        double expense = 0d;
+        // In VND: the list mixes currencies.
+        long income = 0;
+        long expense = 0;
         for (TransactionWithDetails item : items) {
             if (item == null || item.transaction == null) {
                 continue;
             }
-            if (Constants.TYPE_INCOME.equals(item.transaction.type)) {
-                income += item.transaction.amount;
+            if (TransactionType.INCOME.equals(item.transaction.type)) {
+                income += item.transaction.amountVnd;
             } else {
-                expense += item.transaction.amount;
+                expense += item.transaction.amountVnd;
             }
         }
         return new TransactionSummary(income, expense, items.size());
@@ -99,13 +100,13 @@ public final class TransactionListProcessor {
             @NonNull String normalizedQuery,
             @Nullable DateRanges.Range dateRange,
             @NonNull TransactionFilterState state) {
-        Transaction tx = item.transaction;
+        TransactionEntity tx = item.transaction;
 
         if (state.typeFilter != null && !state.typeFilter.equals(tx.type)) {
             return false;
         }
 
-        if (state.categoryIdFilter != null && tx.categoryId != state.categoryIdFilter) {
+        if (state.categoryIdFilter != null && !state.categoryIdFilter.equals(tx.categoryId)) {
             return false;
         }
 
@@ -113,7 +114,7 @@ public final class TransactionListProcessor {
             return false;
         }
 
-        if (dateRange != null && !dateRange.contains(tx.timestamp)) {
+        if (dateRange != null && !dateRange.contains(tx.date)) {
             return false;
         }
 
@@ -124,12 +125,12 @@ public final class TransactionListProcessor {
         return true;
     }
 
-    private static boolean hasTag(@Nullable List<Tag> tags, long tagId) {
+    private static boolean hasTag(@Nullable List<TagEntity> tags, String tagId) {
         if (tags == null) {
             return false;
         }
-        for (Tag tag : tags) {
-            if (tag != null && tag.id == tagId) {
+        for (TagEntity tag : tags) {
+            if (tag != null && tag.id.equals(tagId)) {
                 return true;
             }
         }
@@ -153,9 +154,11 @@ public final class TransactionListProcessor {
     private static Comparator<TransactionWithDetails> buildComparator(
             @NonNull TransactionFilterState.SortOrder sortOrder) {
         return (a, b) -> {
-            int timeCmp = Long.compare(a.transaction.timestamp, b.transaction.timestamp);
-            int idCmp = Long.compare(a.transaction.id, b.transaction.id);
-            int ascResult = timeCmp != 0 ? timeCmp : idCmp;
+            // Same order as the DAO: date, then entry time.
+            int timeCmp = Long.compare(a.transaction.date, b.transaction.date);
+            int createdCmp = Long.compare(a.transaction.createdAt, b.transaction.createdAt);
+            int ascResult = timeCmp != 0 ? timeCmp
+                    : createdCmp != 0 ? createdCmp : a.transaction.id.compareTo(b.transaction.id);
             return sortOrder == TransactionFilterState.SortOrder.OLDEST_FIRST
                     ? ascResult
                     : -ascResult;

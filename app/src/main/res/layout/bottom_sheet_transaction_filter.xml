@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lọc giao dịch"
+            android:text="@string/tx_filter_title"
             android:textColor="@color/on_surface"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -22,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Khoảng thời gian"
+            android:text="@string/tx_filter_period"
             android:textColor="@color/on_surface"
             android:textStyle="bold" />
 
@@ -39,35 +39,35 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tất cả" />
+                android:text="@string/tx_filter_all" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipDateToday"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Hôm nay" />
+                android:text="@string/tx_filter_date_today" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipDateWeek"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tuần này" />
+                android:text="@string/tx_filter_date_week" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipDateMonth"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tháng này" />
+                android:text="@string/tx_filter_date_month" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipDateCustom"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tùy chọn ngày..." />
+                android:text="@string/tx_filter_date_custom_pick" />
         </com.google.android.material.chip.ChipGroup>
 
         <TextView
@@ -83,7 +83,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Loại giao dịch"
+            android:text="@string/tx_filter_type"
             android:textColor="@color/on_surface"
             android:textStyle="bold" />
 
@@ -100,28 +100,28 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tất cả" />
+                android:text="@string/tx_filter_all" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTypeExpense"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Chi tiêu" />
+                android:text="@string/tx_type_expense" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTypeIncome"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Thu nhập" />
+                android:text="@string/tx_type_income" />
         </com.google.android.material.chip.ChipGroup>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Danh mục"
+            android:text="@string/tx_category_label"
             android:textColor="@color/on_surface"
             android:textStyle="bold" />
 
@@ -146,14 +146,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="Xóa bộ lọc" />
+                android:text="@string/tx_clear_filters" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterApply"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Áp dụng" />
+                android:text="@string/tx_filter_apply" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

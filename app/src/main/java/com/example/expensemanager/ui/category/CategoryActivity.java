@@ -1,12 +1,7 @@
 package com.example.expensemanager.ui.category;
 
-import com.example.expensemanager.util.CurrencyFormatter;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,20 +9,16 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.expensemanager.R;
-import com.example.expensemanager.data.local.entity.Category;
-import com.example.expensemanager.data.repository.CategoryRepository;
-import com.example.expensemanager.util.Constants;
+import com.example.expensemanager.data.model.CategoryEntity;
+import com.example.expensemanager.data.model.TransactionType;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
-import java.util.ArrayList;
-import java.util.List;
 
 
 public class CategoryActivity extends AppCompatActivity {
 
     private CategoryViewModel viewModel;
     private CategoryAdapter adapter;
-    private List<Category> currentCategoryList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,13 +33,13 @@ public class CategoryActivity extends AppCompatActivity {
 
         adapter = new CategoryAdapter(new CategoryAdapter.OnCategoryActionListener() {
             @Override
-            public void onRenameClick(Category category) {
+            public void onRenameClick(CategoryEntity category) {
                 showRenameDialog(category);
             }
 
             @Override
-            public void onDeleteClick(Category category) {
-                handleDeleteCategory(category);
+            public void onDeleteClick(CategoryEntity category) {
+                confirmDelete(category);
             }
         });
 
@@ -59,19 +50,16 @@ public class CategoryActivity extends AppCompatActivity {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 if (tab.getPosition() == 0) {
-                    viewModel.setCategoryType(Constants.TYPE_EXPENSE);
+                    viewModel.setCategoryType(TransactionType.EXPENSE);
                 } else {
-                    viewModel.setCategoryType(Constants.TYPE_INCOME);
+                    viewModel.setCategoryType(TransactionType.INCOME);
                 }
             }
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
             @Override public void onTabReselected(TabLayout.Tab tab) {}
         });
 
-        viewModel.getCategories().observe(this, categories -> {
-            currentCategoryList = categories;
-            adapter.submitList(categories);
-        });
+        viewModel.getCategories().observe(this, adapter::submitList);
 
         viewModel.getToastMessage().observe(this, msg -> {
             if (msg != null && !msg.isEmpty()) {
@@ -94,7 +82,7 @@ public class CategoryActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showRenameDialog(Category category) {
+    private void showRenameDialog(CategoryEntity category) {
         EditText input = new EditText(this);
         input.setText(category.name);
 
@@ -106,61 +94,12 @@ public class CategoryActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void handleDeleteCategory(Category category) {
-        viewModel.checkDeleteCategory(category, new CategoryRepository.DeleteCheckCallback() {
-            @Override
-            public void onCanDeleteDirectly() {
-                runOnUiThread(() -> new AlertDialog.Builder(CategoryActivity.this)
-                        .setTitle("Xác nhận xóa")
-                        .setMessage("Bạn có chắc muốn xóa danh mục '" + category.name + "'?")
-                        .setPositiveButton("Xóa", (d, w) -> viewModel.deleteDirectly(category))
-                        .setNegativeButton("Hủy", null)
-                        .show());
-            }
-
-            @Override
-            public void onRequireMigration(int transactionCount) {
-                runOnUiThread(() -> showMigrationDialog(category, transactionCount));
-            }
-        });
-    }
-
-    private void showMigrationDialog(Category oldCategory, int transactionCount) {
-        List<Category> alternatives = new ArrayList<>();
-        List<String> alternativeNames = new ArrayList<>();
-        for (Category c : currentCategoryList) {
-            if (c.id != oldCategory.id) {
-                alternatives.add(c);
-                alternativeNames.add(c.name);
-            }
-        }
-
-        if (alternatives.isEmpty()) {
-            Toast.makeText(this, "Không có danh mục thay thế cùng loại để chuyển giao dịch!", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(48, 24, 48, 16);
-
-        TextView tvInfo = new TextView(this);
-        tvInfo.setText("Danh mục '" + oldCategory.name + "' đang chứa " + transactionCount +
-                " giao dịch. Vui lòng chọn danh mục thay thế trước khi xóa:");
-        container.addView(tvInfo);
-
-        Spinner spinner = new Spinner(this);
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, alternativeNames);
-        spinner.setAdapter(spinnerAdapter);
-        container.addView(spinner);
-
+    private void confirmDelete(CategoryEntity category) {
         new AlertDialog.Builder(this)
-                .setTitle("Chuyển đổi giao dịch")
-                .setView(container)
-                .setPositiveButton("Chuyển & Xóa", (dialog, which) -> {
-                    Category target = alternatives.get(spinner.getSelectedItemPosition());
-                    viewModel.migrateAndDelete(oldCategory, target.id);
-                })
+                .setTitle("Xác nhận xóa")
+                .setMessage("Xóa danh mục '" + category.name + "'? Các giao dịch của danh mục này"
+                        + " sẽ chuyển sang 'Khác' và ngân sách của nó sẽ bị xóa.")
+                .setPositiveButton("Xóa", (d, w) -> viewModel.deleteCategory(category))
                 .setNegativeButton("Hủy", null)
                 .show();
     }

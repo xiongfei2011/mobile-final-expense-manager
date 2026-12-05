@@ -1,15 +1,13 @@
 package com.example.expensemanager.ui.transaction;
 
-/**
- * Aggregated totals for a list of transactions.
- */
+/** Totals of a list of transactions, in VND. */
 public final class TransactionSummary {
-    public final double totalIncome;
-    public final double totalExpense;
-    public final double balance;
+    public final long totalIncome;
+    public final long totalExpense;
+    public final long balance;
     public final int count;
 
-    public TransactionSummary(double totalIncome, double totalExpense, int count) {
+    public TransactionSummary(long totalIncome, long totalExpense, int count) {
         this.totalIncome = totalIncome;
         this.totalExpense = totalExpense;
         this.balance = totalIncome - totalExpense;

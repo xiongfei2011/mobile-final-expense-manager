@@ -12,9 +12,8 @@ import androidx.core.util.Pair;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.expensemanager.R;
-import com.example.expensemanager.data.local.entity.Category;
-import com.example.expensemanager.ui.category.CategoryViewModel;
-import com.example.expensemanager.util.Constants;
+import com.example.expensemanager.data.model.CategoryEntity;
+import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
@@ -34,7 +33,6 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
     private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private TransactionViewModel transactionViewModel;
-    private CategoryViewModel categoryViewModel;
 
     private TransactionFilterState.DateFilterOption draftDateOption =
             TransactionFilterState.DateFilterOption.ALL;
@@ -45,9 +43,9 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
     @Nullable
     private String draftTypeFilter;
     @Nullable
-    private Long draftCategoryId;
+    private String draftCategoryId;
 
-    private List<Category> allCategories = new ArrayList<>();
+    private List<CategoryEntity> allCategories = new ArrayList<>();
     private ChipGroup chipGroupDate;
     private ChipGroup chipGroupType;
     private ChipGroup chipGroupCategory;
@@ -63,7 +61,6 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
         View view = inflater.inflate(R.layout.bottom_sheet_transaction_filter, container, false);
 
         transactionViewModel = new ViewModelProvider(requireActivity()).get(TransactionViewModel.class);
-        categoryViewModel = new ViewModelProvider(requireActivity()).get(CategoryViewModel.class);
 
         TransactionFilterState current = transactionViewModel.getCurrentFilterState();
         draftDateOption = current.dateFilterOption;
@@ -82,7 +79,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
         setupDateChips(view);
         setupTypeChips();
 
-        categoryViewModel.getAllCategories().observe(getViewLifecycleOwner(), categories -> {
+        transactionViewModel.getAllCategories().observe(getViewLifecycleOwner(), categories -> {
             allCategories = categories != null ? categories : new ArrayList<>();
             renderCategoryChips();
         });
@@ -165,7 +162,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
 
     private void showCustomDateRangePicker() {
         MaterialDatePicker<Pair<Long, Long>> picker = MaterialDatePicker.Builder.dateRangePicker()
-                .setTitleText("Chọn khoảng ngày")
+                .setTitleText(R.string.tx_filter_pick_range)
                 .build();
 
         picker.addOnPositiveButtonClickListener(selection -> {
@@ -206,8 +203,8 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
             LocalDate endInclusive = Instant.ofEpochMilli(draftCustomToMillis - 1)
                     .atZone(DateRanges.ZONE)
                     .toLocalDate();
-            tvCustomDateRange.setText(
-                    "Từ " + SHORT_DATE.format(start) + " đến " + SHORT_DATE.format(endInclusive));
+            tvCustomDateRange.setText(getString(R.string.tx_filter_range,
+                    SHORT_DATE.format(start), SHORT_DATE.format(endInclusive)));
             tvCustomDateRange.setVisibility(View.VISIBLE);
         } else {
             tvCustomDateRange.setVisibility(View.GONE);
@@ -215,9 +212,9 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void setupTypeChips() {
-        if (Constants.TYPE_EXPENSE.equals(draftTypeFilter)) {
+        if (TransactionType.EXPENSE.equals(draftTypeFilter)) {
             chipGroupType.check(R.id.chipTypeExpense);
-        } else if (Constants.TYPE_INCOME.equals(draftTypeFilter)) {
+        } else if (TransactionType.INCOME.equals(draftTypeFilter)) {
             chipGroupType.check(R.id.chipTypeIncome);
         } else {
             chipGroupType.check(R.id.chipTypeAll);
@@ -229,9 +226,9 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
             }
             int id = checkedIds.get(0);
             if (id == R.id.chipTypeExpense) {
-                draftTypeFilter = Constants.TYPE_EXPENSE;
+                draftTypeFilter = TransactionType.EXPENSE;
             } else if (id == R.id.chipTypeIncome) {
-                draftTypeFilter = Constants.TYPE_INCOME;
+                draftTypeFilter = TransactionType.INCOME;
             } else {
                 draftTypeFilter = null;
             }
@@ -244,8 +241,8 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
         if (draftCategoryId == null || draftTypeFilter == null) {
             return;
         }
-        for (Category c : allCategories) {
-            if (c.id == draftCategoryId && draftTypeFilter.equals(c.type)) {
+        for (CategoryEntity c : allCategories) {
+            if (c.id.equals(draftCategoryId) && draftTypeFilter.equals(c.type)) {
                 return;
             }
         }
@@ -255,7 +252,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
     private void renderCategoryChips() {
         chipGroupCategory.removeAllViews();
 
-        Chip allChip = createFilterChip("Tất cả danh mục");
+        Chip allChip = createFilterChip(getString(R.string.tx_filter_all_categories));
         int allChipId = View.generateViewId();
         allChip.setId(allChipId);
         allChip.setOnClickListener(v -> draftCategoryId = null);
@@ -263,7 +260,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
 
         int chipIdToSelect = allChipId;
 
-        for (Category category : allCategories) {
+        for (CategoryEntity category : allCategories) {
             if (draftTypeFilter != null && !draftTypeFilter.equals(category.type)) {
                 continue;
             }
@@ -273,7 +270,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
             chip.setOnClickListener(v -> draftCategoryId = category.id);
             chipGroupCategory.addView(chip);
 
-            if (draftCategoryId != null && draftCategoryId == category.id) {
+            if (category.id.equals(draftCategoryId)) {
                 chipIdToSelect = chipId;
             }
         }

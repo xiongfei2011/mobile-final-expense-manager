@@ -10,158 +10,146 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
-import com.example.expensemanager.data.local.entity.Transaction;
-import com.example.expensemanager.data.local.entity.TransactionWithDetails;
+import com.example.expensemanager.data.model.CategoryEntity;
+import com.example.expensemanager.data.model.ExchangeRateEntity;
+import com.example.expensemanager.data.model.TransactionEntity;
+import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.model.TransactionWithDetails;
+import com.example.expensemanager.data.repository.CategoryRepository;
+import com.example.expensemanager.data.repository.ExchangeRateRepository;
+import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.data.repository.TransactionRepository;
 import com.example.expensemanager.util.DateRanges;
 
 import java.time.LocalDate;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ViewModel for listing, filtering, sorting, inspecting, editing, and deleting transactions.
- */
 public class TransactionViewModel extends AndroidViewModel {
-
-    public static final class TransactionUiModel {
-        @NonNull
-        public final List<TransactionWithDetails> items;
-        @NonNull
-        public final TransactionSummary summary;
-        public final boolean hasAnyTransactionsInDb;
-        @NonNull
-        public final TransactionFilterState filterState;
-
-        public TransactionUiModel(
-                @NonNull List<TransactionWithDetails> items,
-                @NonNull TransactionSummary summary,
-                boolean hasAnyTransactionsInDb,
-                @NonNull TransactionFilterState filterState) {
-            this.items = items;
-            this.summary = summary;
-            this.hasAnyTransactionsInDb = hasAnyTransactionsInDb;
-            this.filterState = filterState;
-        }
-    }
-
     private final TransactionRepository repository;
-    private final LiveData<List<TransactionWithDetails>> allTransactionsSource;
-    private final MutableLiveData<TransactionFilterState> filterStateLiveData =
+    private final ExchangeRateRepository exchangeRateRepository;
+    private final LiveData<List<TransactionWithDetails>> allTransactions;
+    private final MutableLiveData<TransactionFilterState> filterState =
             new MutableLiveData<>(new TransactionFilterState());
-    private final MediatorLiveData<TransactionUiModel> uiModel = new MediatorLiveData<>();
-
-    @Nullable
-    private List<TransactionWithDetails> latestSourceTransactions;
+    private final MediatorLiveData<List<TransactionWithDetails>> displayedTransactions = new MediatorLiveData<>();
+    private final MediatorLiveData<List<CategoryEntity>> allCategories = new MediatorLiveData<>();
 
     public TransactionViewModel(@NonNull Application application) {
         super(application);
-        repository = new TransactionRepository(application);
-        allTransactionsSource = repository.getAllTransactions();
+        repository = TransactionRepository.getInstance(application);
+        exchangeRateRepository = ExchangeRateRepository.getInstance(application);
+        allTransactions = repository.observeWithDetails(null);
+        displayedTransactions.addSource(allTransactions, list -> refilter());
+        displayedTransactions.addSource(filterState, state -> refilter());
 
-        uiModel.addSource(allTransactionsSource, transactions -> {
-            latestSourceTransactions = transactions;
-            recomputeUiModel();
-        });
-        uiModel.addSource(filterStateLiveData, state -> recomputeUiModel());
+        CategoryRepository categories = CategoryRepository.getInstance(application);
+        LiveData<List<CategoryEntity>> expense = categories.observeByType(TransactionType.EXPENSE);
+        LiveData<List<CategoryEntity>> income = categories.observeByType(TransactionType.INCOME);
+        allCategories.addSource(expense, list -> allCategories.setValue(join(expense, income)));
+        allCategories.addSource(income, list -> allCategories.setValue(join(expense, income)));
     }
 
-    private void recomputeUiModel() {
-        List<TransactionWithDetails> source = latestSourceTransactions;
-        if (source == null) {
-            return;
+    private void refilter() {
+        if (allTransactions.getValue() == null) {
+            return; // not loaded yet: no empty-state flash
         }
-        TransactionFilterState state = getCurrentFilterState();
-        LocalDate today = LocalDate.now(DateRanges.ZONE);
-        List<TransactionWithDetails> filtered = TransactionListProcessor.filterAndSort(source, state, today);
-        TransactionSummary summary = TransactionListProcessor.computeSummary(filtered);
-        boolean hasAny = !source.isEmpty();
-        uiModel.setValue(new TransactionUiModel(filtered, summary, hasAny, state));
+        displayedTransactions.setValue(TransactionListProcessor.filterAndSort(
+                allTransactions.getValue(), getCurrentFilterState(), LocalDate.now(DateRanges.ZONE)));
+    }
+
+    private static List<CategoryEntity> join(LiveData<List<CategoryEntity>> first,
+                                             LiveData<List<CategoryEntity>> second) {
+        List<CategoryEntity> all = new ArrayList<>();
+        if (first.getValue() != null) all.addAll(first.getValue());
+        if (second.getValue() != null) all.addAll(second.getValue());
+        return all;
+    }
+
+    public LiveData<List<ExchangeRateEntity>> observeExchangeRates() {
+        return exchangeRateRepository.observeAll();
+    }
+
+    public void refreshExchangeRates(RepositoryCallback<Long> callback) {
+        exchangeRateRepository.refreshNow(callback);
+    }
+
+    /** Expense categories first, then income ones. */
+    public LiveData<List<CategoryEntity>> getAllCategories() {
+        return allCategories;
+    }
+
+    /** The visible transactions after search, filters and sort. */
+    public LiveData<List<TransactionWithDetails>> getDisplayedTransactions() {
+        return displayedTransactions;
+    }
+
+    /** Null once the transaction is deleted or hidden. */
+    public LiveData<TransactionWithDetails> getTransaction(String id) {
+        return Transformations.map(allTransactions, list -> {
+            for (TransactionWithDetails item : list) {
+                if (item.transaction.id.equals(id)) {
+                    return item;
+                }
+            }
+            return null;
+        });
+    }
+
+    public LiveData<TransactionFilterState> getFilterState() {
+        return filterState;
     }
 
     @NonNull
     public TransactionFilterState getCurrentFilterState() {
-        TransactionFilterState state = filterStateLiveData.getValue();
+        TransactionFilterState state = filterState.getValue();
         return state != null ? state : new TransactionFilterState();
     }
 
-    public LiveData<TransactionUiModel> getUiModel() {
-        return uiModel;
-    }
-
-    public LiveData<List<TransactionWithDetails>> getDisplayedTransactions() {
-        return Transformations.map(uiModel, model ->
-                model != null ? model.items : Collections.emptyList());
-    }
-
-    public LiveData<TransactionWithDetails> getTransactionById(long id) {
-        return repository.getTransactionById(id);
-    }
-
-    public void setSearchQuery(@Nullable String query) {
-        String safeQuery = query == null ? "" : query;
-        TransactionFilterState current = getCurrentFilterState();
-        if (!safeQuery.equals(current.searchQuery)) {
-            filterStateLiveData.setValue(current.withSearchQuery(safeQuery));
+    public void setSearchQuery(@NonNull String query) {
+        if (!query.equals(getCurrentFilterState().searchQuery)) {
+            filterState.setValue(getCurrentFilterState().withSearchQuery(query));
         }
     }
 
-    public void filterByTag(@Nullable Long tagId) {
-        TransactionFilterState current = getCurrentFilterState();
-        filterStateLiveData.setValue(current.withTagId(tagId));
-    }
-
-    public void applyDialogFilters(
-            @NonNull TransactionFilterState.DateFilterOption dateOption,
-            @Nullable Long customFromMillis,
-            @Nullable Long customToMillis,
-            @Nullable String typeFilter,
-            @Nullable Long categoryIdFilter) {
-        TransactionFilterState current = getCurrentFilterState();
-        filterStateLiveData.setValue(current.withDialogFilters(
-                dateOption, customFromMillis, customToMillis, typeFilter, categoryIdFilter));
-    }
-
     public void toggleSortOrder() {
-        TransactionFilterState current = getCurrentFilterState();
-        TransactionFilterState.SortOrder next =
-                current.sortOrder == TransactionFilterState.SortOrder.NEWEST_FIRST
-                        ? TransactionFilterState.SortOrder.OLDEST_FIRST
-                        : TransactionFilterState.SortOrder.NEWEST_FIRST;
-        filterStateLiveData.setValue(current.withSortOrder(next));
+        TransactionFilterState state = getCurrentFilterState();
+        filterState.setValue(state.withSortOrder(state.sortOrder == TransactionFilterState.SortOrder.NEWEST_FIRST
+                ? TransactionFilterState.SortOrder.OLDEST_FIRST : TransactionFilterState.SortOrder.NEWEST_FIRST));
+    }
+
+    public void applyDialogFilters(@NonNull TransactionFilterState.DateFilterOption dateOption,
+                                   @Nullable Long fromMillis, @Nullable Long toMillis,
+                                   @Nullable String type, @Nullable String categoryId) {
+        filterState.setValue(getCurrentFilterState()
+                .withDialogFilters(dateOption, fromMillis, toMillis, type, categoryId));
     }
 
     public void clearFilters() {
-        filterStateLiveData.setValue(getCurrentFilterState().resetFilters());
+        filterState.setValue(getCurrentFilterState().resetFilters());
     }
 
-    public void saveTransaction(
-            double amount,
-            String note,
-            long categoryId,
-            String type,
-            long timestamp,
-            List<Long> tagIds,
-            Runnable onSuccess) {
-        Transaction tx = new Transaction(amount, note, timestamp, categoryId, type);
-        repository.insertTransactionWithTags(tx, tagIds, onSuccess);
+    /** A null tag shows every transaction. */
+    public void filterByTag(@Nullable String tagId) {
+        filterState.setValue(getCurrentFilterState().withTagId(tagId));
     }
 
-    public void updateTransaction(
-            long transactionId,
-            double amount,
-            String note,
-            long categoryId,
-            String type,
-            long timestamp,
-            List<Long> tagIds,
-            Runnable onSuccess) {
-        Transaction tx = new Transaction(amount, note, timestamp, categoryId, type);
-        tx.id = transactionId;
-        repository.updateTransactionWithTags(tx, tagIds, onSuccess);
+    @Nullable
+    public String getTagFilter() {
+        return getCurrentFilterState().tagIdFilter;
     }
 
-    public void deleteTransaction(long transactionId, Runnable onSuccess) {
-        repository.deleteTransaction(transactionId, onSuccess);
+    public void saveTransaction(TransactionEntity transaction, List<String> tagIds,
+                                RepositoryCallback<TransactionEntity> callback) {
+        repository.add(transaction, tagIds, callback);
+    }
+
+    public void updateTransaction(TransactionEntity transaction, List<String> tagIds,
+                                  RepositoryCallback<TransactionEntity> callback) {
+        repository.update(transaction, tagIds, callback);
+    }
+
+    /** A soft delete, so the deletion syncs to the cloud. */
+    public void deleteTransaction(String id, RepositoryCallback<Void> callback) {
+        repository.delete(id, callback);
     }
 }
