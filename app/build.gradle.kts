@@ -59,6 +59,8 @@ dependencies {
 
     // Charts on the Report tab
     implementation(libs.mpandroidchart)
+    // Reads receipts on the phone itself, no key; the model comes with Google Play services, not in the APK.
+    implementation(libs.mlkit.text.recognition)
 
     // App lock: fingerprint/face/screen lock prompt, and knowing when the whole app goes to the background
     implementation(libs.biometric)

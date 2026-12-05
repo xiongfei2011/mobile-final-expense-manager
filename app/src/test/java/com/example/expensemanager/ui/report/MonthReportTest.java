@@ -106,6 +106,47 @@ public class MonthReportTest {
         assertTrue(lines[2].startsWith("15/11/2026,Thu,"));
     }
 
+    @Test
+    public void incomeIsSplitIntoNeedsWantsAndSavings() {
+        ReportRow food = row(TransactionType.EXPENSE, "Ăn uống", 6_000_000, NOV_15, false);
+        food.categoryId = "sys_food";
+        ReportRow bills = row(TransactionType.EXPENSE, "Hóa đơn", 1_000_000, NOV_15, true);
+        bills.categoryId = "sys_bills";
+        ReportRow games = row(TransactionType.EXPENSE, "Game", 2_000_000, NOV_15, false);
+        games.categoryId = "custom-uuid";
+        ReportRow salary = row(TransactionType.INCOME, "Lương", 10_000_000, NOV_15, false);
+        salary.categoryId = "sys_salary";
+        ReportRow octoberFood = row(TransactionType.EXPENSE, "Ăn uống", 9_000_000, OCT_31_LATE, false);
+        octoberFood.categoryId = "sys_food";
+        IncomePlan plan = new MonthReport(NOVEMBER, Arrays.asList(food, bills, games, salary, octoberFood))
+                .plan(IncomePlan.RULE_50_30_20);
+
+        assertEquals(5_000_000, plan.target(IncomePlan.NEEDS));
+        assertEquals(3_000_000, plan.target(IncomePlan.WANTS));
+        assertEquals(2_000_000, plan.target(IncomePlan.SAVINGS));
+        assertEquals("Hidden bills count too; October does not", 7_000_000, plan.actual(IncomePlan.NEEDS));
+        assertEquals("Custom categories are wants", 2_000_000, plan.actual(IncomePlan.WANTS));
+        assertEquals(1_000_000, plan.actual(IncomePlan.SAVINGS));
+        assertEquals(2_000_000, plan.overBy(IncomePlan.NEEDS));
+        assertEquals(0, plan.overBy(IncomePlan.WANTS));
+        assertEquals("Saved 1.000.000 of the 2.000.000 aimed for", 1_000_000, plan.overBy(IncomePlan.SAVINGS));
+
+        IncomePlan own = new MonthReport(NOVEMBER, Arrays.asList(food, salary)).plan(new int[]{70, 20, 10});
+        assertEquals(7_000_000, own.target(IncomePlan.NEEDS));
+        assertEquals(0, own.overBy(IncomePlan.NEEDS));
+        assertEquals(4_000_000, own.actual(IncomePlan.SAVINGS));
+    }
+
+    @Test
+    public void onlySharesAddingUpToHundredAreAccepted() {
+        assertTrue(IncomePlan.isValid(new int[]{50, 30, 20}));
+        assertTrue(IncomePlan.isValid(new int[]{100, 0, 0}));
+        assertFalse(IncomePlan.isValid(new int[]{50, 30, 30}));
+        assertFalse(IncomePlan.isValid(new int[]{120, -10, -10}));
+        assertFalse(IncomePlan.isValid(new int[]{50, 50}));
+        assertFalse(IncomePlan.isValid(null));
+    }
+
     private static ReportRow row(String type, String category, long amount, long date, boolean hidden) {
         ReportRow row = new ReportRow();
         row.type = type;

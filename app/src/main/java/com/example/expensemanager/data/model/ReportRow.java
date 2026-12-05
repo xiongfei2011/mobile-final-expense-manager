@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 public class ReportRow {
     public long date;
     public String type;
+    public String categoryId;
     public String categoryName;
     public String categoryColor;
     public long amountVnd;

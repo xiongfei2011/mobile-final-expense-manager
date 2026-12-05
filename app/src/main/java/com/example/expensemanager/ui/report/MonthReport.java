@@ -40,6 +40,9 @@ public final class MonthReport {
     @Nullable
     public final String risingCategory;
     public final long risingAmount;
+    /** This month's spending on needs and on wants, for {@link #plan}. */
+    private final long needsExpense;
+    private final long wantsExpense;
 
     public static final class CategoryTotal {
         public final String name;
@@ -63,6 +66,8 @@ public final class MonthReport {
         long monthIncome = 0;
         long monthExpense = 0;
         int hidden = 0;
+        long needs = 0;
+        long wants = 0;
         Map<String, CategoryTotal> byCategory = new LinkedHashMap<>();
         Map<String, Long> previousByCategory = new HashMap<>();
         YearMonth previousMonth = month.minusMonths(1);
@@ -93,6 +98,11 @@ public final class MonthReport {
                 continue;
             }
             monthExpense += row.amountVnd;
+            if (IncomePlan.isNeed(row.categoryId)) {
+                needs += row.amountVnd;
+            } else {
+                wants += row.amountVnd;
+            }
             int day = Instant.ofEpochMilli(row.date).atZone(DateRanges.ZONE).getDayOfMonth();
             dailyExpense[day - 1] += row.amountVnd;
             weeklyExpense[(day - 1) / 7] += row.amountVnd;
@@ -103,6 +113,8 @@ public final class MonthReport {
         income = monthIncome;
         expense = monthExpense;
         hiddenCount = hidden;
+        needsExpense = needs;
+        wantsExpense = wants;
         List<CategoryTotal> sorted = new ArrayList<>(byCategory.values());
         sorted.sort((a, b) -> Long.compare(b.total, a.total));
         expenseByCategory = Collections.unmodifiableList(sorted);
@@ -131,6 +143,11 @@ public final class MonthReport {
     @Nullable
     public Integer savingsPercent() {
         return income == 0 ? null : (int) ((income - expense) * 100 / income);
+    }
+
+    /** The month's income split by {@code percents} (needs, wants, savings), next to what really happened. */
+    public IncomePlan plan(int[] percents) {
+        return new IncomePlan(percents, income, needsExpense, wantsExpense);
     }
 
     public boolean isEmpty() {
