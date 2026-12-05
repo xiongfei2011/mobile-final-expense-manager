@@ -3,19 +3,19 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:padding="@dimen/space_20">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Chọn hoặc tạo thẻ mới"
-        android:textSize="18sp"
+        android:textSize="@dimen/text_title"
         android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/space_12"
         android:orientation="horizontal">
 
         <EditText
@@ -37,12 +37,13 @@
         android:id="@+id/chipGroupSelectableTags"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" />
+        android:layout_marginTop="@dimen/space_medium" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnConfirmTags"
+        style="@style/Widget.ExpenseManager.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="@dimen/space_20"
         android:text="Xác nhận thẻ đã chọn" />
 </LinearLayout>

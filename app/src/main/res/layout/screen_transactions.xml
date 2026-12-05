@@ -12,18 +12,17 @@
         android:orientation="vertical">
 
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_marginTop="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            android:layout_marginHorizontal="@dimen/space_12"
+            android:layout_marginTop="@dimen/space_small">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="@dimen/space_12">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -36,15 +35,15 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/tx_summary_balance"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="12sp" />
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_caption" />
 
                     <TextView
                         android:id="@+id/tvSummaryCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="12sp" />
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_caption" />
                 </LinearLayout>
 
                 <TextView
@@ -52,14 +51,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/on_surface"
-                    android:textSize="20sp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="@dimen/text_heading"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/space_small"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -72,15 +71,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/tx_summary_income"
-                            android:textColor="@color/on_surface_variant"
-                            android:textSize="12sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="@dimen/text_caption" />
 
                         <TextView
                             android:id="@+id/tvSummaryIncome"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/income"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_body"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -94,15 +93,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/tx_summary_expense"
-                            android:textColor="@color/on_surface_variant"
-                            android:textSize="12sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="@dimen/text_caption" />
 
                         <TextView
                             android:id="@+id/tvSummaryExpense"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/expense"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_body"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -112,8 +111,8 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="@dimen/space_12"
+            android:layout_marginTop="@dimen/space_small"
             android:hint="@string/tx_search_hint"
             app:endIconMode="clear_text">
 
@@ -130,7 +129,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="@dimen/space_12"
             android:scrollbars="none">
 
             <LinearLayout
@@ -144,14 +143,14 @@
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp" />
+                    android:layout_marginEnd="@dimen/space_small" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenFilters"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp" />
+                    android:layout_marginEnd="@dimen/space_small" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnClearFilters"
@@ -167,16 +166,16 @@
             android:id="@+id/tvActiveFiltersSummary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="14dp"
-            android:paddingTop="4dp"
-            android:textColor="@color/primary"
-            android:textSize="12sp"
+            android:paddingHorizontal="@dimen/space_medium"
+            android:paddingTop="@dimen/space_extra_small"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="@dimen/space_12"
             android:scrollbars="none">
 
             <com.google.android.material.chip.ChipGroup
@@ -198,7 +197,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:padding="12dp"
+                android:padding="@dimen/space_12"
                 android:paddingBottom="84dp" />
 
             <LinearLayout
@@ -207,7 +206,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="24dp"
+                android:padding="@dimen/space_large"
                 android:visibility="gone">
 
                 <com.example.expensemanager.ui.common.UiStateView
@@ -220,7 +219,7 @@
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/space_12"
                     android:text="@string/tx_clear_filters"
                     android:visibility="gone" />
             </LinearLayout>

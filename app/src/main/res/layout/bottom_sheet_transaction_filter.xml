@@ -8,29 +8,29 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="@dimen/space_20">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/tx_filter_title"
-            android:textColor="@color/on_surface"
-            android:textSize="18sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_medium"
             android:text="@string/tx_filter_period"
-            android:textColor="@color/on_surface"
+            android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupFilterDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_small"
             app:selectionRequired="true"
             app:singleSelection="true">
 
@@ -74,24 +74,24 @@
             android:id="@+id/tvCustomDateRange"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/primary"
-            android:textSize="13sp"
+            android:layout_marginTop="@dimen/space_extra_small"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_medium"
             android:text="@string/tx_filter_type"
-            android:textColor="@color/on_surface"
+            android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupFilterType"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_small"
             app:selectionRequired="true"
             app:singleSelection="true">
 
@@ -120,23 +120,23 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_medium"
             android:text="@string/tx_category_label"
-            android:textColor="@color/on_surface"
+            android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupFilterCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_small"
             app:selectionRequired="true"
             app:singleSelection="true" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/space_large"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
@@ -144,12 +144,13 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="@dimen/space_small"
                 android:layout_weight="1"
                 android:text="@string/tx_clear_filters" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterApply"
+                style="@style/Widget.ExpenseManager.Button"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
