@@ -17,6 +17,8 @@ import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.util.DateRanges;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
@@ -55,6 +57,17 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
     private ChipGroup chipGroupCategory;
     private TextView tvCustomDateRange;
     private boolean updatingDateChipsProgrammatically = false;
+
+    /** Opens fully: the Apply and Reset buttons sit at the end of a long sheet. */
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (getDialog() instanceof BottomSheetDialog) {
+            BottomSheetBehavior<?> behavior = ((BottomSheetDialog) getDialog()).getBehavior();
+            behavior.setSkipCollapsed(true);
+            behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+        }
+    }
 
     @Nullable
     @Override

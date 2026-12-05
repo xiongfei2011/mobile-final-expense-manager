@@ -51,14 +51,19 @@ public final class AppLock implements Application.ActivityLifecycleCallbacks, De
     }
 
     /** True when the phone has a fingerprint, face or screen lock the prompt can use. */
-    static boolean isAvailable(Context context) {
+    public static boolean isAvailable(Context context) {
         return BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS;
     }
 
     /** Asks the user to prove it is them before a lock setting changes. */
     static void confirm(FragmentActivity activity, Runnable onSuccess, Runnable onFailure) {
+        confirm(activity, R.string.settings_app_lock_confirm, onSuccess, onFailure);
+    }
+
+    /** Asks the user to prove it is them before something private is shown; {@code subtitleRes} says what. */
+    public static void confirm(FragmentActivity activity, int subtitleRes, Runnable onSuccess, Runnable onFailure) {
         instance.authenticating = true;
-        prompt(activity, R.string.settings_app_lock_confirm, () -> {
+        prompt(activity, subtitleRes, () -> {
             instance.authenticating = false;
             onSuccess.run();
         }, error -> {

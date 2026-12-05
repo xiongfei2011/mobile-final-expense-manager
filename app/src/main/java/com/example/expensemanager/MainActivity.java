@@ -38,6 +38,7 @@ import com.example.expensemanager.ui.reminder.ReminderScreen;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.navigation.Screen;
 import com.example.expensemanager.ui.report.ReportScreen;
+import com.example.expensemanager.ui.settings.AppLock;
 import com.example.expensemanager.ui.settings.SettingsScreen;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
@@ -265,7 +266,19 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnSortOrder).setOnClickListener(view -> transactionViewModel.toggleSortOrder());
         MaterialButton showHidden = findViewById(R.id.btnShowHidden);
         showHidden.setChecked(transactionViewModel.isShowingHidden());
-        showHidden.addOnCheckedChangeListener((button, checked) -> transactionViewModel.setShowHidden(checked));
+        showHidden.setOnClickListener(view -> {
+            // The click already flipped the button; it follows the view model only once allowed.
+            boolean show = showHidden.isChecked();
+            showHidden.setChecked(transactionViewModel.isShowingHidden());
+            if (!show) {
+                transactionViewModel.setShowHidden(false);
+            } else if (AppLock.isAvailable(this)) {
+                AppLock.confirm(this, R.string.tx_show_hidden_confirm,
+                        () -> transactionViewModel.setShowHidden(true), () -> { });
+            } else {
+                transactionViewModel.setShowHidden(true); // no screen lock on the phone to ask for
+            }
+        });
         findViewById(R.id.btnOpenFilters).setOnClickListener(view ->
                 new TransactionFilterBottomSheet().show(getSupportFragmentManager(), "TransactionFilter"));
         findViewById(R.id.btnClearFilters).setOnClickListener(view -> transactionViewModel.clearFilters());
@@ -288,6 +301,7 @@ public class MainActivity extends AppCompatActivity {
         ((MaterialButton) findViewById(R.id.btnOpenFilters)).setText(structured > 0
                 ? getString(R.string.tx_filters_count, structured) : getString(R.string.tx_filters));
         findViewById(R.id.btnClearFilters).setVisibility(state.hasActiveFilters() ? View.VISIBLE : View.GONE);
+        ((MaterialButton) findViewById(R.id.btnShowHidden)).setChecked(transactionViewModel.isShowingHidden());
         renderActiveFilters(state);
 
         if (items == null) {
@@ -367,6 +381,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void bindMoreItem(int viewId, Screen screen) {
         findViewById(viewId).setOnClickListener(view -> showScreen(screen));
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) {
+            transactionViewModel.setShowHidden(false); // leaving the app hides private transactions again
+        }
     }
 
     @Override

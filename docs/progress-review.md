@@ -37,6 +37,8 @@
 >
 > **Cập nhật 04/12/2026 (lần 16):** chatbot đã merge (PR #27). Làm **Nhóm/chia tiền** trên nhánh `feat/group-split` (**chưa commit**): Thêm → Nhóm; tạo nhóm, mời bằng mã, ghi ai trả và chia đều cho ai, xem mỗi người còn nợ bao nhiêu, gợi ý "ai trả ai" và ghi nhận đã trả. Firestore, không đổi database. Rule mới đã publish, test trên Firestore thật qua. Xem mục 5, bước 12.
 >
+> **Cập nhật 05/12/2026 (lần 18):** nhánh `feat/voice-input-and-fixes` (tạo từ `dev`, **chưa commit**): **nhập bằng giọng nói** (mục 6). Sửa thêm: màn Lọc mở hết chiều cao nên thấy ngay hai nút dưới; bật "Xem mục đã ẩn" phải mở khóa (vân tay/mã PIN) nếu máy có khóa màn hình, và tự tắt khi rời app; ở tab Giao dịch phần thẻ tổng, ô tìm, thanh lọc cuộn đi khi kéo danh sách (kéo xuống thì hiện lại), nên màn ngang có chỗ cho danh sách.
+>
 > Các mục đã xong được đánh dấu ✅ bên dưới.
 
 ## 0. Tóm tắt nhanh
@@ -45,9 +47,9 @@
 |---|---|
 | **Build** | ✅ Build, unit test và lint đều qua trên `dev`. `RepositoryTest` chạy trên điện thoại thật: **13/13 qua**. Chưa chạy đủ `connectedAndroidTest`. |
 | **Nguyên nhân cũ** | Merge PR #11 ghi đè `AppDatabase`, `MainActivity`, `activity_main.xml`. ✅ Đã gộp về một lớp dữ liệu và khôi phục bottom navigation. |
-| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24), **chế độ offline tự đồng bộ lại khi có mạng**, **ngân sách chung với gia đình, bạn bè** (PR #26), **trợ lý chi tiêu (chatbot)** (PR #27), **nhóm chia tiền** (PR #28), **xem, sửa, xóa, tìm kiếm, lọc giao dịch** (#5, PR #29, #30), **ẩn/hiện giao dịch riêng tư** (trên `dev`, chưa commit). Phần II xong khoảng **93%** (25 ✅, 0 🟡, 2 ❌ trên 27 mục). |
+| **Chức năng** | Có: thêm giao dịch (tiền `long`, không crash khi nhập sai), quản lý danh mục, gắn thẻ và lọc theo thẻ, khung 5 tab, **ngân sách theo tháng có cảnh báo 80%/100% và thông báo Android**, **tab Tổng quan**, **tab Báo cáo có biểu đồ ngày/tuần/6 tháng, nhận xét tài chính, xuất CSV/PDF**, **gợi ý mức chi mỗi ngày trên ngân sách**, **màn hình Cài đặt: chế độ Sáng/Tối/Theo máy, khóa ứng dụng, sao lưu & khôi phục**, **Nợ & khoản vay có lãi gợi ý, lịch sử trả, nhắc hạn trả**, **nhắc thanh toán định kỳ**, **màu chủ đạo**, **xuất toàn bộ giao dịch** (đã merge, PR #20), **đăng nhập Firebase bằng email/mật khẩu và số điện thoại OTP** (PR #21, #22), **đồng bộ dữ liệu giữa các máy qua Firestore** (PR #23, #25), **gợi ý danh mục** và **nhiều tiền tệ, tỷ giá tự cập nhật** (partner, PR #24), **chế độ offline tự đồng bộ lại khi có mạng**, **ngân sách chung với gia đình, bạn bè** (PR #26), **trợ lý chi tiêu (chatbot)** (PR #27), **nhóm chia tiền** (PR #28), **xem, sửa, xóa, tìm kiếm, lọc giao dịch** (#5, PR #29, #30), **ẩn/hiện giao dịch riêng tư**, **nhập bằng giọng nói** (`feat/voice-input-and-fixes`, chưa commit). Phần II xong khoảng **96%** (26 ✅, 0 🟡, 1 ❌ trên 27 mục). |
 | **Làm gì ngay** | 1) Thử Thêm → Nhóm với tài khoản thứ hai, rồi commit + push `feat/group-split`, mở PR vào `dev` (bước 12). Hỏi thử vài câu trong Thêm → Trợ lý chi tiêu (bước 11). Thử ngân sách chung với tài khoản thứ hai (bước 10). Thử tay thêm giao dịch USD và đổi tiền tệ hiển thị (bản v5 đã cài trên điện thoại). 2) Test đồng bộ với máy thứ hai (bước 9, mục 3). **Nhắc partner:** code mới **không được xóa cứng** dòng nào (chỉ `isDeleted = true` và cập nhật `updatedAt`). 3) Gửi partner các góp ý nhỏ cho #7, #8 (mục 2). 4) Các việc cũ còn treo: chụp minh chứng và đóng #4, #6, #12, #2, #7, #8; đóng #9 nếu PR #14 chưa đóng. |
-| **Issue tiếp theo của bạn** | Nhập bằng giọng nói, cuối cùng đa ngôn ngữ. |
+| **Issue tiếp theo của bạn** | Đa ngôn ngữ (mục cuối còn ❌ của phần II). |
 
 ---
 
@@ -138,7 +140,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 6 | Chọn theme và màu theo sở thích | ✅ | `feat/settings`. Cài đặt → Màu chủ đạo: Xanh ngọc (mặc định), Xanh dương, Tím, Cam, Hồng, mỗi màu có bản sáng/tối riêng; áp dụng ngay cho mọi màn hình, nút, thanh điều hướng, thanh ngân sách. Kết hợp với Sáng/Tối/Theo máy. |
 | 6 | Dark mode | ✅ | `feat/settings`. Cài đặt → Giao diện: Theo máy / Sáng / Tối, áp dụng ngay, mở lại app vẫn giữ. |
 | 6 | Đa ngôn ngữ (Việt, Anh) | ❌ | Chỉ có `values/strings.xml`, chưa có `values-en/`. Chuỗi của Ngân sách và Tổng quan đã nằm trong `strings.xml`; phần danh mục, thẻ, giao dịch còn viết thẳng trong Java (lỗi 7, mục 4). |
-| 6 | Nhập bằng giọng nói | ❌ | |
+| 6 | Nhập bằng giọng nói | ✅ | `feat/voice-input-and-fixes`. Nút "Nhập bằng giọng nói" ở màn thêm giao dịch mở màn nghe của Google (tiếng Việt, không cần quyền micro). `VoiceParser` tách số tiền và ghi chú: "ăn trưa 50 nghìn" → 50.000 ₫, ghi chú "ăn trưa"; hiểu k/nghìn/ngàn/triệu/tr/củ/trăm/tỷ, "rưỡi", "1,5 triệu", "20.000.000 đồng", cộng "2 triệu 500 nghìn". Ghi chú tự gợi ý danh mục như khi gõ. Có `VoiceParserTest`. |
 | 7 | Quản lý tài chính nhóm, chia tiền | ✅ | `feat/group-split`, bước 12. Nhóm trên Firestore, mời bằng mã; ghi ai trả, chia đều cho các thành viên được chọn; số dư từng người, gợi ý ai trả ai ít lần chuyển nhất, ghi nhận đã trả. |
 | 7 | Chia sẻ ngân sách với gia đình, bạn bè | ✅ | `feat/shared-budget`, bước 10. Ngân sách tháng trên Firestore, mời bằng mã qua bảng chia sẻ, thành viên cùng thêm khoản chi và thấy tiến độ, cảnh báo 80%/100%. |
 | 7 | Chatbot AI | ✅ | PR #27, bước 11. Trợ lý trả lời theo từ khóa từ dữ liệu trên máy (không gọi dịch vụ AI): chi/thu/số dư theo tháng hoặc danh mục, top danh mục, so với tháng trước, ngân sách, khoản vay, lời khuyên. |
@@ -167,7 +169,7 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 
 **Thứ tự gợi ý khi đến phần III:** phát hiện bất thường → 50/30/20 → OCR → dự đoán chi tiêu → đầu tư → các mục AI còn lại → liên kết ngân hàng.
 
-**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhóm 6 có dark mode, nhóm 8 có khóa app (`feat/settings`); nhóm 5 mới có offline sẵn nhờ Room. **Nhóm 3 đã xong hết** (ngân sách, cảnh báo, gợi ý điều chỉnh, biểu đồ ngày/tuần/tháng, báo cáo, xuất file, nhận xét) sau khi merge `feat/report-insights`. Các nhóm khác chưa xong hẳn. Nếu nộp hôm nay, phần Chức năng vẫn ở mức 0–3 điểm, vì chưa tới "hơn một nửa" chức năng.
+**Ước lượng:** 5/8 nhóm chức năng cơ bản có ít nhất một mục 🟡 hoặc ✅ (nhóm 1, 3, 5, 6, 8). Nhóm 6 có dark mode, nhóm 8 có khóa app (`feat/settings`); nhóm 5 mới có offline sẵn nhờ Room. **Nhóm 3 đã xong hết** (ngân sách, cảnh báo, gợi ý điều chỉnh, biểu đồ ngày/tuần/tháng, báo cáo, xuất file, nhận xét) sau khi merge `feat/report-insights`. Các nhóm khác chưa xong hẳn. (Đoạn này viết lúc đầu kỳ, nay đã cũ: phần II đã xong 26/27 mục, chỉ còn đa ngôn ngữ, nên Chức năng ở mức 5–7 điểm nếu ít lỗi.)
 
 ---
 

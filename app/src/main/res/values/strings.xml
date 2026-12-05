@@ -265,6 +265,10 @@
     <string name="tx_category_suggested_applied">Đã gợi ý: %1$s</string>
     <string name="tx_category_suggested_tap">Gợi ý: %1$s · Chạm để chọn</string>
     <string name="tx_note_hint">Ghi chú</string>
+    <string name="tx_voice_input">Nhập bằng giọng nói</string>
+    <string name="tx_voice_prompt">Nói số tiền và ghi chú, ví dụ: ăn trưa 50 nghìn</string>
+    <string name="tx_voice_unavailable">Máy chưa có dịch vụ nhận giọng nói</string>
+    <string name="tx_voice_no_amount">Chưa nghe được số tiền, hãy nhập tay</string>
     <string name="tx_currency_label">Tiền tệ</string>
     <string name="tx_rate_loading">Đang tải tỷ giá %1$s…</string>
     <string name="tx_rate_missing">Chưa có tỷ giá %1$s. Cần mạng để tải tỷ giá (không tự quy đổi 1:1).</string>
@@ -322,6 +326,7 @@
     <string name="tx_hidden_done">Đã ẩn giao dịch</string>
     <string name="tx_unhidden_done">Đã hiện lại giao dịch</string>
     <string name="tx_show_hidden">Xem mục đã ẩn</string>
+    <string name="tx_show_hidden_confirm">Xác thực để xem giao dịch đã ẩn</string>
     <string name="tx_hidden_mark">%1$s · Đã ẩn</string>
     <string name="tx_filter_all_tags">Tất cả thẻ</string>
     <string name="tx_remove_filter">Bỏ lọc %1$s</string>
