@@ -2,7 +2,10 @@ package com.example.expensemanager;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -12,6 +15,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -19,7 +23,10 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.expensemanager.data.model.CategoryEntity;
 import com.example.expensemanager.data.model.TagEntity;
+import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.model.TransactionWithDetails;
 import com.example.expensemanager.ui.budget.BudgetScreen;
 import com.example.expensemanager.ui.budget.SharedBudgetScreen;
 import com.example.expensemanager.ui.chat.ChatScreen;
@@ -35,12 +42,23 @@ import com.example.expensemanager.ui.settings.SettingsScreen;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
 import com.example.expensemanager.ui.transaction.TransactionAdapter;
+import com.example.expensemanager.ui.transaction.TransactionDetailBottomSheet;
+import com.example.expensemanager.ui.transaction.TransactionFilterBottomSheet;
+import com.example.expensemanager.ui.transaction.TransactionFilterState;
+import com.example.expensemanager.ui.transaction.TransactionListProcessor;
+import com.example.expensemanager.ui.transaction.TransactionSummary;
 import com.example.expensemanager.ui.transaction.TransactionViewModel;
+import com.example.expensemanager.util.CurrencyFormatter;
+import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -57,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
     private TagViewModel tagViewModel;
     private TransactionAdapter transactionAdapter;
     private List<TagEntity> tags = Collections.emptyList();
+    private List<CategoryEntity> categories = Collections.emptyList();
     private BudgetScreen budgetScreen;
     private DashboardScreen dashboardScreen;
     private ReportScreen reportScreen;
@@ -103,9 +122,28 @@ public class MainActivity extends AppCompatActivity {
         chatScreen = new ChatScreen(this);
         transactionViewModel = new ViewModelProvider(this).get(TransactionViewModel.class);
         tagViewModel = new ViewModelProvider(this).get(TagViewModel.class);
-        transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction);
+        transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction,
+                item -> TransactionDetailBottomSheet.newInstance(item.transaction.id)
+                        .show(getSupportFragmentManager(), "TransactionDetail"));
         // Observed for the whole activity so the list is ready whenever its tab is shown.
-        transactionViewModel.getDisplayedTransactions().observe(this, transactionAdapter::submitList);
+        transactionViewModel.getDisplayedTransactions().observe(this, list -> {
+            transactionAdapter.submitList(list);
+            if (currentScreen == Screen.TRANSACTION) {
+                renderTransactionState();
+            }
+        });
+        transactionViewModel.getFilterState().observe(this, state -> {
+            if (currentScreen == Screen.TRANSACTION) {
+                renderTagFilter();
+                renderTransactionState();
+            }
+        });
+        transactionViewModel.getAllCategories().observe(this, list -> {
+            categories = list;
+            if (currentScreen == Screen.TRANSACTION) {
+                renderTransactionState();
+            }
+        });
         tagViewModel.getAllTags().observe(this, list -> {
             tags = list;
             if (currentScreen == Screen.TRANSACTION) {
@@ -184,7 +222,9 @@ public class MainActivity extends AppCompatActivity {
             list.setAdapter(transactionAdapter);
             findViewById(R.id.fabAddTransaction).setOnClickListener(view ->
                     startActivity(new Intent(this, AddEditTransactionActivity.class)));
+            bindTransactionControls();
             renderTagFilter();
+            renderTransactionState();
         } else if (screen == Screen.MORE) {
             getLayoutInflater().inflate(R.layout.screen_more, screenContainer, true);
             findViewById(R.id.more_categories).setOnClickListener(view ->
@@ -203,6 +243,98 @@ public class MainActivity extends AppCompatActivity {
             UiStateView stateView = findViewById(R.id.screen_state);
             stateView.showEmpty(getString(screen.emptyTitleRes), getString(screen.emptyMessageRes));
         }
+    }
+
+    private void bindTransactionControls() {
+        EditText search = findViewById(R.id.edtSearchTransaction);
+        search.setText(transactionViewModel.getCurrentFilterState().searchQuery);
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+                transactionViewModel.setSearchQuery(text.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {
+            }
+        });
+        findViewById(R.id.btnSortOrder).setOnClickListener(view -> transactionViewModel.toggleSortOrder());
+        findViewById(R.id.btnOpenFilters).setOnClickListener(view ->
+                new TransactionFilterBottomSheet().show(getSupportFragmentManager(), "TransactionFilter"));
+        findViewById(R.id.btnClearFilters).setOnClickListener(view -> transactionViewModel.clearFilters());
+        findViewById(R.id.btnEmptyClearFilters).setOnClickListener(view -> transactionViewModel.clearFilters());
+    }
+
+    /** The summary, filter buttons and empty state of the transactions tab, from the view model's values. */
+    private void renderTransactionState() {
+        List<TransactionWithDetails> items = transactionViewModel.getDisplayedTransactions().getValue();
+        TransactionFilterState state = transactionViewModel.getCurrentFilterState();
+
+        EditText search = findViewById(R.id.edtSearchTransaction);
+        if (!search.getText().toString().equals(state.searchQuery)) {
+            search.setText(state.searchQuery); // cleared from a button or the filter sheet
+        }
+        ((MaterialButton) findViewById(R.id.btnSortOrder)).setText(
+                state.sortOrder == TransactionFilterState.SortOrder.NEWEST_FIRST
+                        ? R.string.tx_sort_newest : R.string.tx_sort_oldest);
+        int structured = state.getActiveStructuredFilterCount();
+        ((MaterialButton) findViewById(R.id.btnOpenFilters)).setText(structured > 0
+                ? getString(R.string.tx_filters_count, structured) : getString(R.string.tx_filters));
+        findViewById(R.id.btnClearFilters).setVisibility(state.hasActiveFilters() ? View.VISIBLE : View.GONE);
+        renderActiveFilters(state);
+
+        if (items == null) {
+            return; // still loading
+        }
+        TransactionSummary summary = TransactionListProcessor.computeSummary(items);
+        ((TextView) findViewById(R.id.tvSummaryCount)).setText(getString(R.string.tx_summary_count, summary.count));
+        TextView balance = findViewById(R.id.tvSummaryBalance);
+        balance.setText((summary.balance < 0 ? "-" : "") + CurrencyFormatter.formatVND(Math.abs(summary.balance)));
+        balance.setTextColor(ContextCompat.getColor(this, summary.balance < 0 ? R.color.expense : R.color.on_surface));
+        ((TextView) findViewById(R.id.tvSummaryIncome)).setText("+" + CurrencyFormatter.formatVND(summary.totalIncome));
+        ((TextView) findViewById(R.id.tvSummaryExpense)).setText("-" + CurrencyFormatter.formatVND(summary.totalExpense));
+
+        boolean empty = items.isEmpty();
+        findViewById(R.id.rvTransactions).setVisibility(empty ? View.GONE : View.VISIBLE);
+        findViewById(R.id.layoutEmptyState).setVisibility(empty ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnEmptyClearFilters).setVisibility(
+                empty && state.hasActiveFilters() ? View.VISIBLE : View.GONE);
+        if (empty) {
+            UiStateView stateView = findViewById(R.id.uiStateTransactions);
+            // Without filters an empty list means no transactions at all.
+            stateView.showEmpty(getString(state.hasActiveFilters()
+                            ? R.string.tx_no_results_title : R.string.empty_transaction_title),
+                    getString(state.hasActiveFilters()
+                            ? R.string.tx_no_results_message : R.string.empty_transaction_message));
+        }
+    }
+
+    private void renderActiveFilters(TransactionFilterState state) {
+        List<String> parts = new ArrayList<>();
+        if (state.dateFilterOption == TransactionFilterState.DateFilterOption.CUSTOM
+                && state.customFromMillis != null && state.customToMillis != null) {
+            DateTimeFormatter day = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            parts.add(day.format(Instant.ofEpochMilli(state.customFromMillis).atZone(DateRanges.ZONE))
+                    + " - " + day.format(Instant.ofEpochMilli(state.customToMillis - 1).atZone(DateRanges.ZONE)));
+        } else if (state.dateFilterOption != TransactionFilterState.DateFilterOption.ALL) {
+            parts.add(getString(state.dateFilterOption.labelRes));
+        }
+        if (state.typeFilter != null) {
+            parts.add(getString(TransactionType.EXPENSE.equals(state.typeFilter)
+                    ? R.string.tx_type_expense : R.string.tx_type_income));
+        }
+        for (CategoryEntity category : categories) {
+            if (category.id.equals(state.categoryIdFilter)) {
+                parts.add(category.name);
+            }
+        }
+        TextView summary = findViewById(R.id.tvActiveFiltersSummary);
+        summary.setVisibility(parts.isEmpty() ? View.GONE : View.VISIBLE);
+        summary.setText(getString(R.string.tx_active_filters, String.join(" · ", parts)));
     }
 
     private void renderTagFilter() {

@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.transaction;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -26,6 +27,7 @@ import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
+import com.example.expensemanager.data.model.TransactionWithDetails;
 import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.budget.BudgetNotifier;
@@ -33,18 +35,26 @@ import com.example.expensemanager.ui.category.CategoryViewModel;
 import com.example.expensemanager.ui.tag.TagManagementBottomSheet;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.util.CurrencyFormatter;
+import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class AddEditTransactionActivity extends AppCompatActivity {
+    /** The id of the transaction to edit; absent to add a new one. */
+    public static final String EXTRA_TRANSACTION_ID = "transaction_id";
+    private static final String KEY_DATE = "selected_date";
     private static final String KEY_CURRENCY = "selected_currency";
     private static final String KEY_MANUAL_CATEGORY = "manual_category";
     private static final String KEY_SELECTED_CATEGORY_ID = "selected_category_id";
@@ -67,6 +77,12 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     private CategoryEntity suggestedCategory;
     private int programmaticCategoryTarget = -1;
     private boolean fetchingRates;
+    @Nullable
+    private String editingId;
+    /** The saved transaction being edited, once loaded. */
+    @Nullable
+    private TransactionEntity editing;
+    private long selectedDate = System.currentTimeMillis();
 
     private TextInputLayout tilAmount;
     private EditText edtAmount;
@@ -77,6 +93,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     private LinearLayout layoutExchangeRate;
     private TextView tvExchangeRateInfo;
     private Button btnRefreshRates;
+    private Button btnPickDate;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,6 +110,11 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             selectedCurrency = savedInstanceState.getString(KEY_CURRENCY, MoneyUtils.VND);
             userSelectedCategoryManually = savedInstanceState.getBoolean(KEY_MANUAL_CATEGORY, false);
             selectedCategoryId = savedInstanceState.getString(KEY_SELECTED_CATEGORY_ID);
+            selectedDate = savedInstanceState.getLong(KEY_DATE, selectedDate);
+        }
+        editingId = getIntent().getStringExtra(EXTRA_TRANSACTION_ID);
+        if (editingId != null) {
+            setTitle(R.string.tx_edit_title);
         }
 
         MaterialButtonToggleGroup toggleType = findViewById(R.id.toggleTransactionType);
@@ -108,6 +130,9 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         Button btnSelectTags = findViewById(R.id.btnSelectTags);
         ChipGroup chipGroupSelectedTags = findViewById(R.id.chipGroupSelectedTags);
         Button btnSave = findViewById(R.id.btnSaveTransaction);
+        btnPickDate = findViewById(R.id.btnPickDate);
+        btnPickDate.setOnClickListener(v -> pickDate());
+        updateDateButton();
 
         setupCurrencySpinner();
         btnRefreshRates.setOnClickListener(v -> refreshRates(true));
@@ -221,6 +246,61 @@ public class AddEditTransactionActivity extends AppCompatActivity {
                 .show(getSupportFragmentManager(), "TagBottomSheet"));
 
         btnSave.setOnClickListener(v -> saveTransaction());
+
+        if (editingId != null) {
+            boolean restored = savedInstanceState != null;
+            transactionViewModel.getTransaction(editingId).observe(this, item -> {
+                if (editing != null) {
+                    return; // loaded once; later emissions are this screen's own save
+                }
+                if (item == null) {
+                    Toast.makeText(this, R.string.tx_not_found, Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
+                editing = item.transaction;
+                if (!restored) {
+                    fillForm(item, toggleType, chipGroupSelectedTags);
+                }
+            });
+        }
+    }
+
+    /** Puts a saved transaction into the form; after rotation the views keep their own state instead. */
+    private void fillForm(TransactionWithDetails item, MaterialButtonToggleGroup toggleType, ChipGroup tagChips) {
+        TransactionEntity tx = item.transaction;
+        selectedDate = tx.date;
+        updateDateButton();
+        selectedCurrency = tx.currency;
+        spinnerCurrency.setSelection(Math.max(0, MoneyUtils.SUPPORTED_CURRENCIES.indexOf(tx.currency)));
+        applyCurrencyInputMode();
+        // The type first: its listener clears the chosen category.
+        toggleType.check(TransactionType.INCOME.equals(tx.type) ? R.id.btnTypeIncome : R.id.btnTypeExpense);
+        userSelectedCategoryManually = true;
+        selectedCategoryId = tx.categoryId;
+        selectCategoryInSpinner(indexOfCategory(tx.categoryId));
+        edtAmount.setText(BigDecimal.valueOf(tx.amount, MoneyUtils.fractionDigits(tx.currency)).toPlainString());
+        edtNote.setText(tx.note);
+        selectedTagIds.clear();
+        if (item.tags != null) {
+            for (TagEntity tag : item.tags) {
+                selectedTagIds.add(tag.id);
+            }
+        }
+        renderSelectedTags(tagChips);
+    }
+
+    private void pickDate() {
+        ZonedDateTime current = Instant.ofEpochMilli(selectedDate).atZone(DateRanges.ZONE);
+        new DatePickerDialog(this, (view, year, month, day) -> {
+            // Keeps the time of day; only the day changes.
+            selectedDate = current.with(LocalDate.of(year, month + 1, day)).toInstant().toEpochMilli();
+            updateDateButton();
+        }, current.getYear(), current.getMonthValue() - 1, current.getDayOfMonth()).show();
+    }
+
+    private void updateDateButton() {
+        btnPickDate.setText(getString(R.string.tx_date_label, CurrencyFormatter.formatDate(selectedDate)));
     }
 
     private void setupCurrencySpinner() {
@@ -380,6 +460,9 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     }
 
     private void saveTransaction() {
+        if (editingId != null && editing == null) {
+            return; // still loading the transaction
+        }
         String amountText = edtAmount.getText() != null ? edtAmount.getText().toString() : "";
         long amount = MoneyUtils.parseAmount(amountText, selectedCurrency);
         if (amount <= 0) {
@@ -395,7 +478,9 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         }
 
         long amountVnd;
-        if (MoneyUtils.VND.equals(selectedCurrency)) {
+        if (editing != null && editing.amount == amount && editing.currency.equals(selectedCurrency)) {
+            amountVnd = editing.amountVnd; // the same amount keeps the rate it was saved with
+        } else if (MoneyUtils.VND.equals(selectedCurrency)) {
             amountVnd = amount;
         } else {
             ExchangeRateEntity rate = ratesByCurrency.get(selectedCurrency);
@@ -409,6 +494,10 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         }
 
         TransactionEntity transaction = new TransactionEntity();
+        if (editing != null) {
+            transaction.id = editing.id;
+            transaction.isHidden = editing.isHidden;
+        }
         transaction.type = categoryViewModel.getCurrentTypeValue();
         transaction.categoryId = categoryList.get(spinnerCategory.getSelectedItemPosition()).id;
         transaction.amount = amount;
@@ -416,7 +505,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         transaction.amountVnd = amountVnd;
         String note = edtNote.getText() != null ? edtNote.getText().toString().trim() : "";
         transaction.note = note.isEmpty() ? null : note;
-        transaction.date = System.currentTimeMillis();
+        transaction.date = selectedDate;
         List<String> tagIds = new ArrayList<>();
         for (TagEntity t : allTags) {
             if (selectedTagIds.contains(t.id)) {
@@ -424,7 +513,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             }
         }
 
-        transactionViewModel.saveTransaction(transaction, tagIds, new RepositoryCallback<TransactionEntity>() {
+        RepositoryCallback<TransactionEntity> done = new RepositoryCallback<TransactionEntity>() {
             @Override
             public void onSuccess(TransactionEntity result) {
                 BudgetNotifier.checkAfterSave(AddEditTransactionActivity.this, result);
@@ -436,7 +525,12 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             public void onError(Exception error) {
                 Toast.makeText(AddEditTransactionActivity.this, error.getMessage(), Toast.LENGTH_LONG).show();
             }
-        });
+        };
+        if (editing != null) {
+            transactionViewModel.updateTransaction(transaction, tagIds, done);
+        } else {
+            transactionViewModel.saveTransaction(transaction, tagIds, done);
+        }
     }
 
     @Override
@@ -446,6 +540,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         outState.putString(KEY_CURRENCY, selectedCurrency);
         outState.putBoolean(KEY_MANUAL_CATEGORY, userSelectedCategoryManually);
         outState.putString(KEY_SELECTED_CATEGORY_ID, currentSelectedCategoryId());
+        outState.putLong(KEY_DATE, selectedDate);
     }
 
     private void renderSelectedTags(ChipGroup chipGroup) {

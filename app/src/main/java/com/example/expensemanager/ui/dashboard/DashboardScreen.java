@@ -23,6 +23,7 @@ import com.example.expensemanager.ui.settings.AppSettings;
 import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
 import com.example.expensemanager.ui.transaction.TransactionAdapter;
+import com.example.expensemanager.ui.transaction.TransactionDetailBottomSheet;
 import com.example.expensemanager.util.CurrencyFormatter;
 
 import java.time.YearMonth;
@@ -54,7 +55,9 @@ public class DashboardScreen {
         this.navigate = navigate;
         viewModel = new ViewModelProvider(activity).get(DashboardViewModel.class);
         TagViewModel tagViewModel = new ViewModelProvider(activity).get(TagViewModel.class);
-        transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction);
+        transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction,
+                item -> TransactionDetailBottomSheet.newInstance(item.transaction.id)
+                        .show(activity.getSupportFragmentManager(), "TransactionDetail"));
 
         viewModel.getIncome().observe(activity, value -> renderTotals());
         viewModel.getExpense().observe(activity, value -> renderTotals());

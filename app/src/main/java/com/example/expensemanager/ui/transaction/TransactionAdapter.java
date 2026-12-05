@@ -28,11 +28,17 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
         void onDetachTag(String transactionId, String tagId);
     }
 
-    private final OnTagDetachListener tagDetachListener;
+    public interface OnItemClickListener {
+        void onItemClick(TransactionWithDetails item);
+    }
 
-    public TransactionAdapter(OnTagDetachListener tagDetachListener) {
+    private final OnTagDetachListener tagDetachListener;
+    private final OnItemClickListener itemClickListener;
+
+    public TransactionAdapter(OnTagDetachListener tagDetachListener, OnItemClickListener itemClickListener) {
         super(DIFF_CALLBACK);
         this.tagDetachListener = tagDetachListener;
+        this.itemClickListener = itemClickListener;
     }
 
     private static final DiffUtil.ItemCallback<TransactionWithDetails> DIFF_CALLBACK =
@@ -72,7 +78,9 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
 
     @Override
     public void onBindViewHolder(@NonNull TransactionViewHolder holder, int position) {
-        holder.bind(getItem(position), tagDetachListener);
+        TransactionWithDetails item = getItem(position);
+        holder.bind(item, tagDetachListener);
+        holder.itemView.setOnClickListener(v -> itemClickListener.onItemClick(item));
     }
 
     static class TransactionViewHolder extends RecyclerView.ViewHolder {

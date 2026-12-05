@@ -78,17 +78,18 @@ public class TransactionRepository extends BaseRepository {
         runInBackground(() -> {
             validate(transaction);
             dao.insert(transaction);
-            for (String tagId : tagIds) {
-                TagEntity tag = db.tagDao().findById(tagId);
-                require(tag != null && !tag.isDeleted && LocalUser.ID.equals(tag.userId),
-                        "Thẻ không tồn tại.");
-                db.tagDao().attach(new TransactionTagEntity(transaction.id, tagId));
-            }
+            attachTags(transaction.id, tagIds);
             return transaction;
         }, callback);
     }
 
     public void update(TransactionEntity transaction, @Nullable RepositoryCallback<TransactionEntity> callback) {
+        update(transaction, null, callback);
+    }
+
+    /** Saves the edit and, when {@code tagIds} is not null, replaces the tags in the same SQLite transaction. */
+    public void update(TransactionEntity transaction, @Nullable List<String> tagIds,
+                       @Nullable RepositoryCallback<TransactionEntity> callback) {
         transaction.updatedAt = now();
         fillVndAmount(transaction);
         runInBackground(() -> {
@@ -98,8 +99,21 @@ public class TransactionRepository extends BaseRepository {
             transaction.isDeleted = false;
             validate(transaction);
             dao.update(transaction);
+            if (tagIds != null) {
+                db.tagDao().detachAllFromTransaction(transaction.id);
+                attachTags(transaction.id, tagIds);
+            }
             return transaction;
         }, callback);
+    }
+
+    private void attachTags(String transactionId, List<String> tagIds) {
+        for (String tagId : tagIds) {
+            TagEntity tag = db.tagDao().findById(tagId);
+            require(tag != null && !tag.isDeleted && LocalUser.ID.equals(tag.userId),
+                    "Thẻ không tồn tại.");
+            db.tagDao().attach(new TransactionTagEntity(transactionId, tagId));
+        }
     }
 
     public void delete(String transactionId, @Nullable RepositoryCallback<Void> callback) {
