@@ -199,6 +199,7 @@
     <string name="reminder_line">%1$s: %2$s, due %3$s</string>
     <string name="reminder_channel_name">Payment reminders</string>
     <string name="reminder_notification_title">Payments due soon: %1$d</string>
+    <string name="reminder_send_sms">Send SMS</string>
 
     <string name="settings_account">Account</string>
     <string name="settings_account_signed_out">Not signed in. Data is kept on this phone only.</string>
@@ -208,6 +209,14 @@
     <string name="settings_signed_out">Signed out. Your data is saved in your account and comes back when you sign in.</string>
     <string name="settings_sign_out_unsynced_title">Could not sync</string>
     <string name="settings_sign_out_unsynced">There is no connection, so new data is not uploaded yet. If you sign out anyway, it stays on this phone and goes up when this account signs in again; if another account signs in first, what was not uploaded is deleted.</string>
+    <string name="settings_email_reminder">Email payment reminders</string>
+    <string name="settings_email_test">Send a test email</string>
+    <string name="settings_email_verify_sent">A verification email was sent to %1$s. Open it, tap the link, then turn this switch on again.</string>
+    <string name="settings_email_verify_failed">Could not send the verification email. Check the connection and try again.</string>
+    <string name="settings_email_not_verified">The account email is not verified yet. Turn on Email payment reminders to get the verification email.</string>
+    <string name="settings_email_test_line">This is a test: no payment is due soon.</string>
+    <string name="settings_email_test_sent">Email sent to %1$s</string>
+    <string name="settings_email_test_failed">Could not send the email: %1$s</string>
     <string name="monthly_report_channel">Monthly report</string>
     <string name="monthly_report_title">Report for %1$d/%2$d</string>
     <string name="monthly_report_summary">Income %1$s, spending %2$s</string>

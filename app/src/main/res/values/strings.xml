@@ -199,6 +199,7 @@
     <string name="reminder_line">%1$s: %2$s, hạn %3$s</string>
     <string name="reminder_channel_name">Nhắc thanh toán</string>
     <string name="reminder_notification_title">Khoản cần thanh toán sắp đến hạn: %1$d</string>
+    <string name="reminder_send_sms">Gửi SMS</string>
 
     <string name="settings_account">Tài khoản</string>
     <string name="settings_account_signed_out">Chưa đăng nhập. Dữ liệu chỉ lưu trên máy này.</string>
@@ -208,6 +209,14 @@
     <string name="settings_signed_out">Đã đăng xuất. Dữ liệu đã lưu trong tài khoản và sẽ về lại khi bạn đăng nhập.</string>
     <string name="settings_sign_out_unsynced_title">Chưa đồng bộ được</string>
     <string name="settings_sign_out_unsynced">Không có mạng nên dữ liệu mới chưa được tải lên. Nếu vẫn đăng xuất, dữ liệu ở lại trên máy và tự tải lên khi tài khoản này đăng nhập lại; nếu tài khoản khác đăng nhập trước, phần chưa tải lên sẽ bị xóa.</string>
+    <string name="settings_email_reminder">Nhắc thanh toán qua email</string>
+    <string name="settings_email_test">Gửi thử email nhắc</string>
+    <string name="settings_email_verify_sent">Đã gửi thư xác minh tới %1$s. Mở thư, bấm vào link rồi bật lại công tắc này.</string>
+    <string name="settings_email_verify_failed">Chưa gửi được thư xác minh. Kiểm tra mạng rồi thử lại.</string>
+    <string name="settings_email_not_verified">Email của tài khoản chưa được xác minh. Hãy bật công tắc Nhắc qua email để nhận thư xác minh.</string>
+    <string name="settings_email_test_line">Đây là thư thử: hiện chưa có khoản nào sắp đến hạn.</string>
+    <string name="settings_email_test_sent">Đã gửi email tới %1$s</string>
+    <string name="settings_email_test_failed">Không gửi được email: %1$s</string>
     <string name="monthly_report_channel">Báo cáo hằng tháng</string>
     <string name="monthly_report_title">Báo cáo tháng %1$d/%2$d</string>
     <string name="monthly_report_summary">Thu %1$s, chi %2$s</string>

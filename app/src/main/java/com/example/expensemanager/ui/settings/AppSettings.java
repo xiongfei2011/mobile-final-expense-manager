@@ -27,6 +27,7 @@ public final class AppSettings {
     private static final String KEY_ACCENT = "accent";
     private static final String KEY_DISPLAY_CURRENCY = "display_currency";
     private static final String KEY_INCOME_PLAN = "income_plan";
+    private static final String KEY_EMAIL_REMINDER = "email_reminder";
 
     /** Accent names in the order of the Settings radio buttons; the first is the theme's own teal. */
     static final String[] ACCENTS = {"teal", "blue", "purple", "orange", "pink"};
@@ -54,6 +55,15 @@ public final class AppSettings {
 
     static void setAppLock(Context context, boolean on) {
         prefs(context).edit().putBoolean(KEY_APP_LOCK, on).apply();
+    }
+
+    /** Whether the 08:00 payment reminders are also mailed (EmailReminder); off by default. */
+    public static boolean isEmailReminderOn(Context context) {
+        return prefs(context).getBoolean(KEY_EMAIL_REMINDER, false);
+    }
+
+    static void setEmailReminder(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_EMAIL_REMINDER, on).apply();
     }
 
     /** Index into {@link #ACCENTS}; an unknown saved name falls back to the default. */

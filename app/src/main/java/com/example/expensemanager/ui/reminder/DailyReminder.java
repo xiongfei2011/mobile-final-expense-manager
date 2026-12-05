@@ -10,6 +10,10 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Icon;
+import android.net.Uri;
+
+import androidx.annotation.Nullable;
 
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
@@ -45,6 +49,7 @@ public class DailyReminder extends BroadcastReceiver {
     private static final int PAYMENT_NOTIFICATION = 3002;
     private static final String REPORT_CHANNEL = "monthly_report";
     private static final int REPORT_NOTIFICATION = 3003;
+    private static final int PAYMENT_SMS_REQUEST = 3004;
     private static final String PREFS = "daily_reminder";
     private static final String KEY_REPORTED_MONTH = "reported_month";
 
@@ -96,7 +101,9 @@ public class DailyReminder extends BroadcastReceiver {
             @Override
             public void onSuccess(List<ReminderWithCategory> reminders) {
                 notifyPayments(app, reminders, today);
-                done.run();
+                List<String> lines = paymentLines(app, reminders, today);
+                // The broadcast stays open until the mail is handed over, so Android does not stop it halfway.
+                EmailReminder.sendIfOn(app, paymentTitle(app, lines.size()), lines, done);
             }
 
             @Override
@@ -122,16 +129,40 @@ public class DailyReminder extends BroadcastReceiver {
 
     /** Returns how many reminders were listed; 0 posts nothing. */
     static int notifyPayments(Context context, List<ReminderWithCategory> reminders, LocalDate today) {
+        List<String> lines = paymentLines(context, reminders, today);
+        String title = paymentTitle(context, lines.size());
+        post(context, lines, PAYMENT_CHANNEL, R.string.reminder_channel_name, PAYMENT_NOTIFICATION, title,
+                R.drawable.ic_reminder, Screen.REMINDER, lines.isEmpty() ? null : smsAction(context, title, lines));
+        return lines.size();
+    }
+
+    /** One line per reminder due within {@link #DAYS_AHEAD} days or late. */
+    public static List<String> paymentLines(Context context, List<ReminderWithCategory> reminders, LocalDate today) {
         List<String> lines = new ArrayList<>();
         for (ReminderWithCategory item : reminders) {
             if (item.reminder.isDueWithin(today, DAYS_AHEAD)) {
                 lines.add(ReminderScreen.describe(context, item.reminder));
             }
         }
-        post(context, lines, PAYMENT_CHANNEL, R.string.reminder_channel_name, PAYMENT_NOTIFICATION,
-                context.getString(R.string.reminder_notification_title, lines.size()), R.drawable.ic_reminder,
-                Screen.REMINDER);
-        return lines.size();
+        return lines;
+    }
+
+    public static String paymentTitle(Context context, int count) {
+        return context.getString(R.string.reminder_notification_title, count);
+    }
+
+    /**
+     * Opens the phone's messaging app with the reminders already typed; the user picks who gets it
+     * (say, a flatmate who shares the rent) and sends it. No SMS permission, nothing sent by the app.
+     */
+    private static Notification.Action smsAction(Context context, String title, List<String> lines) {
+        Intent sms = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))
+                .putExtra("sms_body", title + System.lineSeparator() + String.join(System.lineSeparator(), lines))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent open = PendingIntent.getActivity(context, PAYMENT_SMS_REQUEST, sms,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return new Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_reminder),
+                context.getString(R.string.reminder_send_sms), open).build();
     }
 
     /**
@@ -163,6 +194,11 @@ public class DailyReminder extends BroadcastReceiver {
     /** One notification that opens {@code screen}; nothing when {@code lines} is empty or notifications are off. */
     public static void post(Context context, List<String> lines, String channel, int channelName, int id,
                             String title, int icon, Screen screen) {
+        post(context, lines, channel, channelName, id, title, icon, screen, null);
+    }
+
+    private static void post(Context context, List<String> lines, String channel, int channelName, int id,
+                             String title, int icon, Screen screen, @Nullable Notification.Action action) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         // False when the user denied the permission or turned the app's notifications off.
         if (lines.isEmpty() || !manager.areNotificationsEnabled()) {
@@ -175,7 +211,7 @@ public class DailyReminder extends BroadcastReceiver {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         Notification.InboxStyle style = new Notification.InboxStyle();
         lines.forEach(style::addLine);
-        Notification notification = new Notification.Builder(context, channel)
+        Notification.Builder notification = new Notification.Builder(context, channel)
                 .setSmallIcon(icon)
                 .setContentTitle(title)
                 .setContentText(lines.get(0))
@@ -183,9 +219,11 @@ public class DailyReminder extends BroadcastReceiver {
                 // A request code per screen, so the two notifications do not share one PendingIntent.
                 .setContentIntent(PendingIntent.getActivity(context, id, open,
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
-                .setAutoCancel(true)
-                .build();
+                .setAutoCancel(true);
+        if (action != null) {
+            notification.addAction(action);
+        }
         // One id each, so a new list replaces the last one.
-        manager.notify(id, notification);
+        manager.notify(id, notification.build());
     }
 }

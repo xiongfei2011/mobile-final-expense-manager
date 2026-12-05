@@ -62,6 +62,25 @@
                     android:minHeight="@dimen/touch_target_min"
                     android:text="@string/settings_sync"
                     android:visibility="gone" />
+
+                <!-- Shown only when signed in with an email and the Apps Script mailer is set up. -->
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/settings_email_reminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/settings_email_reminder"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_email_test"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/settings_email_test"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

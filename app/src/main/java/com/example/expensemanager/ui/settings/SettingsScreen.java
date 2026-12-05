@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -29,10 +30,14 @@ import androidx.lifecycle.LifecycleOwner;
 import com.example.expensemanager.MainActivity;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.ExchangeRateEntity;
+import com.example.expensemanager.data.model.ReminderWithCategory;
 import com.example.expensemanager.data.repository.ExchangeRateRepository;
+import com.example.expensemanager.data.repository.ReminderRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.data.sync.CloudSync;
 import com.example.expensemanager.ui.account.LoginActivity;
+import com.example.expensemanager.ui.reminder.DailyReminder;
+import com.example.expensemanager.ui.reminder.EmailReminder;
 import com.example.expensemanager.ui.report.ReportExporter;
 import com.example.expensemanager.util.AppExecutors;
 import com.example.expensemanager.util.DateRanges;
@@ -43,8 +48,11 @@ import com.google.firebase.auth.FirebaseUser;
 
 import java.io.File;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -98,12 +106,20 @@ public class SettingsScreen {
         TextView syncStatus = root.findViewById(R.id.settings_sync_status);
         Button sync = root.findViewById(R.id.settings_sync);
         sync.setOnClickListener(v -> syncNow(syncStatus, sync));
+        MaterialSwitch emailReminder = root.findViewById(R.id.settings_email_reminder);
+        Button emailTest = root.findViewById(R.id.settings_email_test);
+        emailReminder.setOnClickListener(v -> setEmailReminder(emailReminder));
+        emailTest.setOnClickListener(v -> sendTestEmail(emailTest));
         // Called at once with the current account, then after every sign-in and sign-out.
         accountListener = auth -> {
             FirebaseUser user = auth.getCurrentUser();
             showAccount(user, accountStatus, accountAction);
             syncStatus.setVisibility(user != null ? View.VISIBLE : View.GONE);
             sync.setVisibility(user != null ? View.VISIBLE : View.GONE);
+            boolean mailable = EmailReminder.isSetUp() && user != null && !TextUtils.isEmpty(user.getEmail());
+            emailReminder.setVisibility(mailable ? View.VISIBLE : View.GONE);
+            emailTest.setVisibility(mailable ? View.VISIBLE : View.GONE);
+            emailReminder.setChecked(AppSettings.isEmailReminderOn(activity));
             if (user != null) {
                 showLastSync(user, syncStatus);
             }
@@ -281,6 +297,77 @@ public class SettingsScreen {
                             .show();
                 }
             });
+        });
+    }
+
+    /**
+     * The script only mails verified addresses, so turning it on first checks the account; an
+     * unverified one gets Firebase's verification mail and the switch stays off until then.
+     */
+    private void setEmailReminder(MaterialSwitch toggle) {
+        boolean turnOn = toggle.isChecked();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (!turnOn || user == null) {
+            AppSettings.setEmailReminder(activity, false);
+            toggle.setChecked(false);
+            return;
+        }
+        toggle.setChecked(false);
+        toggle.setEnabled(false);
+        // Reload first: the user may have clicked the verification link since signing in.
+        user.reload().addOnCompleteListener(activity, reloaded -> {
+            toggle.setEnabled(true);
+            if (user.isEmailVerified()) {
+                AppSettings.setEmailReminder(activity, true);
+                toggle.setChecked(true);
+                return;
+            }
+            user.sendEmailVerification().addOnCompleteListener(activity, sent -> new AlertDialog.Builder(activity)
+                    .setTitle(R.string.settings_email_reminder)
+                    .setMessage(sent.isSuccessful()
+                            ? activity.getString(R.string.settings_email_verify_sent, user.getEmail())
+                            : activity.getString(R.string.settings_email_verify_failed))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show());
+        });
+    }
+
+    /** Mails the reminders due now, or a test line when none are, so the setup can be checked at once. */
+    private void sendTestEmail(Button button) {
+        button.setEnabled(false);
+        Context app = activity.getApplicationContext();
+        ReminderRepository.getInstance(app).getAll(new RepositoryCallback<List<ReminderWithCategory>>() {
+            @Override
+            public void onSuccess(List<ReminderWithCategory> reminders) {
+                List<String> due = DailyReminder.paymentLines(app, reminders, LocalDate.now(DateRanges.ZONE));
+                List<String> lines = due.isEmpty()
+                        ? Collections.singletonList(app.getString(R.string.settings_email_test_line)) : due;
+                EmailReminder.send(DailyReminder.paymentTitle(app, due.size()), lines, new RepositoryCallback<Void>() {
+                    @Override
+                    public void onSuccess(Void unused) {
+                        button.setEnabled(true);
+                        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                        Toast.makeText(app, app.getString(R.string.settings_email_test_sent,
+                                user != null ? user.getEmail() : ""), Toast.LENGTH_LONG).show();
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+                        button.setEnabled(true);
+                        String message = EmailReminder.NOT_VERIFIED.equals(error.getMessage())
+                                ? app.getString(R.string.settings_email_not_verified)
+                                : app.getString(R.string.settings_email_test_failed, error.getMessage());
+                        Toast.makeText(app, message, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+
+            @Override
+            public void onError(Exception error) {
+                button.setEnabled(true);
+                Toast.makeText(app, app.getString(R.string.settings_email_test_failed, error.getMessage()),
+                        Toast.LENGTH_LONG).show();
+            }
         });
     }
 
