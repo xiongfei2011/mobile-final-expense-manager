@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One form for create, join, edit and add spending; the screen hides the fields it does not need. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/space_large"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/space_large">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layoutSharedName"
+        style="@style/Widget.ExpenseManager.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtSharedName"
+            style="@style/Widget.ExpenseManager.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLength="60" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layoutSharedAmount"
+        style="@style/Widget.ExpenseManager.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtSharedAmount"
+            style="@style/Widget.ExpenseManager.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:maxLength="15" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layoutSharedNote"
+        style="@style/Widget.ExpenseManager.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtSharedNote"
+            style="@style/Widget.ExpenseManager.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences"
+            android:maxLength="100" />
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

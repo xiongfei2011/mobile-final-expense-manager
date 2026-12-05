@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".MainActivity"
+    tools:theme="@style/Theme.ExpenseManager">
+    <item android:id="@+id/navigation_dashboard" android:icon="@drawable/ic_dashboard" android:title="@string/title_dashboard" />
+    <item android:id="@+id/navigation_transaction" android:icon="@drawable/ic_transaction" android:title="@string/title_transaction" />
+    <item android:id="@+id/navigation_budget" android:icon="@drawable/ic_budget" android:title="@string/title_budget" />
+    <item android:id="@+id/navigation_report" android:icon="@drawable/ic_report" android:title="@string/title_report" />
+    <item android:id="@+id/navigation_more" android:icon="@drawable/ic_more" android:title="@string/title_more" />
+</menu>

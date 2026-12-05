@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accent colours the user can pick in Settings (light); the default teal is in colors.xml. -->
+    <color name="blue_primary">#2563EB</color>
+    <color name="blue_on_primary">#FFFFFF</color>
+    <color name="blue_primary_container">#DBEAFE</color>
+    <color name="blue_on_primary_container">#1E40AF</color>
+    <color name="purple_primary">#7C3AED</color>
+    <color name="purple_on_primary">#FFFFFF</color>
+    <color name="purple_primary_container">#EDE9FE</color>
+    <color name="purple_on_primary_container">#5B21B6</color>
+    <color name="orange_primary">#C2410C</color>
+    <color name="orange_on_primary">#FFFFFF</color>
+    <color name="orange_primary_container">#FFEDD5</color>
+    <color name="orange_on_primary_container">#9A3412</color>
+    <color name="pink_primary">#BE185D</color>
+    <color name="pink_on_primary">#FFFFFF</color>
+    <color name="pink_primary_container">#FCE7F3</color>
+    <color name="pink_on_primary_container">#9D174D</color>
+</resources>

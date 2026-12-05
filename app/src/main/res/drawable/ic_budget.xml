@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/navigation_icon_size" android:height="@dimen/navigation_icon_size"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:autoMirrored="false">
+    <path android:fillColor="@color/on_surface" android:fillType="evenOdd"
+        android:pathData="M3,5h17v4h2v11H3z M5,7v11h15v-7H5z M16,13h2v2h-2z M5,3h13v2H5z" />
+</vector>
