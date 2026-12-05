@@ -17,10 +17,11 @@ public final class VoiceParser {
 
     /** A number, its optional unit, an optional "rưỡi" (and a half) and an optional "đồng". */
     private static final Pattern AMOUNT = Pattern.compile(
-            "(\\d+(?:[.,]\\d+)*)\\s*"
-                    + "(k|nghìn|ngàn|nghin|ngan|triệu|trieu|tr|củ|trăm|tỷ|tỉ)?(?![\\p{L}\\d])"
+            // Each word checks its own end, so "50.000đ" (no space before đ) still reads as 50.000.
+            "(\\d+(?:[.,]\\d+)*)(?!\\d)"
+                    + "(?:\\s*(k|nghìn|ngàn|nghin|ngan|triệu|trieu|tr|củ|trăm|tỷ|tỉ)(?![\\p{L}\\d]))?"
                     + "(\\s*(?:rưỡi|rưởi)(?![\\p{L}]))?"
-                    + "(\\s*(?:đồng|đ|vnđ|vnd)(?![\\p{L}]))?",
+                    + "(\\s*(?:(?:đồng|đ|vnđ|vnd)(?![\\p{L}])|₫))?",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern THOUSANDS = Pattern.compile("\\d{1,3}([.,]\\d{3})+");
 

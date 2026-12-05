@@ -31,6 +31,10 @@ public class VoiceParserTest {
         check("1,5 triệu sửa xe", 1_500_000, "sửa xe");
         check("lương 20.000.000 đồng", 20_000_000, "lương");
         check("đổ xăng 80.000", 80_000, "đổ xăng");
+        check("ăn trưa 50.000đ", 50_000, "ăn trưa");
+        check("ăn trưa 50000", 50_000, "ăn trưa");
+        check("ăn trưa 50.000 ₫", 50_000, "ăn trưa");
+        check("ăn trưa 50,000đ", 50_000, "ăn trưa");
     }
 
     @Test
