@@ -31,7 +31,8 @@ import java.util.List;
  */
 public final class EmailReminder {
     /** The deployed Apps Script web app, ending in /exec; empty until it is set up (docs/apps-script/README.md). */
-    static final String SCRIPT_URL = "";
+    static final String SCRIPT_URL =
+            "https://script.google.com/macros/s/AKfycbyCdWfCGuug6F21YvsudTNl8_FWawK6W1Ca_FPTBW5JreLsNp3aWOc3ruFH2WjD1kh3/exec";
     /** The script's answer when the account's address is not verified yet. */
     public static final String NOT_VERIFIED = "email_not_verified";
     private static final String TAG = "EmailReminder";
