@@ -35,7 +35,6 @@ import com.example.expensemanager.data.sync.CloudSync;
 import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.report.ReportExporter;
 import com.example.expensemanager.util.AppExecutors;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -239,7 +238,7 @@ public class SettingsScreen {
             status.setTextColor(ContextCompat.getColor(activity, R.color.on_surface_variant));
             return;
         }
-        String formatted = CurrencyFormatter.formatDate(latest);
+        String formatted = DateRanges.formatDateTime(latest);
         boolean stale = (System.currentTimeMillis() - latest) > ExchangeRateRepository.STALE_AFTER_MS;
         status.setText(activity.getString(stale ? R.string.settings_rates_stale : R.string.settings_rates_updated_at,
                 formatted));

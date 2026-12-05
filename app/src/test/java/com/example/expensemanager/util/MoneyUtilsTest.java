@@ -71,14 +71,14 @@ public class MoneyUtilsTest {
         assertThrows(IllegalArgumentException.class, () -> MoneyUtils.vndToDisplay(508_000L, "USD", "-10"));
 
         // Formatter falls back to VND when rate is missing instead of showing 508,000 USD.
-        String fallback = CurrencyFormatter.formatDisplay(508_000L, "USD", null);
+        String fallback = MoneyUtils.formatDisplay(508_000L, "USD", null);
         assertTrue(fallback.contains("508.000"));
         assertTrue(!fallback.contains("USD"));
 
         ExchangeRateEntity usdRate = new ExchangeRateEntity();
         usdRate.currency = "USD";
         usdRate.rateToVnd = "25400";
-        assertEquals("519,58 USD", CurrencyFormatter.formatDisplay(13_197_342L, "USD", usdRate));
-        assertEquals("20,00 USD", CurrencyFormatter.formatOriginal(2_000L, "USD"));
+        assertEquals("519,58 USD", MoneyUtils.formatDisplay(13_197_342L, "USD", usdRate));
+        assertEquals("20,00 USD", MoneyUtils.formatOriginal(2_000L, "USD"));
     }
 }

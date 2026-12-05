@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.reminder;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -18,7 +19,6 @@ import com.example.expensemanager.data.repository.ReminderRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.ui.navigation.Screen;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 
 import java.time.LocalDate;
@@ -88,7 +88,7 @@ public class DailyReminder extends BroadcastReceiver {
         for (DebtProgress debt : debts) {
             if (debt.isDueWithin(today, DAYS_AHEAD)) {
                 lines.add(context.getString(R.string.debt_reminder_line, DebtScreen.titleOf(context, debt.debt),
-                        CurrencyFormatter.formatVND(debt.remaining()), DebtScreen.format(debt.debt.dueDate)));
+                        MoneyUtils.formatVND(debt.remaining()), DebtScreen.format(debt.debt.dueDate)));
             }
         }
         post(context, lines, DEBT_CHANNEL, R.string.debt_channel_name, DEBT_NOTIFICATION,

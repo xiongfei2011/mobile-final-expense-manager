@@ -91,13 +91,13 @@ public class ReminderEditDialog extends DialogFragment {
                 amount.setText(String.valueOf(args.getLong(ARG_AMOUNT)));
             }
             String dueDate = args.getString(ARG_DUE);
-            due.setText(dueDate != null ? DebtScreen.format(dueDate) : LocalDate.now(DateRanges.ZONE).format(DebtScreen.DAY));
+            due.setText(dueDate != null ? DebtScreen.format(dueDate) : LocalDate.now(DateRanges.ZONE).format(DateRanges.DAY));
             repeat.setSelection(ReminderScreen.REPEATS.indexOf(args.getString(ARG_REPEAT, ReminderEntity.REPEAT_MONTHLY)));
         }
         due.setOnClickListener(v -> {
-            LocalDate shown = LocalDate.parse(due.getText(), DebtScreen.DAY);
+            LocalDate shown = LocalDate.parse(due.getText(), DateRanges.DAY);
             new DatePickerDialog(requireContext(), (picker, year, month, day) ->
-                    due.setText(LocalDate.of(year, month + 1, day).format(DebtScreen.DAY)),
+                    due.setText(LocalDate.of(year, month + 1, day).format(DateRanges.DAY)),
                     shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth()).show();
         });
 
@@ -151,7 +151,7 @@ public class ReminderEditDialog extends DialogFragment {
             }
             reminder.amount = amountText.isEmpty() ? null : expected;
             reminder.categoryId = selectedCategoryId;
-            reminder.dueDate = LocalDate.parse(due.getText(), DebtScreen.DAY).toString();
+            reminder.dueDate = LocalDate.parse(due.getText(), DateRanges.DAY).toString();
             reminder.repeat = ReminderScreen.REPEATS.get(repeat.getSelectedItemPosition());
 
             button.setEnabled(false); // one save per tap

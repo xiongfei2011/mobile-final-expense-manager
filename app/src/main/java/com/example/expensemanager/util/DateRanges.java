@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 
 /**
@@ -13,8 +14,16 @@ import java.time.temporal.TemporalAdjusters;
  */
 public final class DateRanges {
     public static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    /** How a day is shown and typed everywhere in the app; formats an Instant in {@link #ZONE}. */
+    public static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(ZONE);
+    private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZONE);
 
     private DateRanges() {
+    }
+
+    /** "05/12/2026 09:30" for a stored timestamp. */
+    public static String formatDateTime(long epochMillis) {
+        return DAY_TIME.format(Instant.ofEpochMilli(epochMillis));
     }
 
     public static Range day(LocalDate day) {

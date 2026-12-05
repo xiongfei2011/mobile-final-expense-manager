@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.group;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.view.LayoutInflater;
@@ -35,7 +36,6 @@ import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.common.FormDialog;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.debt.DebtScreen;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 
 import java.time.Instant;
@@ -228,7 +228,7 @@ public class GroupScreen {
         for (int i = 0; i < lines.length; i++) {
             GroupMath.Transfer t = transfers.get(i);
             lines[i] = activity.getString(R.string.group_settle_line, group.nameOf(t.from), group.nameOf(t.to),
-                    CurrencyFormatter.formatVND(t.amount));
+                    MoneyUtils.formatVND(t.amount));
         }
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.group_action_settle)
@@ -236,7 +236,7 @@ public class GroupScreen {
                     GroupMath.Transfer t = transfers.get(which);
                     new AlertDialog.Builder(activity)
                             .setMessage(activity.getString(R.string.group_settle_confirm, group.nameOf(t.from),
-                                    group.nameOf(t.to), CurrencyFormatter.formatVND(t.amount)))
+                                    group.nameOf(t.to), MoneyUtils.formatVND(t.amount)))
                             .setPositiveButton(R.string.group_settle_done, (d, w) ->
                                     repository.settle(group, t, done(ignored -> toast(R.string.group_settled))))
                             .setNegativeButton(R.string.action_cancel, null)
@@ -255,8 +255,8 @@ public class GroupScreen {
             String[] lines = new String[expenses.size()];
             for (int i = 0; i < lines.length; i++) {
                 GroupExpense expense = expenses.get(i);
-                String day = Instant.ofEpochMilli(expense.date).atZone(DateRanges.ZONE).format(DebtScreen.DAY);
-                String amount = CurrencyFormatter.formatVND(expense.amountVnd);
+                String day = Instant.ofEpochMilli(expense.date).atZone(DateRanges.ZONE).format(DateRanges.DAY);
+                String amount = MoneyUtils.formatVND(expense.amountVnd);
                 String line = expense.settlement
                         ? activity.getString(R.string.group_settlement_line, day, expense.paidByName,
                                 group.nameOf(expense.splitUids.get(0)), amount)
@@ -281,7 +281,7 @@ public class GroupScreen {
     private void confirmDeleteExpense(Group group, GroupExpense expense) {
         new AlertDialog.Builder(activity)
                 .setMessage(activity.getString(R.string.shared_budget_expense_delete,
-                        CurrencyFormatter.formatVND(expense.amountVnd)))
+                        MoneyUtils.formatVND(expense.amountVnd)))
                 .setPositiveButton(R.string.action_delete, (dialog, which) ->
                         repository.deleteExpense(group, expense, done(ignored -> { })))
                 .setNegativeButton(R.string.action_cancel, null)
@@ -299,9 +299,9 @@ public class GroupScreen {
                     : member.getValue();
             long balance = group.balanceOf(member.getKey());
             lines.append(balance > 0
-                    ? activity.getString(R.string.group_balance_get, name, CurrencyFormatter.formatVND(balance))
+                    ? activity.getString(R.string.group_balance_get, name, MoneyUtils.formatVND(balance))
                     : balance < 0
-                    ? activity.getString(R.string.group_balance_owe, name, CurrencyFormatter.formatVND(-balance))
+                    ? activity.getString(R.string.group_balance_owe, name, MoneyUtils.formatVND(-balance))
                     : activity.getString(R.string.group_balance_even, name));
         }
         message(activity.getString(R.string.group_action_members), lines);
@@ -381,9 +381,9 @@ public class GroupScreen {
             holder.members.setText(activity.getResources().getQuantityString(R.plurals.group_members_count,
                     group.memberNames.size(), group.memberNames.size()));
             holder.balance.setText(balance > 0
-                    ? activity.getString(R.string.group_you_get, CurrencyFormatter.formatVND(balance))
+                    ? activity.getString(R.string.group_you_get, MoneyUtils.formatVND(balance))
                     : balance < 0
-                    ? activity.getString(R.string.group_you_owe, CurrencyFormatter.formatVND(-balance))
+                    ? activity.getString(R.string.group_you_owe, MoneyUtils.formatVND(-balance))
                     : activity.getString(R.string.group_even));
             holder.balance.setTextColor(ContextCompat.getColor(activity,
                     balance > 0 ? R.color.income : balance < 0 ? R.color.expense : R.color.on_surface_variant));

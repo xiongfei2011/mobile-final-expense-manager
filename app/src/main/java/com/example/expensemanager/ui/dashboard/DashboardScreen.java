@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.dashboard;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.content.Intent;
 import android.view.View;
 import android.widget.TextView;
@@ -24,7 +25,6 @@ import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
 import com.example.expensemanager.ui.transaction.TransactionAdapter;
 import com.example.expensemanager.ui.transaction.TransactionDetailBottomSheet;
-import com.example.expensemanager.util.CurrencyFormatter;
 
 import java.time.YearMonth;
 import java.util.HashMap;
@@ -117,11 +117,11 @@ public class DashboardScreen {
         long expense = valueOf(viewModel.getExpense().getValue());
         long balance = income - expense;
         ((TextView) root.findViewById(R.id.dashboard_income)).setText(
-                CurrencyFormatter.formatDisplay(income, displayCurrency, rate));
+                MoneyUtils.formatDisplay(income, displayCurrency, rate));
         ((TextView) root.findViewById(R.id.dashboard_expense)).setText(
-                CurrencyFormatter.formatDisplay(expense, displayCurrency, rate));
+                MoneyUtils.formatDisplay(expense, displayCurrency, rate));
         TextView balanceView = root.findViewById(R.id.dashboard_balance);
-        balanceView.setText(CurrencyFormatter.formatDisplay(balance, displayCurrency, rate));
+        balanceView.setText(MoneyUtils.formatDisplay(balance, displayCurrency, rate));
         balanceView.setTextColor(ContextCompat.getColor(activity, balance < 0 ? R.color.expense : R.color.on_surface));
 
         TextView currencyNote = root.findViewById(R.id.dashboard_currency_note);

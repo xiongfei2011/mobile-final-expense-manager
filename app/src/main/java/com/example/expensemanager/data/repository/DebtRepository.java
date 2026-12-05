@@ -1,5 +1,6 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.util.MoneyUtils;
 import com.example.expensemanager.R;
 import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
@@ -17,7 +18,6 @@ import com.example.expensemanager.data.model.LocalUser;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.util.AppExecutors;
-import com.example.expensemanager.util.CurrencyFormatter;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -73,7 +73,7 @@ public class DebtRepository extends BaseRepository {
             }
             DebtProgress saved = requireActive(debt.id);
             require(debt.amount >= saved.paid, ExpenseApp.text(R.string.err_debt_below_paid,
-                    CurrencyFormatter.formatVND(saved.paid)));
+                    MoneyUtils.formatVND(saved.paid)));
             debt.userId = saved.debt.userId;
             debt.createdAt = saved.debt.createdAt;
             debt.updatedAt = now;
@@ -107,7 +107,7 @@ public class DebtRepository extends BaseRepository {
             DebtProgress progress = requireActive(debtId);
             require(principal >= 0 && interest >= 0 && principal + interest > 0, ExpenseApp.text(R.string.err_payment_empty));
             require(principal <= progress.remaining(), ExpenseApp.text(R.string.err_payment_too_much,
-                    CurrencyFormatter.formatVND(progress.remaining())));
+                    MoneyUtils.formatVND(progress.remaining())));
             long now = now();
             DebtPaymentEntity payment = new DebtPaymentEntity();
             payment.id = newId();

@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.report;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
@@ -21,7 +22,6 @@ import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.data.repository.ReportRepository;
 import com.example.expensemanager.ui.settings.AppSettings;
 import com.example.expensemanager.util.AppExecutors;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 
 import java.io.File;
@@ -128,11 +128,11 @@ public final class ReportExporter {
                 pages.line(currencyNote, null, pages.text);
             }
             pages.line(context.getString(R.string.dashboard_income),
-                    CurrencyFormatter.formatDisplay(report.income, displayCurrency, rate), pages.text);
+                    MoneyUtils.formatDisplay(report.income, displayCurrency, rate), pages.text);
             pages.line(context.getString(R.string.dashboard_expense),
-                    CurrencyFormatter.formatDisplay(report.expense, displayCurrency, rate), pages.text);
+                    MoneyUtils.formatDisplay(report.expense, displayCurrency, rate), pages.text);
             pages.line(context.getString(R.string.dashboard_balance),
-                    CurrencyFormatter.formatDisplay(report.income - report.expense, displayCurrency, rate), pages.text);
+                    MoneyUtils.formatDisplay(report.income - report.expense, displayCurrency, rate), pages.text);
             if (report.hiddenCount > 0) {
                 pages.line(context.getString(R.string.report_pdf_hidden_note), null, pages.text);
             }
@@ -147,7 +147,7 @@ public final class ReportExporter {
             pages.line(context.getString(R.string.report_by_category), null, pages.heading);
             for (MonthReport.CategoryTotal category : report.expenseByCategory) {
                 pages.line(category.name + " (" + Math.round(100.0 * category.total / report.expense) + "%)",
-                        CurrencyFormatter.formatDisplay(category.total, displayCurrency, rate), pages.text);
+                        MoneyUtils.formatDisplay(category.total, displayCurrency, rate), pages.text);
             }
 
             pages.gap();
@@ -157,7 +157,7 @@ public final class ReportExporter {
                 String left = day.format(Instant.ofEpochMilli(row.date)) + "   " + row.categoryName
                         + (row.note == null || row.note.isEmpty() ? "" : " - " + row.note);
                 String sign = TransactionType.EXPENSE.equals(row.type) ? "-" : "+";
-                pages.line(left, sign + CurrencyFormatter.formatDisplay(row.amountVnd, displayCurrency, rate), pages.text);
+                pages.line(left, sign + MoneyUtils.formatDisplay(row.amountVnd, displayCurrency, rate), pages.text);
             }
             pages.finish();
             document.writeTo(out);

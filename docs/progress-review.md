@@ -187,8 +187,8 @@ Ký hiệu: ✅ xong · 🟡 một phần · ❌ chưa có
 | 4 | Crash khi nhập số tiền | ✅ Đã sửa, ô nhập chỉ nhận số nguyên, có `try/catch` | `586d2b7` |
 | 5 | Lưu giao dịch + thẻ không nằm trong một transaction | ✅ Đã sửa, mọi thao tác ghi đi qua `runInBackground` | `8fe46f3` |
 | 6 | Đổi schema nhưng không tăng version | ✅ Version 2, `exportSchema = true`, `AutoMigration(1 → 2)`. Máy đã cài bản của PR #11 vẫn phải gỡ app một lần. | `8fe46f3` |
-| 7 | Chuỗi tiếng Việt viết thẳng trong Java | ❌ **Còn** ở 12 file (repository, ViewModel, Activity, Adapter) | |
-| 8 | Code trùng nhau | 🟡 Đã xóa `Constants`, `databaseWriteExecutor`, `OperationCallback`, seed trùng. Hàm đọc số tiền đã gom về `MoneyUtils.parseVnd`. **Còn** `CurrencyFormatter` song song với `MoneyUtils`. | `205f299`, `e9b3280` |
+| 7 | Chuỗi tiếng Việt viết thẳng trong Java | ✅ Đã sửa trên `feat/multilanguage`: mọi chữ hiện ra cho người dùng nằm trong `strings.xml` (có `values-en`). Chỉ còn từ khóa tiếng Việt của `VoiceParser`, `ChatBot` và tên gốc khi tạo danh mục mặc định, là dữ liệu chứ không phải chữ hiển thị. | |
+| 8 | Code trùng nhau | ✅ Đã xóa `Constants`, `databaseWriteExecutor`, `OperationCallback`, seed trùng. Đọc, đổi và hiển thị tiền chỉ còn ở `MoneyUtils` (đã bỏ `CurrencyFormatter`). Định dạng ngày "dd/MM/yyyy" chỉ còn `DateRanges.DAY` (trước có 4 bản). | `205f299`, `e9b3280` |
 
 Phần dưới giữ nguyên mô tả lúc review để đối chiếu.
 

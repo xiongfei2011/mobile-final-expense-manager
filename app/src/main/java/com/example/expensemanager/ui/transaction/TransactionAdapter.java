@@ -1,6 +1,7 @@
 package com.example.expensemanager.ui.transaction;
 
 
+import com.example.expensemanager.util.DateRanges;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,7 +18,6 @@ import com.example.expensemanager.data.model.TransactionType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -104,17 +104,17 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
                     : itemView.getContext().getString(R.string.tx_no_category));
             tvNote.setText(item.transaction.note != null && !item.transaction.note.isEmpty()
                     ? item.transaction.note : itemView.getContext().getString(R.string.tx_no_note));
-            String date = CurrencyFormatter.formatDate(item.transaction.date);
+            String date = DateRanges.formatDateTime(item.transaction.date);
             // Only listed while "show hidden" is on: mark them so they are not mistaken for visible ones.
             tvDate.setText(item.transaction.isHidden
                     ? itemView.getContext().getString(R.string.tx_hidden_mark, date) : date);
 
             boolean isExpense = TransactionType.EXPENSE.equals(item.transaction.type);
             String prefix = isExpense ? "-" : "+";
-            String formatted = CurrencyFormatter.formatOriginal(
+            String formatted = MoneyUtils.formatOriginal(
                     item.transaction.amount, item.transaction.currency);
             if (!MoneyUtils.VND.equals(item.transaction.currency)) {
-                formatted += " (" + CurrencyFormatter.formatVND(item.transaction.amountVnd) + ")";
+                formatted += " (" + MoneyUtils.formatVND(item.transaction.amountVnd) + ")";
             }
             tvAmount.setText(prefix + formatted);
             int colorRes = isExpense ? R.color.expense : R.color.income;

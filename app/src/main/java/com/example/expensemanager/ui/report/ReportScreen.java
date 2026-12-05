@@ -14,7 +14,6 @@ import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.data.repository.ExchangeRateRepository;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.settings.AppSettings;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.MoneyUtils;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.PieChart;
@@ -117,11 +116,11 @@ public class ReportScreen {
 
         long balance = report.income - report.expense;
         ((TextView) root.findViewById(R.id.report_income)).setText(
-                CurrencyFormatter.formatDisplay(report.income, displayCurrency, rate));
+                MoneyUtils.formatDisplay(report.income, displayCurrency, rate));
         ((TextView) root.findViewById(R.id.report_expense)).setText(
-                CurrencyFormatter.formatDisplay(report.expense, displayCurrency, rate));
+                MoneyUtils.formatDisplay(report.expense, displayCurrency, rate));
         TextView balanceView = root.findViewById(R.id.report_balance);
-        balanceView.setText(CurrencyFormatter.formatDisplay(balance, displayCurrency, rate));
+        balanceView.setText(MoneyUtils.formatDisplay(balance, displayCurrency, rate));
         balanceView.setTextColor(color(balance < 0 ? R.color.expense : R.color.on_surface));
 
         boolean empty = report.isEmpty();
@@ -151,7 +150,7 @@ public class ReportScreen {
         List<Integer> colors = new ArrayList<>();
         for (MonthReport.CategoryTotal category : report.expenseByCategory) {
             entries.add(new PieEntry(category.total,
-                    category.name + "  " + CurrencyFormatter.formatDisplay(category.total, displayCurrency, rate)));
+                    category.name + "  " + MoneyUtils.formatDisplay(category.total, displayCurrency, rate)));
             colors.add(parseColor(category.color));
         }
         PieDataSet set = new PieDataSet(entries, "");
@@ -170,7 +169,7 @@ public class ReportScreen {
         chart.setDrawEntryLabels(false);
         chart.setHoleColor(Color.TRANSPARENT);
         chart.setTransparentCircleAlpha(0); // the default light ring looks like a stray border on dark mode
-        chart.setCenterText(CurrencyFormatter.formatDisplay(report.expense, displayCurrency, rate));
+        chart.setCenterText(MoneyUtils.formatDisplay(report.expense, displayCurrency, rate));
         chart.setCenterTextColor(color(R.color.on_surface));
         chart.setCenterTextSize(16f);
         chart.getDescription().setEnabled(false);

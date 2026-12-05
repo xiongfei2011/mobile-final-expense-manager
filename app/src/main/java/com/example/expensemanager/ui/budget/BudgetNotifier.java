@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.budget;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -14,7 +15,6 @@ import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.repository.BudgetRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.navigation.Screen;
-import com.example.expensemanager.util.CurrencyFormatter;
 
 import java.util.List;
 
@@ -62,8 +62,8 @@ public final class BudgetNotifier {
                     ? context.getString(R.string.budget_alert_over_title, name)
                     : context.getString(R.string.budget_alert_warning_title, name, progress.percent());
             String text = context.getString(R.string.budget_alert_text,
-                    CurrencyFormatter.formatVND(progress.spent),
-                    CurrencyFormatter.formatVND(progress.budget.limitAmount));
+                    MoneyUtils.formatVND(progress.spent),
+                    MoneyUtils.formatVND(progress.budget.limitAmount));
             String advice = BudgetAdapter.adviceOf(context, progress);
             Notification notification = new Notification.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_budget)

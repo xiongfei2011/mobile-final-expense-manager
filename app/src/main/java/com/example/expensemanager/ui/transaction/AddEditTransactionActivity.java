@@ -39,7 +39,6 @@ import com.example.expensemanager.ui.budget.BudgetNotifier;
 import com.example.expensemanager.ui.category.CategoryViewModel;
 import com.example.expensemanager.ui.tag.TagManagementBottomSheet;
 import com.example.expensemanager.ui.tag.TagViewModel;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -348,7 +347,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     }
 
     private void updateDateButton() {
-        btnPickDate.setText(getString(R.string.tx_date_label, CurrencyFormatter.formatDate(selectedDate)));
+        btnPickDate.setText(getString(R.string.tx_date_label, DateRanges.formatDateTime(selectedDate)));
     }
 
     private void setupCurrencySpinner() {
@@ -435,14 +434,14 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             return;
         }
 
-        String updated = CurrencyFormatter.formatDate(rate.updatedAt);
+        String updated = DateRanges.formatDateTime(rate.updatedAt);
         long typed = MoneyUtils.parseAmount(
                 edtAmount.getText() != null ? edtAmount.getText().toString() : null, selectedCurrency);
         StringBuilder message = new StringBuilder();
         if (typed > 0) {
             long vnd = MoneyUtils.toVnd(typed, selectedCurrency, rate.rateToVnd);
             message.append(getString(R.string.tx_rate_preview,
-                    selectedCurrency, rate.rateToVnd, CurrencyFormatter.formatVND(vnd), updated));
+                    selectedCurrency, rate.rateToVnd, MoneyUtils.formatVND(vnd), updated));
         } else {
             message.append(getString(R.string.tx_rate_info, selectedCurrency, rate.rateToVnd, updated));
         }

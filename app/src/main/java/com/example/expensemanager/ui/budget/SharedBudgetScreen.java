@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.budget;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -28,7 +29,6 @@ import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.common.FormDialog;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.debt.DebtScreen;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 
 import java.time.Instant;
@@ -212,8 +212,8 @@ public class SharedBudgetScreen {
             for (int i = 0; i < lines.length; i++) {
                 SharedExpense expense = expenses.get(i);
                 String line = activity.getString(R.string.shared_budget_expense_line,
-                        Instant.ofEpochMilli(expense.date).atZone(DateRanges.ZONE).format(DebtScreen.DAY),
-                        expense.byName, CurrencyFormatter.formatVND(expense.amountVnd));
+                        Instant.ofEpochMilli(expense.date).atZone(DateRanges.ZONE).format(DateRanges.DAY),
+                        expense.byName, MoneyUtils.formatVND(expense.amountVnd));
                 lines[i] = expense.note == null ? line : line + "\n" + expense.note;
             }
             new AlertDialog.Builder(activity)
@@ -233,7 +233,7 @@ public class SharedBudgetScreen {
     private void confirmDeleteExpense(SharedBudget budget, SharedExpense expense) {
         new AlertDialog.Builder(activity)
                 .setMessage(activity.getString(R.string.shared_budget_expense_delete,
-                        CurrencyFormatter.formatVND(expense.amountVnd)))
+                        MoneyUtils.formatVND(expense.amountVnd)))
                 .setPositiveButton(R.string.action_delete, (dialog, which) ->
                         repository.deleteExpense(budget, expense, done(ignored -> { })))
                 .setNegativeButton(R.string.action_cancel, null)

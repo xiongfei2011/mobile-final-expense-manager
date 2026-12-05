@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.chat;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -10,7 +11,6 @@ import com.example.expensemanager.data.model.DebtEntity;
 import com.example.expensemanager.data.model.DebtProgress;
 import com.example.expensemanager.ui.report.MonthReport;
 import com.example.expensemanager.ui.transaction.CategorySuggester;
-import com.example.expensemanager.util.CurrencyFormatter;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -308,6 +308,6 @@ public final class ChatBot {
     }
 
     private static String money(long amount) {
-        return CurrencyFormatter.formatVND(amount);
+        return MoneyUtils.formatVND(amount);
     }
 }

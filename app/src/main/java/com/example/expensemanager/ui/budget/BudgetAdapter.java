@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.BudgetProgress;
 import com.example.expensemanager.data.model.ExchangeRateEntity;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.color.MaterialColors;
@@ -99,7 +98,7 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
         }
         return perDay == 0 ? context.getString(R.string.budget_advice_stop)
                 : context.getString(R.string.budget_advice_daily,
-                CurrencyFormatter.formatDisplay(perDay, displayCurrency, rate));
+                MoneyUtils.formatDisplay(perDay, displayCurrency, rate));
     }
 
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
@@ -140,10 +139,10 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
             bar.setProgress(Math.min(usedPercent, 100));
             bar.setIndicatorColor(color);
             spent.setText(context.getString(R.string.budget_spent_of_limit,
-                    CurrencyFormatter.formatDisplay(item.spent, displayCurrency, rate),
-                    CurrencyFormatter.formatDisplay(item.budget.limitAmount, displayCurrency, rate)));
+                    MoneyUtils.formatDisplay(item.spent, displayCurrency, rate),
+                    MoneyUtils.formatDisplay(item.budget.limitAmount, displayCurrency, rate)));
             remaining.setText(context.getString(R.string.budget_remaining,
-                    CurrencyFormatter.formatDisplay(item.remaining(), displayCurrency, rate)));
+                    MoneyUtils.formatDisplay(item.remaining(), displayCurrency, rate)));
             remaining.setTextColor(item.remaining() < 0 ? color
                     : ContextCompat.getColor(context, R.color.on_surface));
             String adviceText = adviceOf(context, item, displayCurrency, rate);

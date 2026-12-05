@@ -19,7 +19,6 @@ import com.example.expensemanager.data.model.DebtPaymentEntity;
 import com.example.expensemanager.data.model.DebtProgress;
 import com.example.expensemanager.data.repository.DebtRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
@@ -64,7 +63,7 @@ public class DebtPaymentDialog extends DialogFragment {
                 if (progress.debt.id.equals(debtId)) {
                     boolean borrowed = DebtEntity.BORROW.equals(progress.debt.type);
                     dialog.setTitle(borrowed ? R.string.debt_pay : R.string.debt_collect);
-                    info.setText(getString(R.string.debt_pay_info, CurrencyFormatter.formatVND(progress.remaining()),
+                    info.setText(getString(R.string.debt_pay_info, MoneyUtils.formatVND(progress.remaining()),
                             BigDecimal.valueOf(progress.debt.interestRate).stripTrailingZeros().toPlainString()));
                     // Filled once; after rotation or a later update the typed values stay.
                     if (savedInstanceState == null && principal.getText().length() == 0

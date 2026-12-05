@@ -4,19 +4,27 @@ import com.example.expensemanager.R;
 import com.example.expensemanager.ExpenseApp;
 import androidx.annotation.Nullable;
 
+import com.example.expensemanager.data.model.ExchangeRateEntity;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Currency;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Money rules from docs/data-model.md, section 5. Amounts are longs in the smallest unit
- * of their currency; never use double or float for money.
+ * Money rules from docs/data-model.md, section 5: reading, converting and showing amounts.
+ * Amounts are longs in the smallest unit of their currency; never use double or float for money.
  */
 public final class MoneyUtils {
     public static final String VND = "VND";
+    /** Amounts look the same in both languages: 1.500.000 ₫, 20,00 USD. */
+    private static final Locale VIETNAMESE = Locale.forLanguageTag("vi-VN");
 
     /** Unified list of supported ISO 4217 currencies across input, conversion and display. */
     public static final List<String> SUPPORTED_CURRENCIES = Collections.unmodifiableList(
@@ -100,6 +108,38 @@ public final class MoneyUtils {
         BigDecimal rate = parsePositiveRate(rateToVnd);
         int scale = fractionDigits(displayCurrency);
         return BigDecimal.valueOf(amountVnd).divide(rate, scale, RoundingMode.HALF_UP);
+    }
+
+    public static String formatVND(long amount) {
+        return NumberFormat.getCurrencyInstance(VIETNAMESE).format(amount);
+    }
+
+    /** A stored amount in its own currency, e.g. "20,00 USD" or "120.000 ₫". */
+    public static String formatOriginal(long amount, String currency) {
+        return formatMajor(BigDecimal.valueOf(amount).movePointLeft(fractionDigits(currency)), currency);
+    }
+
+    /**
+     * A VND total in {@code displayCurrency} when a valid rate exists; otherwise in VND, so a
+     * missing rate is never treated as 1:1.
+     */
+    public static String formatDisplay(long amountVnd, String displayCurrency, @Nullable ExchangeRateEntity rate) {
+        try {
+            return formatMajor(vndToDisplay(amountVnd, displayCurrency, rate != null ? rate.rateToVnd : null),
+                    displayCurrency);
+        } catch (IllegalArgumentException noValidRate) {
+            return formatVND(amountVnd);
+        }
+    }
+
+    /** {@code major} is in whole units (20.5 for USD 20.50). */
+    public static String formatMajor(BigDecimal major, String currency) {
+        if (VND.equals(currency)) {
+            return formatVND(major.longValue());
+        }
+        DecimalFormat format = new DecimalFormat(fractionDigits(currency) > 0 ? "#,##0.00" : "#,##0",
+                DecimalFormatSymbols.getInstance(VIETNAMESE));
+        return format.format(major) + " " + currency;
     }
 
     private static BigDecimal parsePositiveRate(@Nullable String rateToVnd) {

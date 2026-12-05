@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.reminder;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -29,7 +30,6 @@ import com.example.expensemanager.data.repository.ReminderRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.debt.DebtScreen;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.color.MaterialColors;
 
@@ -160,7 +160,7 @@ public class ReminderScreen {
     }
 
     private static String amountOf(Context context, ReminderEntity reminder) {
-        return reminder.amount != null ? CurrencyFormatter.formatVND(reminder.amount)
+        return reminder.amount != null ? MoneyUtils.formatVND(reminder.amount)
                 : context.getString(R.string.reminder_no_amount);
     }
 

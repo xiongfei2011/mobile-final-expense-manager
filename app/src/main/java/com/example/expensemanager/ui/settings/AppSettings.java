@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.settings;
 
+import com.example.expensemanager.util.DateRanges;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -10,7 +11,6 @@ import androidx.appcompat.app.AppCompatDelegate;
 import com.example.expensemanager.R;
 import com.example.expensemanager.data.model.ExchangeRateEntity;
 import com.example.expensemanager.data.repository.ExchangeRateRepository;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.MoneyUtils;
 
 import java.util.Arrays;
@@ -84,7 +84,7 @@ public final class AppSettings {
         if (rate == null) {
             return context.getString(R.string.currency_display_fallback_note, displayCurrency);
         }
-        String date = CurrencyFormatter.formatDate(rate.updatedAt);
+        String date = DateRanges.formatDateTime(rate.updatedAt);
         if (ExchangeRateRepository.isStale(rate, System.currentTimeMillis())) {
             return context.getString(R.string.currency_display_stale_note, displayCurrency, date);
         }

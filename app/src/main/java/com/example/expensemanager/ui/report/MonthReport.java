@@ -9,7 +9,6 @@ import com.example.expensemanager.util.DateRanges;
 
 import java.time.Instant;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -148,10 +147,9 @@ public final class MonthReport {
 
     /** Any list of rows in the same CSV layout, for the export of every transaction. */
     static String toCsv(List<ReportRow> rows, String header, String incomeWord, String expenseWord) {
-        DateTimeFormatter day = DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(DateRanges.ZONE);
         StringBuilder csv = new StringBuilder().append(BOM).append(header).append("\r\n");
         for (ReportRow row : rows) {
-            csv.append(day.format(Instant.ofEpochMilli(row.date))).append(',')
+            csv.append(DateRanges.DAY.format(Instant.ofEpochMilli(row.date))).append(',')
                     .append(TransactionType.EXPENSE.equals(row.type) ? expenseWord : incomeWord).append(',')
                     .append(csvField(row.categoryName)).append(',')
                     .append(row.amountVnd).append(',')

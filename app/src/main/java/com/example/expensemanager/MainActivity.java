@@ -1,5 +1,6 @@
 package com.example.expensemanager;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -49,7 +50,6 @@ import com.example.expensemanager.ui.transaction.TransactionFilterState;
 import com.example.expensemanager.ui.transaction.TransactionListProcessor;
 import com.example.expensemanager.ui.transaction.TransactionSummary;
 import com.example.expensemanager.ui.transaction.TransactionViewModel;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -58,7 +58,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.time.Instant;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -310,10 +309,10 @@ public class MainActivity extends AppCompatActivity {
         TransactionSummary summary = TransactionListProcessor.computeSummary(items);
         ((TextView) findViewById(R.id.tvSummaryCount)).setText(getResources().getQuantityString(R.plurals.tx_summary_count, summary.count, summary.count));
         TextView balance = findViewById(R.id.tvSummaryBalance);
-        balance.setText((summary.balance < 0 ? "-" : "") + CurrencyFormatter.formatVND(Math.abs(summary.balance)));
+        balance.setText((summary.balance < 0 ? "-" : "") + MoneyUtils.formatVND(Math.abs(summary.balance)));
         balance.setTextColor(ContextCompat.getColor(this, summary.balance < 0 ? R.color.expense : R.color.on_surface));
-        ((TextView) findViewById(R.id.tvSummaryIncome)).setText("+" + CurrencyFormatter.formatVND(summary.totalIncome));
-        ((TextView) findViewById(R.id.tvSummaryExpense)).setText("-" + CurrencyFormatter.formatVND(summary.totalExpense));
+        ((TextView) findViewById(R.id.tvSummaryIncome)).setText("+" + MoneyUtils.formatVND(summary.totalIncome));
+        ((TextView) findViewById(R.id.tvSummaryExpense)).setText("-" + MoneyUtils.formatVND(summary.totalExpense));
 
         boolean empty = items.isEmpty();
         findViewById(R.id.rvTransactions).setVisibility(empty ? View.GONE : View.VISIBLE);
@@ -336,10 +335,9 @@ public class MainActivity extends AppCompatActivity {
         group.removeAllViews();
         if (state.dateFilterOption == TransactionFilterState.DateFilterOption.CUSTOM
                 && state.customFromMillis != null && state.customToMillis != null) {
-            DateTimeFormatter day = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             group.addView(activeFilterChip(
-                    day.format(Instant.ofEpochMilli(state.customFromMillis).atZone(DateRanges.ZONE)) + " - "
-                            + day.format(Instant.ofEpochMilli(state.customToMillis - 1).atZone(DateRanges.ZONE)),
+                    DateRanges.DAY.format(Instant.ofEpochMilli(state.customFromMillis)) + " - "
+                            + DateRanges.DAY.format(Instant.ofEpochMilli(state.customToMillis - 1)),
                     transactionViewModel::clearDateFilter));
         } else if (state.dateFilterOption != TransactionFilterState.DateFilterOption.ALL) {
             group.addView(activeFilterChip(getString(state.dateFilterOption.labelRes),

@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.debt;
 
+import com.example.expensemanager.util.MoneyUtils;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -29,14 +30,12 @@ import com.example.expensemanager.data.model.DebtProgress;
 import com.example.expensemanager.data.repository.DebtRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.common.UiStateView;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -46,7 +45,6 @@ import java.util.function.Consumer;
  * layout is inflated and {@link #unbind} before it is removed.
  */
 public class DebtScreen {
-    public static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final AppCompatActivity activity;
     private final DebtAdapter adapter = new DebtAdapter(this::showActions);
@@ -109,7 +107,7 @@ public class DebtScreen {
         TextView summary = root.findViewById(R.id.debt_summary);
         summary.setVisibility(debts.isEmpty() ? View.GONE : View.VISIBLE);
         summary.setText(activity.getString(R.string.debt_summary,
-                CurrencyFormatter.formatVND(owe), CurrencyFormatter.formatVND(owed)));
+                MoneyUtils.formatVND(owe), MoneyUtils.formatVND(owed)));
         root.findViewById(R.id.debt_empty_card).setVisibility(debts.isEmpty() ? View.VISIBLE : View.GONE);
         if (debts.isEmpty()) {
             ((UiStateView) root.findViewById(R.id.debt_state)).showEmpty(
@@ -160,9 +158,9 @@ public class DebtScreen {
                         lines.append(System.lineSeparator());
                     }
                     lines.append(activity.getString(R.string.debt_history_line,
-                            Instant.ofEpochMilli(payment.paidDate).atZone(DateRanges.ZONE).format(DAY),
-                            CurrencyFormatter.formatVND(payment.amount),
-                            CurrencyFormatter.formatVND(payment.interestAmount)));
+                            Instant.ofEpochMilli(payment.paidDate).atZone(DateRanges.ZONE).format(DateRanges.DAY),
+                            MoneyUtils.formatVND(payment.amount),
+                            MoneyUtils.formatVND(payment.interestAmount)));
                 }
                 new AlertDialog.Builder(activity)
                         .setTitle(R.string.debt_history)
@@ -205,7 +203,7 @@ public class DebtScreen {
     }
 
     public static String format(String isoDate) {
-        return LocalDate.parse(isoDate).format(DAY);
+        return LocalDate.parse(isoDate).format(DateRanges.DAY);
     }
 
     static class DebtAdapter extends ListAdapter<DebtProgress, DebtAdapter.Holder> {
@@ -239,9 +237,9 @@ public class DebtScreen {
             holder.title.setText(titleOf(context, progress.debt));
             holder.bar.setProgress((int) (progress.paid * 100 / progress.debt.amount));
             holder.paid.setText(context.getString(R.string.debt_paid_of,
-                    CurrencyFormatter.formatVND(progress.paid), CurrencyFormatter.formatVND(progress.debt.amount)));
+                    MoneyUtils.formatVND(progress.paid), MoneyUtils.formatVND(progress.debt.amount)));
             holder.remaining.setText(context.getString(R.string.debt_remaining,
-                    CurrencyFormatter.formatVND(progress.remaining())));
+                    MoneyUtils.formatVND(progress.remaining())));
 
             LocalDate today = LocalDate.now(DateRanges.ZONE);
             String status = progress.isDone() ? context.getString(R.string.debt_done)

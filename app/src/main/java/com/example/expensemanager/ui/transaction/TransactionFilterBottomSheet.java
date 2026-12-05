@@ -28,13 +28,11 @@ import com.google.android.material.datepicker.MaterialDatePicker;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
 
-    private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private TransactionViewModel transactionViewModel;
 
@@ -226,7 +224,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
                     .atZone(DateRanges.ZONE)
                     .toLocalDate();
             tvCustomDateRange.setText(getString(R.string.tx_filter_range,
-                    SHORT_DATE.format(start), SHORT_DATE.format(endInclusive)));
+                    DateRanges.DAY.format(start), DateRanges.DAY.format(endInclusive)));
             tvCustomDateRange.setVisibility(View.VISIBLE);
         } else {
             tvCustomDateRange.setVisibility(View.GONE);

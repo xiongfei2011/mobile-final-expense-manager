@@ -1,5 +1,6 @@
 package com.example.expensemanager.data;
 
+import com.example.expensemanager.util.MoneyUtils;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -100,7 +101,7 @@ public class DebtRepositoryTest {
         TestCallback<DebtPaymentEntity> tooMuch = new TestCallback<>();
         debts.pay(debt.id, 400_001, 0, NOV_25, tooMuch);
         assertEquals(ApplicationProvider.getApplicationContext().getString(R.string.err_payment_too_much,
-                        com.example.expensemanager.util.CurrencyFormatter.formatVND(400_000)),
+                        com.example.expensemanager.util.MoneyUtils.formatVND(400_000)),
                 tooMuch.awaitError().getMessage());
 
         TestCallback<DebtPaymentEntity> nothing = new TestCallback<>();

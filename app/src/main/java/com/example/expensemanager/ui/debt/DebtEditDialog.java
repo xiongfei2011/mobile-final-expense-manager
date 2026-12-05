@@ -83,7 +83,7 @@ public class DebtEditDialog extends DialogFragment {
             }
             String startDate = args.getString(ARG_START);
             start.setText(startDate != null ? DebtScreen.format(startDate)
-                    : LocalDate.now(DateRanges.ZONE).format(DebtScreen.DAY));
+                    : LocalDate.now(DateRanges.ZONE).format(DateRanges.DAY));
             String dueDate = args.getString(ARG_DUE);
             due.setText(dueDate != null ? DebtScreen.format(dueDate) : null);
             note.setText(args.getString(ARG_NOTE));
@@ -112,8 +112,8 @@ public class DebtEditDialog extends DialogFragment {
                 return;
             }
             debt.interestRate = parsedRate;
-            debt.startDate = LocalDate.parse(start.getText(), DebtScreen.DAY).toString();
-            debt.dueDate = TextUtils.isEmpty(due.getText()) ? null : LocalDate.parse(due.getText(), DebtScreen.DAY).toString();
+            debt.startDate = LocalDate.parse(start.getText(), DateRanges.DAY).toString();
+            debt.dueDate = TextUtils.isEmpty(due.getText()) ? null : LocalDate.parse(due.getText(), DateRanges.DAY).toString();
             String noteText = note.getText().toString().trim();
             debt.note = noteText.isEmpty() ? null : noteText;
 
@@ -155,9 +155,9 @@ public class DebtEditDialog extends DialogFragment {
 
     private void pickDate(EditText field, boolean optional) {
         LocalDate shown = TextUtils.isEmpty(field.getText())
-                ? LocalDate.now(DateRanges.ZONE) : LocalDate.parse(field.getText(), DebtScreen.DAY);
+                ? LocalDate.now(DateRanges.ZONE) : LocalDate.parse(field.getText(), DateRanges.DAY);
         DatePickerDialog picker = new DatePickerDialog(requireContext(), (view, year, month, day) ->
-                field.setText(LocalDate.of(year, month + 1, day).format(DebtScreen.DAY)),
+                field.setText(LocalDate.of(year, month + 1, day).format(DateRanges.DAY)),
                 shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth());
         if (optional) {
             picker.setButton(DatePickerDialog.BUTTON_NEUTRAL, getString(R.string.debt_no_due),

@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.transaction;
 
+import com.example.expensemanager.util.DateRanges;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -19,7 +20,6 @@ import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.data.model.TransactionWithDetails;
 import com.example.expensemanager.data.repository.RepositoryCallback;
-import com.example.expensemanager.util.CurrencyFormatter;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
@@ -115,9 +115,9 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
                 isExpense ? R.color.on_expense_container : R.color.on_income_container));
 
         String prefix = isExpense ? "-" : "+";
-        String amount = CurrencyFormatter.formatOriginal(tx.amount, tx.currency);
+        String amount = MoneyUtils.formatOriginal(tx.amount, tx.currency);
         if (!MoneyUtils.VND.equals(tx.currency)) {
-            amount += " (" + CurrencyFormatter.formatVND(tx.amountVnd) + ")";
+            amount += " (" + MoneyUtils.formatVND(tx.amountVnd) + ")";
         }
         tvAmount.setText(prefix + amount);
         tvAmount.setTextColor(ContextCompat.getColor(
@@ -125,7 +125,7 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
                 isExpense ? R.color.expense : R.color.income));
 
         tvCategory.setText(details.category != null ? details.category.name : getString(R.string.tx_no_category));
-        tvDate.setText(CurrencyFormatter.formatDate(tx.date));
+        tvDate.setText(DateRanges.formatDateTime(tx.date));
         tvNote.setText(tx.note != null && !tx.note.trim().isEmpty()
                 ? tx.note
                 : getString(R.string.tx_no_note));
