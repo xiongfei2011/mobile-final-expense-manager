@@ -38,6 +38,13 @@ public class VoiceParserTest {
     }
 
     @Test
+    public void englishUnits() {
+        check("lunch 50 thousand", 50_000, "lunch");
+        check("rent 3 million dong", 3_000_000, "rent");
+        check("coffee 35,000", 35_000, "coffee");
+    }
+
+    @Test
     public void countsStayInTheNote() {
         check("mua 2 ly cà phê 60 nghìn", 60_000, "mua 2 ly cà phê");
     }

@@ -378,7 +378,8 @@ public class GroupScreen {
             Group group = getItem(position);
             long balance = group.balanceOf(String.valueOf(SharedBudgetRepository.currentUid()));
             holder.name.setText(group.name);
-            holder.members.setText(activity.getString(R.string.group_members_count, group.memberNames.size()));
+            holder.members.setText(activity.getResources().getQuantityString(R.plurals.group_members_count,
+                    group.memberNames.size(), group.memberNames.size()));
             holder.balance.setText(balance > 0
                     ? activity.getString(R.string.group_you_get, CurrencyFormatter.formatVND(balance))
                     : balance < 0

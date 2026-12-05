@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -129,7 +131,7 @@ public class ExchangeRateRepository extends BaseRepository {
         try {
             int status = conn.getResponseCode();
             if (status < 200 || status >= 300) {
-                throw new IOException("Không tải được tỷ giá (HTTP " + status + ").");
+                throw new IOException(ExpenseApp.text(R.string.err_rates_http, status));
             }
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
@@ -151,11 +153,11 @@ public class ExchangeRateRepository extends BaseRepository {
      */
     public static List<ExchangeRateEntity> parseRatesJson(String json, long updatedAt) {
         if (json == null || !SUCCESS_PATTERN.matcher(json).find()) {
-            throw new IllegalArgumentException("Dữ liệu tỷ giá không hợp lệ.");
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_rates_data));
         }
         String ratesBlock = extractRatesObject(json);
         if (ratesBlock == null) {
-            throw new IllegalArgumentException("Không tìm thấy bảng tỷ giá.");
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_rates_table));
         }
         Map<String, BigDecimal> usdBaseRates = new HashMap<>();
         Matcher matcher = RATE_ENTRY_PATTERN.matcher(ratesBlock);
@@ -164,7 +166,7 @@ public class ExchangeRateRepository extends BaseRepository {
         }
         BigDecimal vndPerUsd = usdBaseRates.get(MoneyUtils.VND);
         if (vndPerUsd == null || vndPerUsd.signum() <= 0) {
-            throw new IllegalArgumentException("Thiếu tỷ giá VND trong dữ liệu tải về.");
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_rates_no_vnd));
         }
 
         List<ExchangeRateEntity> entities = new ArrayList<>();

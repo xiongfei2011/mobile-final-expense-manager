@@ -24,7 +24,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Chi tiêu" />
+                android:text="@string/tx_type_expense" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnTypeIncome"
@@ -32,7 +32,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Thu nhập" />
+                android:text="@string/tx_type_income" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <com.google.android.material.button.MaterialButton
@@ -55,8 +55,7 @@
                 android:id="@+id/tilAmount"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="Số tiền (VND)">
+                android:layout_weight="1">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtAmount"
@@ -143,7 +142,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
-            android:text="+ Gắn thẻ (Tags)" />
+            android:text="@string/tx_select_tags" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupSelectedTags"
@@ -156,6 +155,6 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="@dimen/space_large"
-            android:text="Lưu giao dịch" />
+            android:text="@string/tx_save" />
     </LinearLayout>
 </ScrollView>

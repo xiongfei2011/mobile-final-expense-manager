@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -70,8 +72,8 @@ public class DebtRepository extends BaseRepository {
                 return debt;
             }
             DebtProgress saved = requireActive(debt.id);
-            require(debt.amount >= saved.paid, "Tiền gốc không được nhỏ hơn số đã trả ("
-                    + CurrencyFormatter.formatVND(saved.paid) + ").");
+            require(debt.amount >= saved.paid, ExpenseApp.text(R.string.err_debt_below_paid,
+                    CurrencyFormatter.formatVND(saved.paid)));
             debt.userId = saved.debt.userId;
             debt.createdAt = saved.debt.createdAt;
             debt.updatedAt = now;
@@ -103,9 +105,9 @@ public class DebtRepository extends BaseRepository {
                     @Nullable RepositoryCallback<DebtPaymentEntity> callback) {
         runInBackground(() -> {
             DebtProgress progress = requireActive(debtId);
-            require(principal >= 0 && interest >= 0 && principal + interest > 0, "Nhập tiền gốc hoặc tiền lãi.");
-            require(principal <= progress.remaining(), "Tiền gốc vượt quá số còn lại ("
-                    + CurrencyFormatter.formatVND(progress.remaining()) + ").");
+            require(principal >= 0 && interest >= 0 && principal + interest > 0, ExpenseApp.text(R.string.err_payment_empty));
+            require(principal <= progress.remaining(), ExpenseApp.text(R.string.err_payment_too_much,
+                    CurrencyFormatter.formatVND(progress.remaining())));
             long now = now();
             DebtPaymentEntity payment = new DebtPaymentEntity();
             payment.id = newId();
@@ -138,23 +140,23 @@ public class DebtRepository extends BaseRepository {
 
     private DebtProgress requireActive(String debtId) {
         DebtProgress saved = dao.findProgress(debtId);
-        require(saved != null && LocalUser.ID.equals(saved.debt.userId), "Khoản vay không tồn tại.");
+        require(saved != null && LocalUser.ID.equals(saved.debt.userId), ExpenseApp.text(R.string.err_debt_missing));
         return saved;
     }
 
     static void validate(DebtEntity debt) {
-        require(DebtEntity.BORROW.equals(debt.type) || DebtEntity.LEND.equals(debt.type), "Loại khoản vay không hợp lệ.");
+        require(DebtEntity.BORROW.equals(debt.type) || DebtEntity.LEND.equals(debt.type), ExpenseApp.text(R.string.err_debt_type));
         debt.personName = debt.personName.trim();
-        require(!debt.personName.isEmpty() && debt.personName.length() <= 100, "Nhập tên người vay hoặc cho vay.");
-        require(debt.amount > 0, "Tiền gốc phải lớn hơn 0.");
-        require(debt.interestRate >= 0 && debt.interestRate <= 100, "Lãi suất phải từ 0 đến 100%/năm.");
-        require(debt.note == null || debt.note.length() <= 200, "Ghi chú tối đa 200 ký tự.");
+        require(!debt.personName.isEmpty() && debt.personName.length() <= 100, ExpenseApp.text(R.string.err_debt_person));
+        require(debt.amount > 0, ExpenseApp.text(R.string.err_principal_positive));
+        require(debt.interestRate >= 0 && debt.interestRate <= 100, ExpenseApp.text(R.string.err_interest_rate));
+        require(debt.note == null || debt.note.length() <= 200, ExpenseApp.text(R.string.err_note_200));
         try {
             LocalDate start = LocalDate.parse(debt.startDate);
             require(debt.dueDate == null || !LocalDate.parse(debt.dueDate).isBefore(start),
-                    "Hạn trả không được trước ngày vay.");
+                    ExpenseApp.text(R.string.err_due_before_start));
         } catch (DateTimeParseException badDate) {
-            throw new IllegalArgumentException("Ngày không hợp lệ.");
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_date_invalid));
         }
     }
 }

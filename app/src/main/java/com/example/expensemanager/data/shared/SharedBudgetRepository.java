@@ -1,6 +1,8 @@
 package com.example.expensemanager.data.shared;
 
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
@@ -160,7 +162,7 @@ public final class SharedBudgetRepository {
     static FirebaseUser signedIn(RepositoryCallback<?> callback) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            callback.onError(new IllegalStateException("Chưa đăng nhập."));
+            callback.onError(new IllegalStateException(ExpenseApp.text(R.string.err_not_signed_in)));
         }
         return user;
     }
