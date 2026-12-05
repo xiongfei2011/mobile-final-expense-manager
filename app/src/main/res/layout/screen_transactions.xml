@@ -171,29 +171,20 @@
             </LinearLayout>
         </HorizontalScrollView>
 
-        <TextView
-            android:id="@+id/tvActiveFiltersSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/space_medium"
-            android:paddingTop="@dimen/space_extra_small"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="@dimen/text_caption"
-            android:visibility="gone" />
-
+        <!-- One chip per filter in use; its x removes that filter. Hidden when nothing is filtered. -->
         <HorizontalScrollView
+            android:id="@+id/activeFiltersBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/space_12"
-            android:scrollbars="none">
+            android:scrollbars="none"
+            android:visibility="gone">
 
             <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupFilterTags"
+                android:id="@+id/chipGroupActiveFilters"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true" />
+                app:singleLine="true" />
         </HorizontalScrollView>
 
         <FrameLayout

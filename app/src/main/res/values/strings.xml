@@ -323,7 +323,8 @@
     <string name="tx_unhidden_done">Đã hiện lại giao dịch</string>
     <string name="tx_show_hidden">Xem mục đã ẩn</string>
     <string name="tx_hidden_mark">%1$s · Đã ẩn</string>
-    <string name="tx_active_filters">Đang lọc: %1$s</string>
+    <string name="tx_filter_all_tags">Tất cả thẻ</string>
+    <string name="tx_remove_filter">Bỏ lọc %1$s</string>
 
     <string name="settings_currency">Tiền tệ &amp; Tỷ giá</string>
     <string name="settings_display_currency_label">Tiền tệ hiển thị tổng hợp và báo cáo</string>

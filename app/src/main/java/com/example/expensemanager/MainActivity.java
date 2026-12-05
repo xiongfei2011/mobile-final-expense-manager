@@ -75,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
     private TagViewModel tagViewModel;
     private TransactionAdapter transactionAdapter;
     private List<TagEntity> tags = Collections.emptyList();
+    private boolean tagsLoaded;
     private List<CategoryEntity> categories = Collections.emptyList();
     private BudgetScreen budgetScreen;
     private DashboardScreen dashboardScreen;
@@ -134,7 +135,6 @@ public class MainActivity extends AppCompatActivity {
         });
         transactionViewModel.getFilterState().observe(this, state -> {
             if (currentScreen == Screen.TRANSACTION) {
-                renderTagFilter();
                 renderTransactionState();
             }
         });
@@ -146,8 +146,9 @@ public class MainActivity extends AppCompatActivity {
         });
         tagViewModel.getAllTags().observe(this, list -> {
             tags = list;
+            tagsLoaded = true;
             if (currentScreen == Screen.TRANSACTION) {
-                renderTagFilter();
+                renderTransactionState();
             }
         });
 
@@ -223,7 +224,6 @@ public class MainActivity extends AppCompatActivity {
             findViewById(R.id.fabAddTransaction).setOnClickListener(view ->
                     startActivity(new Intent(this, AddEditTransactionActivity.class)));
             bindTransactionControls();
-            renderTagFilter();
             renderTransactionState();
         } else if (screen == Screen.MORE) {
             getLayoutInflater().inflate(R.layout.screen_more, screenContainer, true);
@@ -316,55 +316,52 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** The filters in use as chips above the list; each chip's x removes only its filter. */
     private void renderActiveFilters(TransactionFilterState state) {
-        List<String> parts = new ArrayList<>();
+        ChipGroup group = findViewById(R.id.chipGroupActiveFilters);
+        group.removeAllViews();
         if (state.dateFilterOption == TransactionFilterState.DateFilterOption.CUSTOM
                 && state.customFromMillis != null && state.customToMillis != null) {
             DateTimeFormatter day = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            parts.add(day.format(Instant.ofEpochMilli(state.customFromMillis).atZone(DateRanges.ZONE))
-                    + " - " + day.format(Instant.ofEpochMilli(state.customToMillis - 1).atZone(DateRanges.ZONE)));
+            group.addView(activeFilterChip(
+                    day.format(Instant.ofEpochMilli(state.customFromMillis).atZone(DateRanges.ZONE)) + " - "
+                            + day.format(Instant.ofEpochMilli(state.customToMillis - 1).atZone(DateRanges.ZONE)),
+                    transactionViewModel::clearDateFilter));
         } else if (state.dateFilterOption != TransactionFilterState.DateFilterOption.ALL) {
-            parts.add(getString(state.dateFilterOption.labelRes));
+            group.addView(activeFilterChip(getString(state.dateFilterOption.labelRes),
+                    transactionViewModel::clearDateFilter));
         }
         if (state.typeFilter != null) {
-            parts.add(getString(TransactionType.EXPENSE.equals(state.typeFilter)
-                    ? R.string.tx_type_expense : R.string.tx_type_income));
+            group.addView(activeFilterChip(getString(TransactionType.EXPENSE.equals(state.typeFilter)
+                    ? R.string.tx_type_expense : R.string.tx_type_income), transactionViewModel::clearTypeFilter));
         }
         for (CategoryEntity category : categories) {
             if (category.id.equals(state.categoryIdFilter)) {
-                parts.add(category.name);
+                group.addView(activeFilterChip(category.name, transactionViewModel::clearCategoryFilter));
             }
         }
-        TextView summary = findViewById(R.id.tvActiveFiltersSummary);
-        summary.setVisibility(parts.isEmpty() ? View.GONE : View.VISIBLE);
-        summary.setText(getString(R.string.tx_active_filters, String.join(" · ", parts)));
+        if (state.tagIdFilter != null) {
+            TagEntity tag = null;
+            for (TagEntity candidate : tags) {
+                if (candidate.id.equals(state.tagIdFilter)) {
+                    tag = candidate;
+                }
+            }
+            if (tag != null) {
+                group.addView(activeFilterChip("#" + tag.name, () -> transactionViewModel.filterByTag(null)));
+            } else if (tagsLoaded) {
+                transactionViewModel.filterByTag(null); // the filtered tag was deleted
+            }
+        }
+        findViewById(R.id.activeFiltersBar).setVisibility(group.getChildCount() > 0 ? View.VISIBLE : View.GONE);
     }
 
-    private void renderTagFilter() {
-        ChipGroup group = findViewById(R.id.chipGroupFilterTags);
-        group.removeAllViews();
-        String selected = transactionViewModel.getTagFilter();
-        boolean selectedExists = false;
-        for (TagEntity tag : tags) {
-            selectedExists |= tag.id.equals(selected);
-        }
-        if (selected != null && !selectedExists) {
-            // The filtered tag was deleted: fall back to every transaction.
-            selected = null;
-            transactionViewModel.filterByTag(null);
-        }
-        group.addView(filterChip("Tất cả", null, selected == null));
-        for (TagEntity tag : tags) {
-            group.addView(filterChip("#" + tag.name, tag.id, tag.id.equals(selected)));
-        }
-    }
-
-    private Chip filterChip(String text, @Nullable String tagId, boolean checked) {
+    private Chip activeFilterChip(String text, Runnable remove) {
         Chip chip = new Chip(this);
         chip.setText(text);
-        chip.setCheckable(true);
-        chip.setChecked(checked);
-        chip.setOnClickListener(view -> transactionViewModel.filterByTag(tagId));
+        chip.setCloseIconVisible(true);
+        chip.setCloseIconContentDescription(getString(R.string.tx_remove_filter, text));
+        chip.setOnCloseIconClickListener(view -> remove.run());
         return chip;
     }
 

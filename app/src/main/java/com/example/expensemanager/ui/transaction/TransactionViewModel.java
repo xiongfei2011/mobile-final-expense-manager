@@ -121,9 +121,28 @@ public class TransactionViewModel extends AndroidViewModel {
 
     public void applyDialogFilters(@NonNull TransactionFilterState.DateFilterOption dateOption,
                                    @Nullable Long fromMillis, @Nullable Long toMillis,
-                                   @Nullable String type, @Nullable String categoryId) {
+                                   @Nullable String type, @Nullable String categoryId, @Nullable String tagId) {
         filterState.setValue(getCurrentFilterState()
-                .withDialogFilters(dateOption, fromMillis, toMillis, type, categoryId));
+                .withDialogFilters(dateOption, fromMillis, toMillis, type, categoryId).withTagId(tagId));
+    }
+
+    /** Removes the date filter only, from its chip's close icon. */
+    public void clearDateFilter() {
+        TransactionFilterState s = getCurrentFilterState();
+        applyDialogFilters(TransactionFilterState.DateFilterOption.ALL, null, null,
+                s.typeFilter, s.categoryIdFilter, s.tagIdFilter);
+    }
+
+    public void clearTypeFilter() {
+        TransactionFilterState s = getCurrentFilterState();
+        applyDialogFilters(s.dateFilterOption, s.customFromMillis, s.customToMillis,
+                null, s.categoryIdFilter, s.tagIdFilter);
+    }
+
+    public void clearCategoryFilter() {
+        TransactionFilterState s = getCurrentFilterState();
+        applyDialogFilters(s.dateFilterOption, s.customFromMillis, s.customToMillis,
+                s.typeFilter, null, s.tagIdFilter);
     }
 
     public void clearFilters() {

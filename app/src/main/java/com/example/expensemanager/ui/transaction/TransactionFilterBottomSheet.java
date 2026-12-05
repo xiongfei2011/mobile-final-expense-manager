@@ -12,7 +12,9 @@ import androidx.core.util.Pair;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.expensemanager.R;
+import com.example.expensemanager.ui.tag.TagViewModel;
 import com.example.expensemanager.data.model.CategoryEntity;
+import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionType;
 import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
@@ -44,6 +46,8 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
     private String draftTypeFilter;
     @Nullable
     private String draftCategoryId;
+    @Nullable
+    private String draftTagId;
 
     private List<CategoryEntity> allCategories = new ArrayList<>();
     private ChipGroup chipGroupDate;
@@ -68,6 +72,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
         draftCustomToMillis = current.customToMillis;
         draftTypeFilter = current.typeFilter;
         draftCategoryId = current.categoryIdFilter;
+        draftTagId = current.tagIdFilter;
 
         chipGroupDate = view.findViewById(R.id.chipGroupFilterDate);
         chipGroupType = view.findViewById(R.id.chipGroupFilterType);
@@ -83,6 +88,9 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
             allCategories = categories != null ? categories : new ArrayList<>();
             renderCategoryChips();
         });
+        ChipGroup chipGroupTag = view.findViewById(R.id.chipGroupFilterTag);
+        new ViewModelProvider(requireActivity()).get(TagViewModel.class).getAllTags()
+                .observe(getViewLifecycleOwner(), tags -> renderTagChips(chipGroupTag, tags));
 
         btnReset.setOnClickListener(v -> {
             transactionViewModel.clearFilters();
@@ -95,7 +103,8 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
                     draftCustomFromMillis,
                     draftCustomToMillis,
                     draftTypeFilter,
-                    draftCategoryId);
+                    draftCategoryId,
+                    draftTagId);
             dismiss();
         });
 
@@ -276,6 +285,28 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
         }
 
         chipGroupCategory.check(chipIdToSelect);
+    }
+
+    private void renderTagChips(ChipGroup group, List<TagEntity> tags) {
+        group.removeAllViews();
+        Chip allChip = createFilterChip(getString(R.string.tx_filter_all_tags));
+        allChip.setId(View.generateViewId());
+        allChip.setOnClickListener(v -> draftTagId = null);
+        group.addView(allChip);
+        int chipIdToSelect = allChip.getId();
+        for (TagEntity tag : tags) {
+            Chip chip = createFilterChip("#" + tag.name);
+            chip.setId(View.generateViewId());
+            chip.setOnClickListener(v -> draftTagId = tag.id);
+            group.addView(chip);
+            if (tag.id.equals(draftTagId)) {
+                chipIdToSelect = chip.getId();
+            }
+        }
+        if (chipIdToSelect == allChip.getId()) {
+            draftTagId = null; // the chosen tag was deleted
+        }
+        group.check(chipIdToSelect);
     }
 
     private Chip createFilterChip(String text) {
