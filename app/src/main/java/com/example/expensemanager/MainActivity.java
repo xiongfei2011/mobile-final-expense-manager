@@ -2,6 +2,7 @@ package com.example.expensemanager;
 
 import com.example.expensemanager.util.MoneyUtils;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -387,6 +388,16 @@ public class MainActivity extends AppCompatActivity {
         if (!isChangingConfigurations()) {
             transactionViewModel.setShowHidden(false); // leaving the app hides private transactions again
         }
+    }
+
+    /**
+     * A new language arrives here instead of the system relaunching the screen, which flashes black.
+     * recreate() rebuilds it in the new language but keeps the window, so the old screen stays until the new one draws.
+     */
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        recreate();
     }
 
     @Override
