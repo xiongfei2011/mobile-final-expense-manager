@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.tag;
 
+import com.example.expensemanager.R;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
@@ -33,11 +34,11 @@ public class TagViewModel extends AndroidViewModel {
     }
 
     public void createTag(String name) {
-        tagRepository.add(name, report(tag -> "Đã tạo thẻ #" + tag.name));
+        tagRepository.add(name, report(tag -> getApplication().getString(R.string.tag_created, tag.name)));
     }
 
     public void deleteTag(TagEntity tag) {
-        tagRepository.delete(tag.id, report(ignored -> "Đã xóa thẻ #" + tag.name));
+        tagRepository.delete(tag.id, report(ignored -> getApplication().getString(R.string.tag_deleted, tag.name)));
     }
 
     public void detachTagFromTransaction(String transactionId, String tagId) {

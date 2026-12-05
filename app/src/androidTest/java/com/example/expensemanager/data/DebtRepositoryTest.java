@@ -11,6 +11,7 @@ import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.example.expensemanager.R;
 import com.example.expensemanager.data.local.AppDatabase;
 import com.example.expensemanager.data.local.DefaultCategories;
 import com.example.expensemanager.data.model.DebtEntity;
@@ -98,7 +99,9 @@ public class DebtRepositoryTest {
 
         TestCallback<DebtPaymentEntity> tooMuch = new TestCallback<>();
         debts.pay(debt.id, 400_001, 0, NOV_25, tooMuch);
-        assertTrue(tooMuch.awaitError().getMessage().contains("vượt quá"));
+        assertEquals(ApplicationProvider.getApplicationContext().getString(R.string.err_payment_too_much,
+                        com.example.expensemanager.util.CurrencyFormatter.formatVND(400_000)),
+                tooMuch.awaitError().getMessage());
 
         TestCallback<DebtPaymentEntity> nothing = new TestCallback<>();
         debts.pay(debt.id, 0, 0, NOV_25, nothing);

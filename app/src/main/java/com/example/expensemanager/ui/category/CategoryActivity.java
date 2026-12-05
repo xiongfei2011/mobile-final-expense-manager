@@ -72,13 +72,13 @@ public class CategoryActivity extends AppCompatActivity {
 
     private void showAddDialog() {
         EditText input = new EditText(this);
-        input.setHint("Nhập tên danh mục mới");
+        input.setHint(R.string.category_name_hint);
 
         new AlertDialog.Builder(this)
-                .setTitle("Thêm danh mục")
+                .setTitle(R.string.category_add_title)
                 .setView(input)
-                .setPositiveButton("Lưu", (dialog, which) -> viewModel.addCategory(input.getText().toString()))
-                .setNegativeButton("Hủy", null)
+                .setPositiveButton(R.string.action_save, (dialog, which) -> viewModel.addCategory(input.getText().toString()))
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 
@@ -87,20 +87,19 @@ public class CategoryActivity extends AppCompatActivity {
         input.setText(category.name);
 
         new AlertDialog.Builder(this)
-                .setTitle("Đổi tên danh mục")
+                .setTitle(R.string.category_rename_title)
                 .setView(input)
-                .setPositiveButton("Cập nhật", (dialog, which) -> viewModel.renameCategory(category, input.getText().toString()))
-                .setNegativeButton("Hủy", null)
+                .setPositiveButton(R.string.action_update, (dialog, which) -> viewModel.renameCategory(category, input.getText().toString()))
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 
     private void confirmDelete(CategoryEntity category) {
         new AlertDialog.Builder(this)
-                .setTitle("Xác nhận xóa")
-                .setMessage("Xóa danh mục '" + category.name + "'? Các giao dịch của danh mục này"
-                        + " sẽ chuyển sang 'Khác' và ngân sách của nó sẽ bị xóa.")
-                .setPositiveButton("Xóa", (d, w) -> viewModel.deleteCategory(category))
-                .setNegativeButton("Hủy", null)
+                .setTitle(R.string.category_delete_title)
+                .setMessage(getString(R.string.category_delete_message, category.name))
+                .setPositiveButton(R.string.action_delete, (d, w) -> viewModel.deleteCategory(category))
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 }

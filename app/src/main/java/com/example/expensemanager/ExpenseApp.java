@@ -1,5 +1,8 @@
 package com.example.expensemanager;
 
+import com.example.expensemanager.data.local.DefaultCategories;
+import androidx.annotation.StringRes;
+import android.content.res.Configuration;
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
@@ -17,9 +20,25 @@ import com.example.expensemanager.ui.settings.AppSettings;
 
 /** Applies the saved settings before any screen opens, whichever screen Android restores first. */
 public class ExpenseApp extends Application {
+    private static ExpenseApp instance;
+
+    /**
+     * Text in the app's language for code that has no Context, such as repository error messages.
+     * shortcut: below Android 13 the app's own language reaches only screens, so these follow the
+     * phone's language there; pass a Context down if Android 12 users need it.
+     */
+    public static String text(@StringRes int id, Object... args) {
+        if (instance == null) {
+            return "#" + id; // plain JVM unit tests have no app; they check only the exception type
+        }
+        return args.length == 0 ? instance.getString(id) : instance.getString(id, args);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        instance = this;
+        DefaultCategories.applyLanguage(this);
         AppCompatDelegate.setDefaultNightMode(AppSettings.nightMode(this));
         AppLock.install(this);
         DailyReminder.schedule(this);
@@ -60,5 +79,12 @@ public class ExpenseApp extends Application {
             public void onActivityDestroyed(@NonNull Activity activity) {
             }
         });
+    }
+
+    /** Also runs when the user picks another language in Settings. */
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        DefaultCategories.applyLanguage(this);
     }
 }

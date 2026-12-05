@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -63,7 +65,7 @@ public class CategoryRepository extends BaseRepository {
         category.updatedAt = now();
         runInBackground(() -> {
             CategoryEntity saved = requireEditable(category.id);
-            require(saved.type.equals(category.type), "Không thể đổi loại thu/chi của danh mục.");
+            require(saved.type.equals(category.type), ExpenseApp.text(R.string.err_category_type_locked));
             category.userId = saved.userId;
             category.createdAt = saved.createdAt;
             category.isDeleted = false;
@@ -89,19 +91,19 @@ public class CategoryRepository extends BaseRepository {
 
     private CategoryEntity requireEditable(String categoryId) {
         CategoryEntity saved = dao.findById(categoryId);
-        require(saved != null && !saved.isDeleted, "Danh mục không tồn tại.");
-        require(!saved.isDefault(), "Không thể sửa hoặc xóa danh mục mặc định.");
+        require(saved != null && !saved.isDeleted, ExpenseApp.text(R.string.err_category_missing));
+        require(!saved.isDefault(), ExpenseApp.text(R.string.err_category_default));
         return saved;
     }
 
     private void validate(CategoryEntity category) {
-        require(TransactionType.isValid(category.type), "Loại danh mục không hợp lệ.");
+        require(TransactionType.isValid(category.type), ExpenseApp.text(R.string.err_category_type));
         require(!category.name.isEmpty() && category.name.length() <= 30,
-                "Tên danh mục phải có từ 1 đến 30 ký tự.");
+                ExpenseApp.text(R.string.err_category_name_length));
         String name = category.name.toLowerCase(VIETNAMESE);
         for (CategoryEntity other : dao.getByType(LocalUser.ID, category.type)) {
             require(other.id.equals(category.id) || !other.name.toLowerCase(VIETNAMESE).equals(name),
-                    "Đã có danh mục tên \"" + category.name + "\".");
+                    ExpenseApp.text(R.string.err_category_exists, category.name));
         }
     }
 }

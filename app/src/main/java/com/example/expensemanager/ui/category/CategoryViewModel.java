@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.category;
 
+import com.example.expensemanager.R;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
@@ -49,7 +50,7 @@ public class CategoryViewModel extends AndroidViewModel {
         category.type = getCurrentTypeValue();
         category.icon = "ic_category_other";
         category.color = "#94A3B8";
-        repository.add(category, report("Đã thêm danh mục thành công"));
+        repository.add(category, report(R.string.category_added));
     }
 
     public void renameCategory(CategoryEntity category, String newName) {
@@ -60,19 +61,19 @@ public class CategoryViewModel extends AndroidViewModel {
         renamed.icon = category.icon;
         renamed.color = category.color;
         renamed.name = newName;
-        repository.update(renamed, report("Đã cập nhật tên danh mục"));
+        repository.update(renamed, report(R.string.category_renamed));
     }
 
     /** Moves its transactions to "Khác" and removes its budgets (docs/data-model.md, section 4.2). */
     public void deleteCategory(CategoryEntity category) {
-        repository.delete(category.id, report("Đã xóa danh mục"));
+        repository.delete(category.id, report(R.string.category_deleted));
     }
 
-    private <T> RepositoryCallback<T> report(String successMessage) {
+    private <T> RepositoryCallback<T> report(int successMessage) {
         return new RepositoryCallback<T>() {
             @Override
             public void onSuccess(T result) {
-                toastMessage.setValue(successMessage);
+                toastMessage.setValue(getApplication().getString(successMessage));
             }
 
             @Override

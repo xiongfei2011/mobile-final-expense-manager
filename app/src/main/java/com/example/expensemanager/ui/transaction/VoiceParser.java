@@ -11,7 +11,8 @@ import java.util.regex.Pattern;
 
 /**
  * Splits a spoken sentence such as "ăn trưa 50 nghìn" into an amount in đồng and a note.
- * Speech recognition already writes numbers as digits; units like "nghìn", "triệu", "k" scale them.
+ * Speech recognition already writes numbers as digits; units like "nghìn", "triệu", "k" (or
+ * "thousand", "million" when the app is in English) scale them.
  */
 public final class VoiceParser {
 
@@ -19,9 +20,9 @@ public final class VoiceParser {
     private static final Pattern AMOUNT = Pattern.compile(
             // Each word checks its own end, so "50.000đ" (no space before đ) still reads as 50.000.
             "(\\d+(?:[.,]\\d+)*)(?!\\d)"
-                    + "(?:\\s*(k|nghìn|ngàn|nghin|ngan|triệu|trieu|tr|củ|trăm|tỷ|tỉ)(?![\\p{L}\\d]))?"
+                    + "(?:\\s*(k|nghìn|ngàn|nghin|ngan|triệu|trieu|tr|củ|trăm|tỷ|tỉ|thousands?|millions?|billions?|hundreds?)(?![\\p{L}\\d]))?"
                     + "(\\s*(?:rưỡi|rưởi)(?![\\p{L}]))?"
-                    + "(\\s*(?:(?:đồng|đ|vnđ|vnd)(?![\\p{L}])|₫))?",
+                    + "(\\s*(?:(?:đồng|dong|đ|vnđ|vnd)(?![\\p{L}])|₫))?",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern THOUSANDS = Pattern.compile("\\d{1,3}([.,]\\d{3})+");
 
@@ -105,17 +106,24 @@ public final class VoiceParser {
         if (unit == null) {
             return BigDecimal.ONE;
         }
-        switch (unit.toLowerCase(java.util.Locale.ROOT)) {
+        String word = unit.toLowerCase(java.util.Locale.ROOT);
+        if (word.endsWith("s") && word.length() > 2) {
+            word = word.substring(0, word.length() - 1); // thousands -> thousand
+        }
+        switch (word) {
             case "trăm":
+            case "hundred":
                 return BigDecimal.valueOf(100);
             case "k":
             case "nghìn":
             case "ngàn":
             case "nghin":
             case "ngan":
+            case "thousand":
                 return BigDecimal.valueOf(1_000);
             case "tỷ":
             case "tỉ":
+            case "billion":
                 return BigDecimal.valueOf(1_000_000_000);
             default: // triệu, trieu, tr, củ
                 return BigDecimal.valueOf(1_000_000);

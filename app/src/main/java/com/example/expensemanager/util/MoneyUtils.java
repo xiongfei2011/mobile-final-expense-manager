@@ -1,5 +1,7 @@
 package com.example.expensemanager.util;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
@@ -102,11 +104,11 @@ public final class MoneyUtils {
 
     private static BigDecimal parsePositiveRate(@Nullable String rateToVnd) {
         if (rateToVnd == null || rateToVnd.trim().isEmpty()) {
-            throw new IllegalArgumentException("Chưa có tỷ giá hợp lệ.");
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_rate_missing));
         }
         BigDecimal rate = new BigDecimal(rateToVnd.trim());
         if (rate.signum() <= 0) {
-            throw new IllegalArgumentException("Tỷ giá phải lớn hơn 0.");
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_rate_positive));
         }
         return rate;
     }

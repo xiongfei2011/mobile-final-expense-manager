@@ -1,5 +1,8 @@
 package com.example.expensemanager.data.local;
 
+import com.example.expensemanager.util.AppExecutors;
+import com.example.expensemanager.R;
+import android.content.Context;
 import android.content.ContentValues;
 import android.database.sqlite.SQLiteDatabase;
 
@@ -33,7 +36,39 @@ public final class DefaultCategories {
             {OTHER_INCOME, "Khác", TransactionType.INCOME, "ic_category_other", "#94A3B8"},
     };
 
+    /** Display names, in the order of {@link #ALL}; the rows above are the Vietnamese seed. */
+    private static final int[] NAMES = {
+            R.string.category_name_food,
+            R.string.category_name_transport,
+            R.string.category_name_bills,
+            R.string.category_name_shopping,
+            R.string.category_name_education,
+            R.string.category_name_entertainment,
+            R.string.category_name_health,
+            R.string.category_name_interest_expense,
+            R.string.category_name_group_contribute,
+            R.string.category_name_other_expense,
+            R.string.category_name_salary,
+            R.string.category_name_bonus,
+            R.string.category_name_interest_income,
+            R.string.category_name_group_refund,
+            R.string.category_name_other_income
+    };
+
     private DefaultCategories() {
+    }
+
+    /**
+     * Renames the default categories into the app's language, in the background. Every screen,
+     * report and export reads the name from the database, so this one place covers them all.
+     */
+    public static void applyLanguage(Context context) {
+        AppDatabase db = AppDatabase.getInstance(context);
+        AppExecutors.getInstance().io().execute(() -> {
+            for (int i = 0; i < ALL.length; i++) {
+                db.categoryDao().renameDefault(ALL[i][0], context.getString(NAMES[i]));
+            }
+        });
     }
 
     public static String otherFor(String type) {

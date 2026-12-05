@@ -320,7 +320,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     private void startVoiceInput() {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN")
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, getString(R.string.tx_voice_language))
                 .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.tx_voice_prompt));
         try {
             voiceInput.launch(intent);

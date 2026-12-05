@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -127,7 +129,7 @@ public class TransactionRepository extends BaseRepository {
         for (String tagId : tagIds) {
             TagEntity tag = db.tagDao().findById(tagId);
             require(tag != null && !tag.isDeleted && LocalUser.ID.equals(tag.userId),
-                    "Thẻ không tồn tại.");
+                    ExpenseApp.text(R.string.err_tag_missing));
             db.tagDao().attach(new TransactionTagEntity(transactionId, tagId));
         }
     }
@@ -145,7 +147,7 @@ public class TransactionRepository extends BaseRepository {
 
     private TransactionEntity requireActive(String transactionId) {
         TransactionEntity saved = dao.findById(transactionId);
-        require(saved != null && !saved.isDeleted, "Giao dịch không tồn tại.");
+        require(saved != null && !saved.isDeleted, ExpenseApp.text(R.string.err_transaction_missing));
         return saved;
     }
 
@@ -156,17 +158,17 @@ public class TransactionRepository extends BaseRepository {
     }
 
     private void validate(TransactionEntity transaction) {
-        require(TransactionType.isValid(transaction.type), "Loại giao dịch không hợp lệ.");
-        require(transaction.amount > 0, "Số tiền phải lớn hơn 0.");
-        require(transaction.amountVnd > 0, "Chưa quy đổi số tiền sang VND.");
-        require(transaction.currency.matches("[A-Z]{3}"), "Mã tiền tệ không hợp lệ.");
-        require(transaction.date > 0, "Chưa chọn ngày giao dịch.");
+        require(TransactionType.isValid(transaction.type), ExpenseApp.text(R.string.err_transaction_type));
+        require(transaction.amount > 0, ExpenseApp.text(R.string.err_amount_positive));
+        require(transaction.amountVnd > 0, ExpenseApp.text(R.string.err_amount_not_converted));
+        require(transaction.currency.matches("[A-Z]{3}"), ExpenseApp.text(R.string.err_currency_code));
+        require(transaction.date > 0, ExpenseApp.text(R.string.err_transaction_date));
         require(transaction.note == null || transaction.note.length() <= 200,
-                "Mô tả tối đa 200 ký tự.");
+                ExpenseApp.text(R.string.err_note_200));
         CategoryEntity category = db.categoryDao().findById(transaction.categoryId);
         require(category != null && !category.isDeleted
                         && (category.isDefault() || LocalUser.ID.equals(category.userId)),
-                "Danh mục không tồn tại.");
-        require(category.type.equals(transaction.type), "Danh mục không đúng loại thu/chi.");
+                ExpenseApp.text(R.string.err_category_missing));
+        require(category.type.equals(transaction.type), ExpenseApp.text(R.string.err_category_wrong_type));
     }
 }

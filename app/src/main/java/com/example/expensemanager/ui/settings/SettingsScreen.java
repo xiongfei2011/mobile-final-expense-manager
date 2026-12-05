@@ -1,5 +1,6 @@
 package com.example.expensemanager.ui.settings;
 
+import androidx.core.os.LocaleListCompat;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -118,6 +119,15 @@ public class SettingsScreen {
                 checkedId == R.id.settings_theme_light ? AppCompatDelegate.MODE_NIGHT_NO
                         : checkedId == R.id.settings_theme_dark ? AppCompatDelegate.MODE_NIGHT_YES
                         : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
+
+        RadioGroup language = root.findViewById(R.id.settings_language);
+        String picked = AppCompatDelegate.getApplicationLocales().toLanguageTags();
+        language.check(picked.startsWith("vi") ? R.id.settings_language_vi
+                : picked.startsWith("en") ? R.id.settings_language_en : R.id.settings_language_system);
+        // Android saves the choice and redraws every screen in it; an empty list follows the phone.
+        language.setOnCheckedChangeListener((group, checkedId) -> AppCompatDelegate.setApplicationLocales(
+                LocaleListCompat.forLanguageTags(checkedId == R.id.settings_language_vi ? "vi"
+                        : checkedId == R.id.settings_language_en ? "en" : "")));
 
         RadioGroup accent = root.findViewById(R.id.settings_accent);
         accent.check(accent.getChildAt(AppSettings.accent(activity)).getId());

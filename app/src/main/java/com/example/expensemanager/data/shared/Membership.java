@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.shared;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
@@ -38,7 +40,7 @@ final class Membership {
         }
         String id = code.trim();
         if (id.isEmpty() || id.contains("/")) {
-            callback.onError(new IllegalArgumentException("Mã không hợp lệ."));
+            callback.onError(new IllegalArgumentException(ExpenseApp.text(R.string.err_code_invalid)));
             return;
         }
         // A wrong code fails with NOT_FOUND or PERMISSION_DENIED; the screens say the same for both.

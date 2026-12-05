@@ -112,6 +112,48 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_large"
             android:accessibilityHeading="true"
+            android:text="@string/settings_language" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ExpenseManager.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small">
+
+            <RadioGroup
+                android:id="@+id/settings_language"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/space_medium"
+                android:paddingVertical="@dimen/space_small">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_language_system"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:text="@string/settings_language_system" />
+
+                <!-- Each language is written in itself, so it can be found whatever the app shows. -->
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_language_vi"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:text="@string/language_vietnamese" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/settings_language_en"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:text="@string/language_english" />
+            </RadioGroup>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.ExpenseManager.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
             android:text="@string/settings_accent" />
 
         <com.google.android.material.card.MaterialCardView

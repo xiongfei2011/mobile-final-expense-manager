@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.sync;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
@@ -64,7 +66,7 @@ public final class CloudSync {
         AppExecutors executors = AppExecutors.getInstance();
         if (user == null) {
             if (callback != null) {
-                callback.onError(new IllegalStateException("Chưa đăng nhập."));
+                callback.onError(new IllegalStateException(ExpenseApp.text(R.string.err_not_signed_in)));
             }
             return;
         }

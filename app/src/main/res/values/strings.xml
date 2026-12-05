@@ -303,7 +303,9 @@
     <string name="tx_summary_balance">Số dư (theo bộ lọc)</string>
     <string name="tx_summary_income">Tổng thu</string>
     <string name="tx_summary_expense">Tổng chi</string>
-    <string name="tx_summary_count">%1$d giao dịch</string>
+    <plurals name="tx_summary_count">
+        <item quantity="other">%1$d giao dịch</item>
+    </plurals>
     <string name="tx_search_hint">Tìm theo ghi chú hoặc danh mục…</string>
     <string name="tx_sort_newest">Mới nhất ↓</string>
     <string name="tx_sort_oldest">Cũ nhất ↑</string>
@@ -392,7 +394,9 @@
     <string name="group_created">Đã tạo nhóm. Gửi mã mời cho các thành viên.</string>
     <string name="group_joined">Đã tham gia nhóm</string>
     <string name="group_join_failed">Mã không đúng hoặc nhóm đã bị xóa</string>
-    <string name="group_members_count">%1$d thành viên</string>
+    <plurals name="group_members_count">
+        <item quantity="other">%1$d thành viên</item>
+    </plurals>
     <string name="group_you_get">Bạn được nhận lại %1$s</string>
     <string name="group_you_owe">Bạn cần trả %1$s</string>
     <string name="group_even">Đã cân bằng</string>
@@ -436,4 +440,124 @@
         <item>Mình đang nợ ai?</item>
         <item>Có lời khuyên gì không?</item>
     </string-array>
+    <!-- Chatbot answers; %1$s at the start is "Tháng này", "Tháng trước" or "Tháng 11/2025". -->
+    <string name="chat_help">Bạn có thể hỏi mình:\n• Tháng này chi bao nhiêu?\n• Tháng trước chi cho ăn uống bao nhiêu?\n• Danh mục nào tốn nhất?\n• So với tháng trước thế nào?\n• Ngân sách còn bao nhiêu?\n• Mình đang nợ ai?\n• Có lời khuyên gì không?</string>
+    <string name="chat_when_this">Tháng này</string>
+    <string name="chat_when_last">Tháng trước</string>
+    <string name="chat_when_month">Tháng %1$d/%2$d</string>
+    <string name="chat_no_insights">%1$s chưa có giao dịch nào để nhận xét.</string>
+    <string name="chat_insights">Nhận xét %1$s:</string>
+    <string name="chat_income">%1$s bạn thu %2$s.</string>
+    <string name="chat_not_understood">Mình chưa hiểu câu này. %1$s</string>
+    <string name="chat_spent_category">%1$s bạn chi cho %2$s %3$s (%4$d%% tổng chi).</string>
+    <string name="chat_no_spending">%1$s bạn chưa chi khoản nào.</string>
+    <string name="chat_spent">%1$s bạn đã chi %2$s, thu %3$s, còn dư %4$s.</string>
+    <string name="chat_balance">%1$s thu %2$s, chi %3$s, còn dư %4$s.</string>
+    <string name="chat_savings">Bạn giữ lại được %1$d%% thu nhập.</string>
+    <string name="chat_top_header">%1$s tốn nhiều nhất:</string>
+    <string name="chat_top_line">%1$d. %2$s: %3$s (%4$d%%)</string>
+    <string name="chat_compare_none">Tháng trước đó không có khoản chi nào để so sánh.</string>
+    <string name="chat_compare_same">%1$s bạn chi %2$s, bằng tháng trước.</string>
+    <string name="chat_compare_more">%1$s bạn chi %2$s, nhiều hơn tháng trước %3$d%%.</string>
+    <string name="chat_compare_less">%1$s bạn chi %2$s, ít hơn tháng trước %3$d%%.</string>
+    <string name="chat_compare_rising">Tăng nhiều nhất là %1$s (thêm %2$s).</string>
+    <string name="chat_no_budgets">%1$s bạn chưa đặt ngân sách nào. Vào tab Ngân sách để đặt hạn mức.</string>
+    <string name="chat_budgets_header">Ngân sách %1$s:</string>
+    <string name="chat_budget_left">• %1$s: đã dùng %2$d%%, còn %3$s</string>
+    <string name="chat_budget_over">• %1$s: đã dùng %2$d%%, vượt %3$s</string>
+    <string name="chat_debt_owe">• Nợ %1$s %2$s</string>
+    <string name="chat_debt_owed">• Được %1$s trả %2$s</string>
+    <string name="chat_overdue">(quá hạn)</string>
+    <string name="chat_no_debts">Bạn không còn khoản vay hay cho vay nào chưa trả xong.</string>
+    <string name="chat_debts_header">Còn phải trả %1$s, còn phải thu %2$s:</string>
+
+    <!-- Moved here from code for the English translation (values-en). -->
+    <string name="err_tag_missing">Thẻ không tồn tại.</string>
+    <string name="err_transaction_missing">Giao dịch không tồn tại.</string>
+    <string name="err_transaction_type">Loại giao dịch không hợp lệ.</string>
+    <string name="err_amount_positive">Số tiền phải lớn hơn 0.</string>
+    <string name="err_amount_not_converted">Chưa quy đổi số tiền sang VND.</string>
+    <string name="err_currency_code">Mã tiền tệ không hợp lệ.</string>
+    <string name="err_transaction_date">Chưa chọn ngày giao dịch.</string>
+    <string name="err_note_200">Ghi chú tối đa 200 ký tự.</string>
+    <string name="err_category_missing">Danh mục không tồn tại.</string>
+    <string name="err_category_wrong_type">Danh mục không đúng loại thu/chi.</string>
+    <string name="err_budget_missing">Ngân sách không tồn tại.</string>
+    <string name="err_limit_positive">Hạn mức phải lớn hơn 0.</string>
+    <string name="err_month_format">Tháng phải có dạng yyyy-MM.</string>
+    <string name="err_budget_expense_only">Ngân sách chỉ áp dụng cho danh mục chi.</string>
+    <string name="err_budget_exists">Tháng này đã có ngân sách cho danh mục này.</string>
+    <string name="err_category_type_locked">Không thể đổi loại thu/chi của danh mục.</string>
+    <string name="err_category_default">Không thể sửa hoặc xóa danh mục mặc định.</string>
+    <string name="err_category_type">Loại danh mục không hợp lệ.</string>
+    <string name="err_category_name_length">Tên danh mục phải có từ 1 đến 30 ký tự.</string>
+    <string name="err_payment_empty">Nhập tiền gốc hoặc tiền lãi.</string>
+    <string name="err_debt_missing">Khoản vay không tồn tại.</string>
+    <string name="err_debt_type">Loại khoản vay không hợp lệ.</string>
+    <string name="err_debt_person">Nhập tên người vay hoặc cho vay.</string>
+    <string name="err_principal_positive">Tiền gốc phải lớn hơn 0.</string>
+    <string name="err_interest_rate">Lãi suất phải từ 0 đến 100%/năm.</string>
+    <string name="err_due_before_start">Hạn trả không được trước ngày vay.</string>
+    <string name="err_date_invalid">Ngày không hợp lệ.</string>
+    <string name="err_rates_data">Dữ liệu tỷ giá không hợp lệ.</string>
+    <string name="err_rates_table">Không tìm thấy bảng tỷ giá.</string>
+    <string name="err_rates_no_vnd">Thiếu tỷ giá VND trong dữ liệu tải về.</string>
+    <string name="err_reminder_paid">Lời nhắc này đã thanh toán xong.</string>
+    <string name="err_reminder_debt">Khoản nợ được trả ở màn hình Khoản vay.</string>
+    <string name="err_reminder_missing">Lời nhắc không tồn tại.</string>
+    <string name="err_reminder_title">Nhập tên khoản cần thanh toán.</string>
+    <string name="err_reminder_type">Loại nhắc không hợp lệ.</string>
+    <string name="err_reminder_repeat">Chu kỳ lặp không hợp lệ.</string>
+    <string name="err_category_invalid">Danh mục không hợp lệ.</string>
+    <string name="err_due_date_invalid">Ngày đến hạn không hợp lệ.</string>
+    <string name="err_tag_name_length">Tên thẻ phải có từ 1 đến 20 ký tự.</string>
+    <string name="err_code_invalid">Mã không hợp lệ.</string>
+    <string name="err_not_signed_in">Chưa đăng nhập.</string>
+    <string name="err_rate_missing">Chưa có tỷ giá hợp lệ.</string>
+    <string name="err_rate_positive">Tỷ giá phải lớn hơn 0.</string>
+    <string name="err_category_exists">Đã có danh mục tên \"%1$s\".</string>
+    <string name="err_debt_below_paid">Tiền gốc không được nhỏ hơn số đã trả (%1$s).</string>
+    <string name="err_payment_too_much">Tiền gốc vượt quá số còn lại (%1$s).</string>
+    <string name="err_rates_http">Không tải được tỷ giá (HTTP %1$d).</string>
+    <string name="err_tag_exists">Đã có thẻ #%1$s.</string>
+    <string name="category_add_title">Thêm danh mục</string>
+    <string name="category_name_hint">Nhập tên danh mục mới</string>
+    <string name="category_rename_title">Đổi tên danh mục</string>
+    <string name="action_update">Cập nhật</string>
+    <string name="category_delete_title">Xác nhận xóa</string>
+    <string name="category_delete_message">Xóa danh mục \'%1$s\'? Các giao dịch của danh mục này sẽ chuyển sang \'Khác\' và ngân sách của nó sẽ bị xóa.</string>
+    <string name="category_added">Đã thêm danh mục thành công</string>
+    <string name="category_renamed">Đã cập nhật tên danh mục</string>
+    <string name="category_deleted">Đã xóa danh mục</string>
+    <string name="tag_delete_title">Xóa thẻ #%1$s</string>
+    <string name="tag_delete_message">Thẻ này sẽ bị gỡ khỏi tất cả giao dịch nhưng các giao dịch vẫn được giữ nguyên. Tiếp tục?</string>
+    <string name="tag_delete_action">Xóa thẻ</string>
+    <string name="tag_created">Đã tạo thẻ #%1$s</string>
+    <string name="tag_deleted">Đã xóa thẻ #%1$s</string>
+    <string name="category_manage_title">Quản lý danh mục</string>
+    <string name="tag_sheet_title">Chọn hoặc tạo thẻ mới</string>
+    <string name="tag_name_hint">Ví dụ: Du lịch, Công tác...</string>
+    <string name="tag_create">Tạo</string>
+    <string name="tag_confirm_selected">Xác nhận thẻ đã chọn</string>
+    <string name="category_default_badge">Mặc định</string>
+    <string name="category_name_food">Ăn uống</string>
+    <string name="category_name_transport">Đi lại</string>
+    <string name="category_name_bills">Hóa đơn</string>
+    <string name="category_name_shopping">Mua sắm</string>
+    <string name="category_name_education">Giáo dục</string>
+    <string name="category_name_entertainment">Giải trí</string>
+    <string name="category_name_health">Sức khỏe</string>
+    <string name="category_name_interest_expense">Lãi vay</string>
+    <string name="category_name_group_contribute">Góp quỹ nhóm</string>
+    <string name="category_name_other_expense">Khác</string>
+    <string name="category_name_salary">Lương</string>
+    <string name="category_name_bonus">Thưởng</string>
+    <string name="category_name_interest_income">Lãi cho vay</string>
+    <string name="category_name_group_refund">Hoàn quỹ nhóm</string>
+    <string name="category_name_other_income">Khác</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_language_system">Theo máy</string>
+    <string name="tx_voice_language">vi-VN</string>
+    <string name="language_vietnamese" translatable="false">Tiếng Việt</string>
+    <string name="language_english" translatable="false">English</string>
 </resources>

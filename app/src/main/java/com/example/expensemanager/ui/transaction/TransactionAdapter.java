@@ -100,9 +100,10 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
         }
 
         public void bind(TransactionWithDetails item, OnTagDetachListener listener) {
-            tvCategoryName.setText(item.category != null ? item.category.name : "Chưa phân loại");
+            tvCategoryName.setText(item.category != null ? item.category.name
+                    : itemView.getContext().getString(R.string.tx_no_category));
             tvNote.setText(item.transaction.note != null && !item.transaction.note.isEmpty()
-                    ? item.transaction.note : "Không có ghi chú");
+                    ? item.transaction.note : itemView.getContext().getString(R.string.tx_no_note));
             String date = CurrencyFormatter.formatDate(item.transaction.date);
             // Only listed while "show hidden" is on: mark them so they are not mistaken for visible ones.
             tvDate.setText(item.transaction.isHidden

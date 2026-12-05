@@ -308,7 +308,7 @@ public class MainActivity extends AppCompatActivity {
             return; // still loading
         }
         TransactionSummary summary = TransactionListProcessor.computeSummary(items);
-        ((TextView) findViewById(R.id.tvSummaryCount)).setText(getString(R.string.tx_summary_count, summary.count));
+        ((TextView) findViewById(R.id.tvSummaryCount)).setText(getResources().getQuantityString(R.plurals.tx_summary_count, summary.count, summary.count));
         TextView balance = findViewById(R.id.tvSummaryBalance);
         balance.setText((summary.balance < 0 ? "-" : "") + CurrencyFormatter.formatVND(Math.abs(summary.balance)));
         balance.setTextColor(ContextCompat.getColor(this, summary.balance < 0 ? R.color.expense : R.color.on_surface));

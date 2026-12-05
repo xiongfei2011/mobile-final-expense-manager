@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -92,9 +94,9 @@ public class ReminderRepository extends BaseRepository {
                          @Nullable RepositoryCallback<TransactionEntity> callback) {
         runInBackground(() -> {
             ReminderEntity reminder = requireActive(reminderId);
-            require(reminder.isActive, "Lời nhắc này đã thanh toán xong.");
-            require(!ReminderEntity.DEBT.equals(reminder.type), "Khoản nợ được trả ở màn hình Khoản vay.");
-            require(amount > 0, "Số tiền phải lớn hơn 0.");
+            require(reminder.isActive, ExpenseApp.text(R.string.err_reminder_paid));
+            require(!ReminderEntity.DEBT.equals(reminder.type), ExpenseApp.text(R.string.err_reminder_debt));
+            require(amount > 0, ExpenseApp.text(R.string.err_amount_positive));
             long now = now();
             TransactionEntity transaction = new TransactionEntity();
             transaction.id = newId();
@@ -123,28 +125,28 @@ public class ReminderRepository extends BaseRepository {
 
     private ReminderEntity requireActive(String reminderId) {
         ReminderEntity saved = dao.findById(reminderId);
-        require(saved != null && LocalUser.ID.equals(saved.userId), "Lời nhắc không tồn tại.");
+        require(saved != null && LocalUser.ID.equals(saved.userId), ExpenseApp.text(R.string.err_reminder_missing));
         return saved;
     }
 
     private void validate(ReminderEntity reminder) {
         reminder.title = reminder.title.trim();
-        require(!reminder.title.isEmpty() && reminder.title.length() <= 100, "Nhập tên khoản cần thanh toán.");
+        require(!reminder.title.isEmpty() && reminder.title.length() <= 100, ExpenseApp.text(R.string.err_reminder_title));
         require(Arrays.asList(ReminderEntity.BILL, ReminderEntity.CREDIT_CARD, ReminderEntity.INSTALLMENT)
-                .contains(reminder.type), "Loại nhắc không hợp lệ.");
-        require(reminder.amount == null || reminder.amount > 0, "Số tiền phải lớn hơn 0.");
+                .contains(reminder.type), ExpenseApp.text(R.string.err_reminder_type));
+        require(reminder.amount == null || reminder.amount > 0, ExpenseApp.text(R.string.err_amount_positive));
         require(Arrays.asList(ReminderEntity.REPEAT_NONE, ReminderEntity.REPEAT_MONTHLY, ReminderEntity.REPEAT_YEARLY)
-                .contains(reminder.repeat), "Chu kỳ lặp không hợp lệ.");
+                .contains(reminder.repeat), ExpenseApp.text(R.string.err_reminder_repeat));
         reminder.debtId = null;
         if (reminder.categoryId != null) {
             CategoryEntity category = db.categoryDao().findById(reminder.categoryId);
             require(category != null && !category.isDeleted && TransactionType.EXPENSE.equals(category.type),
-                    "Danh mục không hợp lệ.");
+                    ExpenseApp.text(R.string.err_category_invalid));
         }
         try {
             LocalDate.parse(reminder.dueDate);
         } catch (DateTimeParseException badDate) {
-            throw new IllegalArgumentException("Ngày đến hạn không hợp lệ.");
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_due_date_invalid));
         }
     }
 }

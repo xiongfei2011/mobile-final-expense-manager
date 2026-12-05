@@ -16,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.example.expensemanager.R;
 import com.example.expensemanager.data.local.AppDatabase;
 import com.example.expensemanager.data.local.DefaultCategories;
 import com.example.expensemanager.data.model.BudgetEntity;
@@ -157,7 +158,7 @@ public class RepositoryTest {
 
         TestCallback<TransactionEntity> wrongType = new TestCallback<>();
         transactions.add(transaction(TransactionType.INCOME, "sys_food", 1_000, NOV_3), wrongType);
-        assertEquals("Danh mục không đúng loại thu/chi.", wrongType.awaitError().getMessage());
+        assertEquals(ApplicationProvider.getApplicationContext().getString(R.string.err_category_wrong_type), wrongType.awaitError().getMessage());
 
         TransactionEntity usd = transaction(TransactionType.EXPENSE, "sys_education", 2_000, NOV_3);
         usd.currency = "USD";
@@ -207,7 +208,7 @@ public class RepositoryTest {
     public void emptyCategoryAndTagNamesAreRejected() throws Exception {
         TestCallback<CategoryEntity> emptyCategory = new TestCallback<>();
         categories.add(category("   "), emptyCategory);
-        assertEquals("Tên danh mục phải có từ 1 đến 30 ký tự.", emptyCategory.awaitError().getMessage());
+        assertEquals(ApplicationProvider.getApplicationContext().getString(R.string.err_category_name_length), emptyCategory.awaitError().getMessage());
 
         CategoryEntity pets = addCategory("Nuôi mèo");
         pets.name = "";
@@ -218,7 +219,7 @@ public class RepositoryTest {
 
         TestCallback<TagEntity> emptyTag = new TestCallback<>();
         tags.add("   ", emptyTag);
-        assertEquals("Tên thẻ phải có từ 1 đến 20 ký tự.", emptyTag.awaitError().getMessage());
+        assertEquals(ApplicationProvider.getApplicationContext().getString(R.string.err_tag_name_length), emptyTag.awaitError().getMessage());
     }
 
     @Test

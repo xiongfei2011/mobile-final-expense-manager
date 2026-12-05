@@ -46,7 +46,7 @@ public class ChatViewModel extends AndroidViewModel {
     public ChatViewModel(@NonNull Application application) {
         super(application);
         messages = new MutableLiveData<>(Collections.singletonList(new Message(false,
-                application.getString(R.string.chat_greeting) + "\n\n" + ChatBot.HELP)));
+                application.getString(R.string.chat_greeting) + "\n\n" + ChatBot.help(application))));
     }
 
     public LiveData<List<Message>> getMessages() {
@@ -72,7 +72,7 @@ public class ChatViewModel extends AndroidViewModel {
     private String answer(String question) {
         Application app = getApplication();
         YearMonth current = YearMonth.now(DateRanges.ZONE);
-        YearMonth month = ChatBot.monthOf(question, current);
+        YearMonth month = ChatBot.monthOf(app, question, current);
         AppDatabase db = AppDatabase.getInstance(app);
         DateRanges.Range range = DateRanges.month(month);
         // The months before the asked one too, for "so với tháng trước", as the Report tab does.
@@ -82,7 +82,7 @@ public class ChatViewModel extends AndroidViewModel {
         List<BudgetProgress> budgets = db.budgetDao().getProgress(LocalUser.ID, month.toString(), range.from, range.to);
         List<DebtProgress> debts = db.debtDao().getProgress(LocalUser.ID);
         List<String> insights = report.isEmpty() ? Collections.emptyList() : ReportInsights.describe(app, report);
-        return ChatBot.answer(question, current, LocalDate.now(DateRanges.ZONE),
+        return ChatBot.answer(app, question, current, LocalDate.now(DateRanges.ZONE),
                 new ChatBot.Data(report, budgets, debts, insights));
     }
 

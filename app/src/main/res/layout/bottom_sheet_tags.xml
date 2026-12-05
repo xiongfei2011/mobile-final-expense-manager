@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Chọn hoặc tạo thẻ mới"
+        android:text="@string/tag_sheet_title"
         android:textSize="@dimen/text_title"
         android:textStyle="bold" />
 
@@ -23,14 +23,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Ví dụ: Du lịch, Công tác..." />
+            android:hint="@string/tag_name_hint" />
 
         <Button
             android:id="@+id/btnCreateTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Tạo" />
+            android:text="@string/tag_create" />
     </LinearLayout>
 
     <com.google.android.material.chip.ChipGroup
@@ -45,5 +45,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_20"
-        android:text="Xác nhận thẻ đã chọn" />
+        android:text="@string/tag_confirm_selected" />
 </LinearLayout>

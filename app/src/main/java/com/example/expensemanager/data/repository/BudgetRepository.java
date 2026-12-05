@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -114,25 +116,25 @@ public class BudgetRepository extends BaseRepository {
 
     private BudgetEntity requireActive(String budgetId) {
         BudgetEntity saved = dao.findById(budgetId);
-        require(saved != null && !saved.isDeleted, "Ngân sách không tồn tại.");
+        require(saved != null && !saved.isDeleted, ExpenseApp.text(R.string.err_budget_missing));
         return saved;
     }
 
     private void validate(BudgetEntity budget) {
-        require(budget.limitAmount > 0, "Hạn mức phải lớn hơn 0.");
+        require(budget.limitAmount > 0, ExpenseApp.text(R.string.err_limit_positive));
         try {
             require(YearMonth.parse(budget.month).toString().equals(budget.month),
-                    "Tháng phải có dạng yyyy-MM.");
+                    ExpenseApp.text(R.string.err_month_format));
         } catch (DateTimeParseException error) {
-            throw new IllegalArgumentException("Tháng phải có dạng yyyy-MM.", error);
+            throw new IllegalArgumentException(ExpenseApp.text(R.string.err_month_format), error);
         }
         if (budget.categoryId != null) {
             CategoryEntity category = db.categoryDao().findById(budget.categoryId);
-            require(category != null && !category.isDeleted, "Danh mục không tồn tại.");
-            require(TransactionType.EXPENSE.equals(category.type), "Ngân sách chỉ áp dụng cho danh mục chi.");
+            require(category != null && !category.isDeleted, ExpenseApp.text(R.string.err_category_missing));
+            require(TransactionType.EXPENSE.equals(category.type), ExpenseApp.text(R.string.err_budget_expense_only));
         }
         require(dao.countDuplicates(budget.userId, budget.groupId, budget.categoryId,
                         budget.month, budget.id) == 0,
-                "Tháng này đã có ngân sách cho danh mục này.");
+                ExpenseApp.text(R.string.err_budget_exists));
     }
 }

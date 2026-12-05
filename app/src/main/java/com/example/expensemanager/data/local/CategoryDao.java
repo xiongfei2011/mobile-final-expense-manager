@@ -20,6 +20,10 @@ public interface CategoryDao {
     @Update
     void update(CategoryEntity category);
 
+    /** updatedAt stays: the name of a default category is only how it is shown, not a change to sync. */
+    @Query("UPDATE categories SET name = :name WHERE id = :id AND userId IS NULL AND name != :name")
+    int renameDefault(String id, String name);
+
     @Nullable
     @Query("SELECT * FROM categories WHERE id = :id")
     CategoryEntity findById(String id);

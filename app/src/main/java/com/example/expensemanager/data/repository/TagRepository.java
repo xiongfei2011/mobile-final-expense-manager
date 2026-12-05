@@ -1,5 +1,7 @@
 package com.example.expensemanager.data.repository;
 
+import com.example.expensemanager.R;
+import com.example.expensemanager.ExpenseApp;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -50,11 +52,11 @@ public class TagRepository extends BaseRepository {
         tag.createdAt = now;
         tag.updatedAt = now;
         runInBackground(() -> {
-            require(!tag.name.isEmpty() && tag.name.length() <= 20, "Tên thẻ phải có từ 1 đến 20 ký tự.");
+            require(!tag.name.isEmpty() && tag.name.length() <= 20, ExpenseApp.text(R.string.err_tag_name_length));
             String name = tag.name.toLowerCase(VIETNAMESE);
             for (TagEntity other : dao.getAll(LocalUser.ID)) {
                 require(!other.name.toLowerCase(VIETNAMESE).equals(name),
-                        "Đã có thẻ #" + tag.name + ".");
+                        ExpenseApp.text(R.string.err_tag_exists, tag.name));
             }
             dao.insert(tag);
             return tag;
@@ -65,7 +67,7 @@ public class TagRepository extends BaseRepository {
     public void delete(String tagId, @Nullable RepositoryCallback<Void> callback) {
         runInBackground(() -> {
             TagEntity tag = dao.findById(tagId);
-            require(tag != null && !tag.isDeleted && LocalUser.ID.equals(tag.userId), "Thẻ không tồn tại.");
+            require(tag != null && !tag.isDeleted && LocalUser.ID.equals(tag.userId), ExpenseApp.text(R.string.err_tag_missing));
             tag.isDeleted = true;
             tag.updatedAt = now();
             dao.update(tag);

@@ -123,13 +123,13 @@ public class TagManagementBottomSheet extends BottomSheetDialogFragment {
 
     private void confirmDeleteTag(TagEntity tag) {
         new AlertDialog.Builder(requireContext())
-                .setTitle("Xóa thẻ #" + tag.name)
-                .setMessage("Thẻ này sẽ bị gỡ khỏi tất cả giao dịch nhưng các giao dịch vẫn được giữ nguyên. Tiếp tục?")
-                .setPositiveButton("Xóa thẻ", (d, w) -> {
+                .setTitle(getString(R.string.tag_delete_title, tag.name))
+                .setMessage(R.string.tag_delete_message)
+                .setPositiveButton(R.string.tag_delete_action, (d, w) -> {
                     preselectedTagIds.remove(tag.id);
                     tagViewModel.deleteTag(tag);
                 })
-                .setNegativeButton("Hủy", null)
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 }
