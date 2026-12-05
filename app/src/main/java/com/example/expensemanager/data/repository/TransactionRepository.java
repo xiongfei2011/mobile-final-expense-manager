@@ -61,6 +61,22 @@ public class TransactionRepository extends BaseRepository {
                 : dao.observeVisibleWithDetailsByTag(LocalUser.ID, tagId);
     }
 
+    /** Every transaction not deleted, hidden ones too. */
+    public LiveData<List<TransactionWithDetails>> observeAllWithDetails() {
+        return dao.observeAllWithDetails(LocalUser.ID);
+    }
+
+    /** Hides a transaction from the lists or shows it again; totals and reports still count it. */
+    public void setHidden(String transactionId, boolean hidden, @Nullable RepositoryCallback<Void> callback) {
+        runInBackground(() -> {
+            TransactionEntity saved = requireActive(transactionId);
+            saved.isHidden = hidden;
+            saved.updatedAt = now(); // so the change syncs
+            dao.update(saved);
+            return null;
+        }, callback);
+    }
+
     public void add(TransactionEntity transaction, @Nullable RepositoryCallback<TransactionEntity> callback) {
         add(transaction, Collections.emptyList(), callback);
     }

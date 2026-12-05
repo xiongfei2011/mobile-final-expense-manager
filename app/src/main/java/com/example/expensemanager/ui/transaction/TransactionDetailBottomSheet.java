@@ -34,6 +34,7 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
     private TransactionViewModel transactionViewModel;
     @Nullable
     private String transactionId;
+    private boolean hidden;
 
     public static TransactionDetailBottomSheet newInstance(String transactionId) {
         TransactionDetailBottomSheet sheet = new TransactionDetailBottomSheet();
@@ -70,6 +71,7 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
         ChipGroup chipGroupTags = view.findViewById(R.id.chipGroupDetailTags);
         MaterialButton btnEdit = view.findViewById(R.id.btnDetailEdit);
         MaterialButton btnDelete = view.findViewById(R.id.btnDetailDelete);
+        MaterialButton btnHide = view.findViewById(R.id.btnDetailHide);
 
         transactionViewModel.getTransaction(transactionId).observe(getViewLifecycleOwner(), details -> {
             if (details == null || details.transaction == null) {
@@ -79,6 +81,8 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
                 return;
             }
             bindDetails(details, tvTypeBadge, tvAmount, tvCategory, tvDate, tvNote, tvTagsLabel, chipGroupTags);
+            hidden = details.transaction.isHidden;
+            btnHide.setText(hidden ? R.string.tx_unhide : R.string.tx_hide);
         });
 
         btnEdit.setOnClickListener(v -> {
@@ -88,6 +92,7 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
         });
 
         btnDelete.setOnClickListener(v -> confirmDelete());
+        btnHide.setOnClickListener(v -> toggleHidden());
 
         return view;
     }
@@ -139,6 +144,24 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
             tvTagsLabel.setVisibility(View.GONE);
             chipGroupTags.setVisibility(View.GONE);
         }
+    }
+
+    /** Hiding closes the sheet unless hidden transactions are shown: the transaction leaves the list. */
+    private void toggleHidden() {
+        boolean hide = !hidden;
+        android.content.Context app = requireContext().getApplicationContext();
+        transactionViewModel.setHidden(transactionId, hide, new RepositoryCallback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                Toast.makeText(app, hide ? R.string.tx_hidden_done : R.string.tx_unhidden_done,
+                        Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                Toast.makeText(app, error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void confirmDelete() {

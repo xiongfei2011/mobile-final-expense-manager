@@ -317,6 +317,12 @@
     <string name="tx_filter_date_custom_pick">Tùy chọn ngày…</string>
     <string name="tx_filter_type">Loại giao dịch</string>
     <string name="tx_filter_apply">Áp dụng</string>
+    <string name="tx_hide">Ẩn khỏi danh sách</string>
+    <string name="tx_unhide">Hiện lại trong danh sách</string>
+    <string name="tx_hidden_done">Đã ẩn giao dịch</string>
+    <string name="tx_unhidden_done">Đã hiện lại giao dịch</string>
+    <string name="tx_show_hidden">Xem mục đã ẩn</string>
+    <string name="tx_hidden_mark">%1$s · Đã ẩn</string>
     <string name="tx_active_filters">Đang lọc: %1$s</string>
 
     <string name="settings_currency">Tiền tệ &amp; Tỷ giá</string>

@@ -153,6 +153,15 @@
                     android:layout_marginEnd="@dimen/space_small" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShowHidden"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:checkable="true"
+                    android:text="@string/tx_show_hidden" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnClearFilters"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"

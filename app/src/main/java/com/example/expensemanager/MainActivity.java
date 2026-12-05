@@ -263,6 +263,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         findViewById(R.id.btnSortOrder).setOnClickListener(view -> transactionViewModel.toggleSortOrder());
+        MaterialButton showHidden = findViewById(R.id.btnShowHidden);
+        showHidden.setChecked(transactionViewModel.isShowingHidden());
+        showHidden.addOnCheckedChangeListener((button, checked) -> transactionViewModel.setShowHidden(checked));
         findViewById(R.id.btnOpenFilters).setOnClickListener(view ->
                 new TransactionFilterBottomSheet().show(getSupportFragmentManager(), "TransactionFilter"));
         findViewById(R.id.btnClearFilters).setOnClickListener(view -> transactionViewModel.clearFilters());

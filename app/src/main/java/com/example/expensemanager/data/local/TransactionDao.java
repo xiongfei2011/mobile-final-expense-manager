@@ -38,6 +38,12 @@ public interface TransactionDao {
             + " ORDER BY date DESC, createdAt DESC")
     LiveData<List<TransactionWithDetails>> observeVisibleWithDetails(String userId);
 
+    /** Hidden transactions included, for the "show hidden" switch. */
+    @androidx.room.Transaction
+    @Query("SELECT * FROM transactions WHERE userId = :userId AND isDeleted = 0"
+            + " ORDER BY date DESC, createdAt DESC")
+    LiveData<List<TransactionWithDetails>> observeAllWithDetails(String userId);
+
     @androidx.room.Transaction
     @Query("SELECT t.* FROM transactions t JOIN transaction_tags tt ON tt.transactionId = t.id"
             + " WHERE t.userId = :userId AND t.isDeleted = 0 AND t.isHidden = 0 AND tt.tagId = :tagId"

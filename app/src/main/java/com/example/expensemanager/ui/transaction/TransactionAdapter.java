@@ -103,7 +103,10 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
             tvCategoryName.setText(item.category != null ? item.category.name : "Chưa phân loại");
             tvNote.setText(item.transaction.note != null && !item.transaction.note.isEmpty()
                     ? item.transaction.note : "Không có ghi chú");
-            tvDate.setText(CurrencyFormatter.formatDate(item.transaction.date));
+            String date = CurrencyFormatter.formatDate(item.transaction.date);
+            // Only listed while "show hidden" is on: mark them so they are not mistaken for visible ones.
+            tvDate.setText(item.transaction.isHidden
+                    ? itemView.getContext().getString(R.string.tx_hidden_mark, date) : date);
 
             boolean isExpense = TransactionType.EXPENSE.equals(item.transaction.type);
             String prefix = isExpense ? "-" : "+";

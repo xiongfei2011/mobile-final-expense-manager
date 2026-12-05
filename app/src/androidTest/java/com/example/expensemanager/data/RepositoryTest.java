@@ -129,6 +129,27 @@ public class RepositoryTest {
     }
 
     @Test
+    public void hidingKeepsTheTransactionInTotalsAndTheShowHiddenList() throws Exception {
+        TransactionEntity saved = add(transaction(TransactionType.EXPENSE, "sys_health", 300_000, NOV_3));
+        long before = saved.updatedAt;
+
+        TestCallback<Void> hid = new TestCallback<>();
+        transactions.setHidden(saved.id, true, hid);
+        hid.awaitSuccess();
+        assertTrue(firstValue(transactions.observeWithDetails(null)).isEmpty());
+        assertEquals(1, firstValue(transactions.observeAllWithDetails()).size());
+        assertEquals(300_000, total(TransactionType.EXPENSE));
+        TransactionEntity stored = db.transactionDao().findById(saved.id);
+        assertTrue(stored.isHidden);
+        assertTrue("The change syncs", stored.updatedAt >= before);
+
+        TestCallback<Void> shown = new TestCallback<>();
+        transactions.setHidden(saved.id, false, shown);
+        shown.awaitSuccess();
+        assertEquals(1, firstValue(transactions.observeWithDetails(null)).size());
+    }
+
+    @Test
     public void invalidTransactionsAreRejected() throws Exception {
         TestCallback<TransactionEntity> zero = new TestCallback<>();
         transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 0, NOV_3), zero);

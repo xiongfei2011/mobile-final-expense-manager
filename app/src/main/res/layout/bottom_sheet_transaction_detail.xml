@@ -105,10 +105,17 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_extra_small" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDetailHide"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_20"
+        android:layout_marginTop="@dimen/space_small"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton

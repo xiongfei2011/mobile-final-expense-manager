@@ -29,6 +29,7 @@ public class TransactionViewModel extends AndroidViewModel {
     private final TransactionRepository repository;
     private final ExchangeRateRepository exchangeRateRepository;
     private final LiveData<List<TransactionWithDetails>> allTransactions;
+    private final MutableLiveData<Boolean> showHidden = new MutableLiveData<>(false);
     private final MutableLiveData<TransactionFilterState> filterState =
             new MutableLiveData<>(new TransactionFilterState());
     private final MediatorLiveData<List<TransactionWithDetails>> displayedTransactions = new MediatorLiveData<>();
@@ -38,7 +39,8 @@ public class TransactionViewModel extends AndroidViewModel {
         super(application);
         repository = TransactionRepository.getInstance(application);
         exchangeRateRepository = ExchangeRateRepository.getInstance(application);
-        allTransactions = repository.observeWithDetails(null);
+        allTransactions = Transformations.switchMap(showHidden, show -> show
+                ? repository.observeAllWithDetails() : repository.observeWithDetails(null));
         displayedTransactions.addSource(allTransactions, list -> refilter());
         displayedTransactions.addSource(filterState, state -> refilter());
 
@@ -146,6 +148,24 @@ public class TransactionViewModel extends AndroidViewModel {
     public void updateTransaction(TransactionEntity transaction, List<String> tagIds,
                                   RepositoryCallback<TransactionEntity> callback) {
         repository.update(transaction, tagIds, callback);
+    }
+
+    public LiveData<Boolean> getShowHidden() {
+        return showHidden;
+    }
+
+    public boolean isShowingHidden() {
+        return Boolean.TRUE.equals(showHidden.getValue());
+    }
+
+    public void setShowHidden(boolean show) {
+        if (show != isShowingHidden()) {
+            showHidden.setValue(show);
+        }
+    }
+
+    public void setHidden(String id, boolean hidden, RepositoryCallback<Void> callback) {
+        repository.setHidden(id, hidden, callback);
     }
 
     /** A soft delete, so the deletion syncs to the cloud. */
