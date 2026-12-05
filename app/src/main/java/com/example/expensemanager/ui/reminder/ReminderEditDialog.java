@@ -27,6 +27,7 @@ import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -126,7 +127,7 @@ public class ReminderEditDialog extends DialogFragment {
             selectedCategoryId = index >= 0 ? keep : categoryIds.isEmpty() ? null : categoryIds.get(0);
         });
 
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(args.containsKey(ARG_ID) ? R.string.reminder_edit : R.string.reminder_add)
                 .setView(view)
                 .setPositiveButton(R.string.action_save, null)

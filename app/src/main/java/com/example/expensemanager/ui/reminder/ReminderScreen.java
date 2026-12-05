@@ -15,7 +15,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
@@ -29,9 +28,11 @@ import com.example.expensemanager.data.model.ReminderWithCategory;
 import com.example.expensemanager.data.repository.ReminderRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.ui.common.UiStateView;
+import com.example.expensemanager.ui.common.ListSheet;
 import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -108,25 +109,22 @@ public class ReminderScreen {
         }
         actions.add(edit);
         actions.add(activity.getString(R.string.action_delete));
-        new AlertDialog.Builder(activity)
-                .setTitle(item.reminder.title)
-                .setItems(actions.toArray(new String[0]), (dialog, which) -> {
-                    String action = actions.get(which);
-                    if (action.equals(paid)) {
-                        ReminderPaidDialog.newInstance(item).show(activity.getSupportFragmentManager(), ReminderPaidDialog.TAG);
-                    } else if (action.equals(edit)) {
-                        ReminderEditDialog.newInstance(item.reminder)
-                                .show(activity.getSupportFragmentManager(), ReminderEditDialog.TAG);
-                    } else {
-                        confirmDelete(item.reminder);
-                    }
-                })
-                .show();
+        ListSheet.menu(activity, item.reminder.title, actions.toArray(new String[0]), which -> {
+            String action = actions.get(which);
+            if (action.equals(paid)) {
+                ReminderPaidDialog.newInstance(item).show(activity.getSupportFragmentManager(), ReminderPaidDialog.TAG);
+            } else if (action.equals(edit)) {
+                ReminderEditDialog.newInstance(item.reminder)
+                        .show(activity.getSupportFragmentManager(), ReminderEditDialog.TAG);
+            } else {
+                confirmDelete(item.reminder);
+            }
+        });
     }
 
     private void confirmDelete(ReminderEntity reminder) {
         Context app = activity.getApplicationContext();
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.action_delete)
                 .setMessage(activity.getString(R.string.reminder_delete_message, reminder.title))
                 .setPositiveButton(R.string.action_delete, (dialog, which) ->

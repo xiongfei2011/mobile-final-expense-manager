@@ -15,6 +15,7 @@ import com.example.expensemanager.R;
 import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.function.Consumer;
 
@@ -53,7 +54,7 @@ public final class FormDialog {
             ((ViewGroup) form).addView(extra);
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(title)
                 .setView(form)
                 .setPositiveButton(R.string.action_save, null)

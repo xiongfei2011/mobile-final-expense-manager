@@ -11,6 +11,7 @@
     <!-- Corner Radii: 16-20dp for cards, 12-16dp for buttons/inputs -->
     <dimen name="corner_card">18dp</dimen>
     <dimen name="corner_button">14dp</dimen>
+    <dimen name="field_height">56dp</dimen>
     <dimen name="corner_input">14dp</dimen>
     <dimen name="corner_icon">16dp</dimen>
     <dimen name="corner_medium">16dp</dimen>

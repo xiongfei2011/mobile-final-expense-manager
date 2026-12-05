@@ -16,7 +16,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
@@ -34,9 +33,12 @@ import com.example.expensemanager.data.shared.Mine;
 import com.example.expensemanager.data.shared.SharedBudgetRepository;
 import com.example.expensemanager.ui.account.LoginActivity;
 import com.example.expensemanager.ui.common.FormDialog;
+import com.example.expensemanager.ui.common.ListSheet;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.ui.debt.DebtScreen;
 import com.example.expensemanager.util.DateRanges;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -105,32 +107,30 @@ public class GroupScreen {
 
     private void showAddChoice() {
         String[] choices = {activity.getString(R.string.group_create), activity.getString(R.string.shared_budget_join)};
-        new AlertDialog.Builder(activity)
-                .setItems(choices, (dialog, which) -> {
-                    if (which == 0) {
-                        FormDialog.show(activity, R.string.group_create, R.string.group_name_hint,
-                                R.string.group_name_required, null, 0, 0, false, null,
-                                form -> repository.create(form.name, done(code -> {
-                                    toast(R.string.group_created);
-                                    invite(form.name, code);
-                                })));
-                    } else {
-                        FormDialog.show(activity, R.string.shared_budget_join, R.string.shared_budget_code_hint,
-                                R.string.shared_budget_code_required, null, 0, 0, false, null,
-                                form -> repository.join(form.name, new RepositoryCallback<Void>() {
-                                    @Override
-                                    public void onSuccess(Void result) {
-                                        toast(R.string.group_joined);
-                                    }
+        ListSheet.menu(activity, null, choices, which -> {
+            if (which == 0) {
+                FormDialog.show(activity, R.string.group_create, R.string.group_name_hint,
+                        R.string.group_name_required, null, 0, 0, false, null,
+                        form -> repository.create(form.name, done(code -> {
+                            toast(R.string.group_created);
+                            invite(form.name, code);
+                        })));
+            } else {
+                FormDialog.show(activity, R.string.shared_budget_join, R.string.shared_budget_code_hint,
+                        R.string.shared_budget_code_required, null, 0, 0, false, null,
+                        form -> repository.join(form.name, new RepositoryCallback<Void>() {
+                            @Override
+                            public void onSuccess(Void result) {
+                                toast(R.string.group_joined);
+                            }
 
-                                    @Override
-                                    public void onError(Exception error) {
-                                        toast(R.string.group_join_failed);
-                                    }
-                                }));
-                    }
-                })
-                .show();
+                            @Override
+                            public void onError(Exception error) {
+                                toast(R.string.group_join_failed);
+                            }
+                        }));
+            }
+        });
     }
 
     private void showActions(Group group) {
@@ -147,30 +147,27 @@ public class GroupScreen {
         for (int i = 0; i < labels.length; i++) {
             labels[i] = activity.getString(actions.get(i));
         }
-        new AlertDialog.Builder(activity)
-                .setTitle(group.name)
-                .setItems(labels, (dialog, which) -> {
-                    int action = actions.get(which);
-                    if (action == R.string.shared_budget_action_add_expense) {
-                        showAddExpense(group, me);
-                    } else if (action == R.string.group_action_settle) {
-                        showSettle(group);
-                    } else if (action == R.string.group_action_expenses) {
-                        showExpenses(group, owner, me);
-                    } else if (action == R.string.group_action_members) {
-                        showMembers(group);
-                    } else if (action == R.string.shared_budget_action_invite) {
-                        invite(group.name, group.id);
-                    } else if (action == R.string.group_action_rename) {
-                        FormDialog.show(activity, R.string.group_action_rename, R.string.group_name_hint,
-                                R.string.group_name_required, group.name, 0, 0, false, null,
-                                form -> repository.rename(group, form.name,
-                                        done(ignored -> toast(R.string.shared_budget_done))));
-                    } else {
-                        confirmRemove(group, owner, me);
-                    }
-                })
-                .show();
+        ListSheet.menu(activity, group.name, labels, which -> {
+            int action = actions.get(which);
+            if (action == R.string.shared_budget_action_add_expense) {
+                showAddExpense(group, me);
+            } else if (action == R.string.group_action_settle) {
+                showSettle(group);
+            } else if (action == R.string.group_action_expenses) {
+                showExpenses(group, owner, me);
+            } else if (action == R.string.group_action_members) {
+                showMembers(group);
+            } else if (action == R.string.shared_budget_action_invite) {
+                invite(group.name, group.id);
+            } else if (action == R.string.group_action_rename) {
+                FormDialog.show(activity, R.string.group_action_rename, R.string.group_name_hint,
+                        R.string.group_name_required, group.name, 0, 0, false, null,
+                        form -> repository.rename(group, form.name,
+                                done(ignored -> toast(R.string.shared_budget_done))));
+            } else {
+                confirmRemove(group, owner, me);
+            }
+        });
     }
 
     @SuppressLint("InflateParams")
@@ -211,65 +208,50 @@ public class GroupScreen {
 
     private void showSettle(Group group) {
         List<GroupMath.Transfer> transfers = GroupMath.settle(group.balances);
-        if (transfers.isEmpty()) {
-            message(group.name, activity.getString(R.string.group_settle_none));
-            return;
+        List<ListSheet.Row> rows = new ArrayList<>();
+        for (GroupMath.Transfer t : transfers) {
+            rows.add(new ListSheet.Row(activity.getString(R.string.group_settle_line, group.nameOf(t.from),
+                    group.nameOf(t.to)), null, MoneyUtils.formatVND(t.amount), 0));
         }
-        String[] lines = new String[transfers.size()];
-        for (int i = 0; i < lines.length; i++) {
-            GroupMath.Transfer t = transfers.get(i);
-            lines[i] = activity.getString(R.string.group_settle_line, group.nameOf(t.from), group.nameOf(t.to),
-                    MoneyUtils.formatVND(t.amount));
-        }
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.group_action_settle)
-                .setItems(lines, (dialog, which) -> {
+        ListSheet.show(activity, activity.getString(R.string.group_action_settle),
+                activity.getString(R.string.group_settle_hint), activity.getString(R.string.group_settle_none),
+                rows, which -> {
                     GroupMath.Transfer t = transfers.get(which);
-                    new AlertDialog.Builder(activity)
+                    new MaterialAlertDialogBuilder(activity)
                             .setMessage(activity.getString(R.string.group_settle_confirm, group.nameOf(t.from),
                                     group.nameOf(t.to), MoneyUtils.formatVND(t.amount)))
                             .setPositiveButton(R.string.group_settle_done, (d, w) ->
                                     repository.settle(group, t, done(ignored -> toast(R.string.group_settled))))
                             .setNegativeButton(R.string.action_cancel, null)
                             .show();
-                })
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+                });
     }
 
     private void showExpenses(Group group, boolean owner, String me) {
         repository.getExpenses(group, done(expenses -> {
-            if (expenses.isEmpty()) {
-                message(group.name, activity.getString(R.string.group_no_expenses));
-                return;
-            }
-            String[] lines = new String[expenses.size()];
-            for (int i = 0; i < lines.length; i++) {
-                GroupExpense expense = expenses.get(i);
+            List<ListSheet.Row> rows = new ArrayList<>();
+            for (GroupExpense expense : expenses) {
                 String day = Instant.ofEpochMilli(expense.date).atZone(DateRanges.ZONE).format(DateRanges.DAY);
-                String amount = MoneyUtils.formatVND(expense.amountVnd);
-                String line = expense.settlement
-                        ? activity.getString(R.string.group_settlement_line, day, expense.paidByName,
-                                group.nameOf(expense.splitUids.get(0)), amount)
-                        : activity.getString(R.string.group_expense_line, day, expense.paidByName, amount,
-                                expense.splitUids.size());
-                lines[i] = expense.note == null ? line : line + "\n" + expense.note;
+                String detail = expense.settlement
+                        ? activity.getString(R.string.group_settlement_line, day, group.nameOf(expense.splitUids.get(0)))
+                        : activity.getString(R.string.group_expense_line, day, expense.splitUids.size());
+                rows.add(new ListSheet.Row(expense.paidByName,
+                        expense.note == null ? detail : detail + " · " + expense.note,
+                        MoneyUtils.formatVND(expense.amountVnd),
+                        expense.settlement ? R.color.income : R.color.expense));
             }
-            new AlertDialog.Builder(activity)
-                    .setTitle(group.name)
-                    .setItems(lines, (dialog, which) -> {
+            ListSheet.show(activity, group.name, activity.getString(R.string.list_delete_hint),
+                    activity.getString(R.string.group_no_expenses), rows, which -> {
                         GroupExpense expense = expenses.get(which);
                         if (owner || expense.byUid.equals(me)) {
                             confirmDeleteExpense(group, expense);
                         }
-                    })
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+                    });
         }));
     }
 
     private void confirmDeleteExpense(Group group, GroupExpense expense) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setMessage(activity.getString(R.string.shared_budget_expense_delete,
                         MoneyUtils.formatVND(expense.amountVnd)))
                 .setPositiveButton(R.string.action_delete, (dialog, which) ->
@@ -279,22 +261,19 @@ public class GroupScreen {
     }
 
     private void showMembers(Group group) {
-        StringBuilder lines = new StringBuilder();
+        List<ListSheet.Row> rows = new ArrayList<>();
         for (Map.Entry<String, String> member : group.memberNames.entrySet()) {
-            if (lines.length() > 0) {
-                lines.append('\n');
-            }
             String name = group.isOwner(member.getKey())
                     ? activity.getString(R.string.shared_budget_owner_suffix, member.getValue())
                     : member.getValue();
             long balance = group.balanceOf(member.getKey());
-            lines.append(balance > 0
-                    ? activity.getString(R.string.group_balance_get, name, MoneyUtils.formatVND(balance))
-                    : balance < 0
-                    ? activity.getString(R.string.group_balance_owe, name, MoneyUtils.formatVND(-balance))
-                    : activity.getString(R.string.group_balance_even, name));
+            rows.add(new ListSheet.Row(name,
+                    activity.getString(balance > 0 ? R.string.group_balance_get
+                            : balance < 0 ? R.string.group_balance_owe : R.string.group_balance_even),
+                    balance == 0 ? null : MoneyUtils.formatVND(Math.abs(balance)),
+                    balance > 0 ? R.color.income : R.color.expense));
         }
-        message(activity.getString(R.string.group_action_members), lines);
+        ListSheet.show(activity, activity.getString(R.string.group_action_members), null, "", rows, null);
     }
 
     private void confirmRemove(Group group, boolean owner, String me) {
@@ -302,7 +281,7 @@ public class GroupScreen {
             message(group.name, activity.getString(R.string.group_leave_blocked));
             return;
         }
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(owner ? R.string.group_action_delete : R.string.group_action_leave)
                 .setMessage(activity.getString(owner ? R.string.group_delete_message : R.string.group_leave_message,
                         group.name))
@@ -325,7 +304,7 @@ public class GroupScreen {
     }
 
     private void message(CharSequence title, CharSequence text) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(title)
                 .setMessage(text)
                 .setPositiveButton(android.R.string.ok, null)

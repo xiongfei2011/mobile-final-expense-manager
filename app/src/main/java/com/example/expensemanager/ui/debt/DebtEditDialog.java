@@ -22,6 +22,7 @@ import com.example.expensemanager.data.repository.RepositoryCallback;
 import com.example.expensemanager.util.DateRanges;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -89,7 +90,7 @@ public class DebtEditDialog extends DialogFragment {
         start.setOnClickListener(v -> pickDate(start, false));
         due.setOnClickListener(v -> pickDate(due, true));
 
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(args.containsKey(ARG_ID) ? R.string.debt_edit : R.string.debt_add)
                 .setView(view)
                 .setPositiveButton(R.string.action_save, null)

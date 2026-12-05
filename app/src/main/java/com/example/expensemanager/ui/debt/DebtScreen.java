@@ -15,7 +15,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
@@ -29,10 +28,12 @@ import com.example.expensemanager.data.model.DebtPaymentEntity;
 import com.example.expensemanager.data.model.DebtProgress;
 import com.example.expensemanager.data.repository.DebtRepository;
 import com.example.expensemanager.data.repository.RepositoryCallback;
+import com.example.expensemanager.ui.common.ListSheet;
 import com.example.expensemanager.ui.common.UiStateView;
 import com.example.expensemanager.util.DateRanges;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -121,44 +122,36 @@ public class DebtScreen {
         }
         actions.add(edit);
         actions.add(activity.getString(R.string.action_delete));
-        new AlertDialog.Builder(activity)
-                .setTitle(titleOf(activity, progress.debt))
-                .setItems(actions.toArray(new String[0]), (dialog, which) -> {
-                    String action = actions.get(which);
-                    if (action.equals(pay)) {
-                        DebtPaymentDialog.newInstance(progress.debt.id)
-                                .show(activity.getSupportFragmentManager(), DebtPaymentDialog.TAG);
-                    } else if (action.equals(history)) {
-                        showHistory(progress.debt);
-                    } else if (action.equals(edit)) {
-                        DebtEditDialog.newInstance(progress.debt)
-                                .show(activity.getSupportFragmentManager(), DebtEditDialog.TAG);
-                    } else {
-                        confirmDelete(progress.debt);
-                    }
-                })
-                .show();
+        ListSheet.menu(activity, titleOf(activity, progress.debt), actions.toArray(new String[0]), which -> {
+            String action = actions.get(which);
+            if (action.equals(pay)) {
+                DebtPaymentDialog.newInstance(progress.debt.id)
+                        .show(activity.getSupportFragmentManager(), DebtPaymentDialog.TAG);
+            } else if (action.equals(history)) {
+                showHistory(progress.debt);
+            } else if (action.equals(edit)) {
+                DebtEditDialog.newInstance(progress.debt)
+                        .show(activity.getSupportFragmentManager(), DebtEditDialog.TAG);
+            } else {
+                confirmDelete(progress.debt);
+            }
+        });
     }
 
     private void showHistory(DebtEntity debt) {
         DebtRepository.getInstance(activity).getPayments(debt.id, new RepositoryCallback<List<DebtPaymentEntity>>() {
             @Override
             public void onSuccess(List<DebtPaymentEntity> payments) {
-                StringBuilder lines = new StringBuilder();
+                List<ListSheet.Row> rows = new ArrayList<>();
                 for (DebtPaymentEntity payment : payments) {
-                    if (lines.length() > 0) {
-                        lines.append(System.lineSeparator());
-                    }
-                    lines.append(activity.getString(R.string.debt_history_line,
+                    rows.add(new ListSheet.Row(
                             Instant.ofEpochMilli(payment.paidDate).atZone(DateRanges.ZONE).format(DateRanges.DAY),
-                            MoneyUtils.formatVND(payment.amount),
-                            MoneyUtils.formatVND(payment.interestAmount)));
+                            activity.getString(R.string.debt_history_line, MoneyUtils.formatVND(payment.amount),
+                                    MoneyUtils.formatVND(payment.interestAmount)),
+                            MoneyUtils.formatVND(payment.amount + payment.interestAmount), 0));
                 }
-                new AlertDialog.Builder(activity)
-                        .setTitle(R.string.debt_history)
-                        .setMessage(lines)
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show();
+                ListSheet.show(activity, activity.getString(R.string.debt_history), null,
+                        activity.getString(R.string.debt_history_empty), rows, null);
             }
 
             @Override
@@ -170,7 +163,7 @@ public class DebtScreen {
 
     private void confirmDelete(DebtEntity debt) {
         Context app = activity.getApplicationContext();
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.action_delete)
                 .setMessage(activity.getString(R.string.debt_delete_message, debt.personName))
                 .setPositiveButton(R.string.action_delete, (dialog, which) ->

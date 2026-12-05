@@ -39,7 +39,8 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_edit"
-            android:src="@android:drawable/ic_menu_edit" />
+            android:src="@drawable/ic_edit"
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <ImageButton
             android:id="@+id/btnDeleteCategory"
@@ -47,6 +48,7 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_delete"
-            android:src="@android:drawable/ic_menu_delete" />
+            android:src="@drawable/ic_delete"
+            app:tint="?attr/colorError" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
