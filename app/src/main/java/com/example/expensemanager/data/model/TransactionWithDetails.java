@@ -6,7 +6,6 @@ import androidx.room.Relation;
 
 import java.util.List;
 
-/** A transaction with its category and tags, for lists. */
 public class TransactionWithDetails {
     @Embedded
     public TransactionEntity transaction;

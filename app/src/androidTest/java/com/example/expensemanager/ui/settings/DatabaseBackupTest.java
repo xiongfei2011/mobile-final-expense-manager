@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
-/** Only reads the app's database: the export goes to the cache and restore() is never called. */
 @RunWith(AndroidJUnit4.class)
 public class DatabaseBackupTest {
     private final Context context = ApplicationProvider.getApplicationContext();
@@ -30,12 +29,11 @@ public class DatabaseBackupTest {
         File backup = DatabaseBackup.export(context);
         try {
             assertTrue(backup.length() > 0);
-            DatabaseBackup.check(backup); // throws when the version or tables are missing
+            DatabaseBackup.check(backup);
             try (SQLiteDatabase copy = SQLiteDatabase.openDatabase(backup.getPath(), null, SQLiteDatabase.OPEN_READONLY)) {
                 assertEquals("VACUUM INTO keeps the schema version", AppDatabase.VERSION, copy.getVersion());
             }
         } finally {
-            //noinspection ResultOfMethodCallIgnored
             backup.delete();
         }
     }
@@ -51,9 +49,7 @@ public class DatabaseBackupTest {
             db.setVersion(AppDatabase.VERSION + 1);
         }
         assertThrows(IOException.class, () -> DatabaseBackup.check(newer));
-        //noinspection ResultOfMethodCallIgnored
         text.delete();
-        //noinspection ResultOfMethodCallIgnored
         newer.delete();
     }
 }

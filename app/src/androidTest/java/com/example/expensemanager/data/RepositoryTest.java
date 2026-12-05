@@ -49,7 +49,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Add, read, update and delete through the repositories, with the rules from docs/data-model.md. */
 @RunWith(AndroidJUnit4.class)
 public class RepositoryTest {
     private static final YearMonth NOVEMBER = YearMonth.of(2026, 11);
@@ -66,7 +65,6 @@ public class RepositoryTest {
     public void setUp() {
         Context context = ApplicationProvider.getApplicationContext();
         db = AppDatabase.configure(Room.inMemoryDatabaseBuilder(context, AppDatabase.class)).build();
-        // Run work and callbacks on the test thread so each call finishes before the next line.
         AppExecutors direct = new AppExecutors(Runnable::run, Runnable::run);
         categories = new CategoryRepository(db, direct);
         transactions = new TransactionRepository(db, direct);
@@ -121,7 +119,6 @@ public class RepositoryTest {
         TransactionEntity hidden = transaction(TransactionType.EXPENSE, "sys_health", 300_000, NOV_3);
         hidden.isHidden = true;
         add(hidden);
-        // One second before November in Vietnam time: belongs to October.
         add(transaction(TransactionType.EXPENSE, "sys_food", 50_000, OCT_31_NIGHT));
 
         assertEquals(15_000_000, total(TransactionType.INCOME));
@@ -224,7 +221,6 @@ public class RepositoryTest {
 
     @Test
     public void categoryNameOnlyHasToBeUniqueWithinItsType() throws Exception {
-        // "Lương" is a default income category; an expense category may use the same name.
         CategoryEntity expenseSalary = addCategory("Lương");
         assertEquals(TransactionType.EXPENSE, expenseSalary.type);
     }
@@ -283,7 +279,6 @@ public class RepositoryTest {
         deleted.awaitSuccess();
         assertTrue(db.budgetDao().getPersonalByMonth(LocalUser.ID, "2026-11").isEmpty());
 
-        // After the old budget is deleted, the same category can get a new one.
         addBudget("sys_food", 1_000_000);
     }
 
@@ -293,7 +288,7 @@ public class RepositoryTest {
         addBudget(null, 3_000_000);
         add(transaction(TransactionType.EXPENSE, "sys_food", 700_000, NOV_3));
         add(transaction(TransactionType.EXPENSE, "sys_health", 300_000, NOV_3));
-        add(transaction(TransactionType.EXPENSE, "sys_food", 999_000, OCT_31_NIGHT)); // still October
+        add(transaction(TransactionType.EXPENSE, "sys_food", 999_000, OCT_31_NIGHT));
         add(transaction(TransactionType.INCOME, "sys_salary", 5_000_000, NOV_3));
 
         DateRanges.Range range = DateRanges.month(NOVEMBER);
@@ -305,7 +300,6 @@ public class RepositoryTest {
         assertEquals(700_000, progress.get(1).spent);
         assertNotNull(progress.get(1).categoryName);
 
-        // Food goes 700k → 850k of 1M (passes 80%); the month goes 1M → 1.15M of 3M (no alert).
         TestCallback<List<BudgetProgress>> crossed = new TestCallback<>();
         budgets.findCrossedBy(add(transaction(TransactionType.EXPENSE, "sys_food", 150_000, NOV_3)), crossed);
         List<BudgetProgress> alerts = crossed.awaitSuccess();
@@ -335,7 +329,6 @@ public class RepositoryTest {
         assertEquals(0, tagLinks(saved.id));
         assertEquals(1, visibleInNovember().size());
 
-        // The tag check fails after the insert, so this proves the insert is rolled back too.
         TestCallback<TransactionEntity> withDeletedTag = new TestCallback<>();
         transactions.add(transaction(TransactionType.EXPENSE, "sys_food", 50_000, NOV_3),
                 Collections.singletonList(travel.id), withDeletedTag);
@@ -377,7 +370,6 @@ public class RepositoryTest {
         return callback.awaitSuccess();
     }
 
-    /** The first value a Room LiveData query emits; Room runs the query on its own thread. */
     private static <T> T firstValue(LiveData<T> live) throws InterruptedException {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<T> value = new AtomicReference<>();

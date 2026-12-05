@@ -8,7 +8,6 @@ import org.junit.Test;
 
 import java.time.LocalDate;
 
-/** Alerts fire once when spending passes 80% and once when it passes 100% of the limit. */
 public class BudgetProgressTest {
     private static final long LIMIT = 1_000_000;
 
@@ -48,7 +47,6 @@ public class BudgetProgressTest {
         progress.budget.limitAmount = LIMIT;
         progress.budget.month = "2026-11";
         progress.spent = 400_000;
-        // 21 to 30 November is 10 days, today included.
         assertEquals(60_000, progress.dailyAllowance(LocalDate.of(2026, 11, 21)));
         assertEquals(600_000, progress.dailyAllowance(LocalDate.of(2026, 11, 30)));
         assertEquals(-1, progress.dailyAllowance(LocalDate.of(2026, 12, 1)));

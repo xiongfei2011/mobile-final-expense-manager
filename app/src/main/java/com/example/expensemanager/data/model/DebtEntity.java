@@ -6,12 +6,9 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-/** Money borrowed or lent. The principal is never income or expense; only interest is (docs/data-model.md 7.1). */
 @Entity(tableName = "debts", indices = @Index("userId"))
 public class DebtEntity {
-    /** The user borrowed the money and pays it back. */
     public static final String BORROW = "BORROW";
-    /** The user lent the money and is paid back. */
     public static final String LEND = "LEND";
 
     @PrimaryKey
@@ -27,17 +24,13 @@ public class DebtEntity {
     @NonNull
     public String personName = "";
 
-    /** Principal in VND, > 0. */
     public long amount;
 
-    /** Percent per year, only used to suggest the interest of a payment. */
     public double interestRate;
 
-    /** "yyyy-MM-dd". */
     @NonNull
     public String startDate = "";
 
-    /** "yyyy-MM-dd", not before startDate. */
     @Nullable
     public String dueDate;
 

@@ -8,7 +8,6 @@ import com.example.expensemanager.data.repository.RepositoryCallback;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/** Captures a repository result so a test can wait for it and check it. */
 public final class TestCallback<T> implements RepositoryCallback<T> {
     private final CountDownLatch done = new CountDownLatch(1);
     private volatile T result;

@@ -26,7 +26,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** The conversation; kept here so it survives rotation and switching tabs. */
 public class ChatViewModel extends AndroidViewModel {
     private static final String TAG = "Chat";
 
@@ -53,7 +52,6 @@ public class ChatViewModel extends AndroidViewModel {
         return messages;
     }
 
-    /** Shows the question now and the answer once the data is read off the main thread. */
     public void ask(String question) {
         add(new Message(true, question));
         executors.io().execute(() -> {
@@ -75,7 +73,6 @@ public class ChatViewModel extends AndroidViewModel {
         YearMonth month = ChatBot.monthOf(app, question, current);
         AppDatabase db = AppDatabase.getInstance(app);
         DateRanges.Range range = DateRanges.month(month);
-        // The months before the asked one too, for "so với tháng trước", as the Report tab does.
         long from = DateRanges.month(month.minusMonths(ReportRepository.COMPARED_MONTHS - 1)).from;
         List<ReportRow> rows = db.reportDao().getRows(LocalUser.ID, from, range.to);
         MonthReport report = new MonthReport(month, rows);

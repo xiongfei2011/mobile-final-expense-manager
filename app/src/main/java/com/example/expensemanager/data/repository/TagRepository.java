@@ -63,7 +63,6 @@ public class TagRepository extends BaseRepository {
         }, callback);
     }
 
-    /** Removes the tag from every transaction; the transactions themselves stay (section 4.2). */
     public void delete(String tagId, @Nullable RepositoryCallback<Void> callback) {
         runInBackground(() -> {
             TagEntity tag = dao.findById(tagId);

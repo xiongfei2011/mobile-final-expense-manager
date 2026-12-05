@@ -21,7 +21,6 @@ import com.example.expensemanager.util.DateRanges;
 import java.time.YearMonth;
 import java.util.List;
 
-/** Shared by the Budget tab and its edit dialog; keeps the chosen month across rotation. */
 public class BudgetViewModel extends AndroidViewModel {
     private final BudgetRepository repository;
     private final MutableLiveData<YearMonth> month = new MutableLiveData<>(YearMonth.now(DateRanges.ZONE));
@@ -55,7 +54,6 @@ public class BudgetViewModel extends AndroidViewModel {
         month.setValue(getMonthValue().plusMonths(months));
     }
 
-    /** Adds a budget when {@code budgetId} is null, otherwise updates it. A null category means the whole month. */
     public void save(@Nullable String budgetId, String budgetMonth, @Nullable String categoryId, long limit,
                      RepositoryCallback<BudgetEntity> callback) {
         BudgetEntity budget = new BudgetEntity();

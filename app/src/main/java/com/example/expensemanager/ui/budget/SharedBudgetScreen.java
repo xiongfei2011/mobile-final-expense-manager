@@ -38,18 +38,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/**
- * Budgets shared with family or friends. Created once in MainActivity.onCreate; {@link #bind} runs
- * each time its layout is inflated and {@link #unbind} before it is removed.
- */
 public class SharedBudgetScreen {
     private final AppCompatActivity activity;
     private final SharedBudgetRepository repository = new SharedBudgetRepository();
-    // The personal budget cards: ✎ opens the actions, the bin deletes or leaves.
     private final BudgetAdapter adapter = new BudgetAdapter(this::showActions, this::confirmRemove);
     private final ActivityResultLauncher<String> notificationPermission;
     private final Map<String, SharedBudget> byId = new HashMap<>();
-    /** Last seen spending per budget, to alert when another member's spending crosses 80% or 100%. */
     private final Map<String, Long> lastSpent = new HashMap<>();
     @Nullable
     private Mine<SharedBudget> mine;
@@ -93,7 +87,6 @@ public class SharedBudgetScreen {
 
     public void unbind() {
         if (root != null) {
-            // The adapter outlives the layout, so it must not keep the removed list alive.
             ((RecyclerView) root.findViewById(R.id.rvSharedBudgets)).setAdapter(null);
             root = null;
         }
@@ -220,7 +213,6 @@ public class SharedBudgetScreen {
                     .setTitle(budget.name)
                     .setItems(lines, (dialog, which) -> {
                         SharedExpense expense = expenses.get(which);
-                        // Only the spender or the owner may remove a spending (firestore.rules says the same).
                         if (owner || expense.byUid.equals(me)) {
                             confirmDeleteExpense(budget, expense);
                         }
@@ -257,7 +249,6 @@ public class SharedBudgetScreen {
                 .show();
     }
 
-    /** Opens the share sheet (Zalo, Messenger, Gmail, copy…) with the invite code. */
     private void invite(String name, String code) {
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
@@ -300,9 +291,7 @@ public class SharedBudgetScreen {
         Toast.makeText(activity.getApplicationContext(), message, Toast.LENGTH_SHORT).show();
     }
 
-    /** Alerts come as notifications, so ask while the user sets a shared budget up. */
     private void askForNotifications() {
-        // Before Android 13 notifications need no runtime permission.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {

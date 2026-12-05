@@ -18,30 +18,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Everything the Report tab shows and exports for one month. Plain Java, so it is unit tested. */
 public final class MonthReport {
     public final YearMonth month;
     public final long income;
     public final long expense;
-    /** Index 0 is day 1 of the month. */
     public final long[] dailyExpense;
-    /** Index 0 is days 1-7, index 1 days 8-14, ...; the last week holds what is left of the month. */
     public final long[] weeklyExpense;
-    /** Largest first. */
     public final List<CategoryTotal> expenseByCategory;
-    /** Oldest first, ending with {@link #month}. */
     public final YearMonth[] comparedMonths = new YearMonth[ReportRepository.COMPARED_MONTHS];
     public final long[] comparedIncome = new long[ReportRepository.COMPARED_MONTHS];
     public final long[] comparedExpense = new long[ReportRepository.COMPARED_MONTHS];
-    /** The month's transactions for the CSV/PDF; hidden ones are left out because the file is shared. */
     public final List<ReportRow> exported = new ArrayList<>();
-    /** How many of the month's transactions {@link #exported} leaves out. */
     public final int hiddenCount;
-    /** The category whose spending grew the most since the previous month; null when none grew. */
     @Nullable
     public final String risingCategory;
     public final long risingAmount;
-    /** This month's spending on needs and on wants, for {@link #plan}. */
     private final long needsExpense;
     private final long wantsExpense;
 
@@ -133,20 +124,17 @@ public final class MonthReport {
         risingAmount = risingBy;
     }
 
-    /** Rounded change of spending against the previous month; null when that month had none. */
     @Nullable
     public Integer expenseChangePercent() {
         long previous = comparedExpense[comparedExpense.length - 2];
         return previous == 0 ? null : (int) Math.round((expense - previous) * 100.0 / previous);
     }
 
-    /** Share of income left after spending (negative when spending was higher); null without income. */
     @Nullable
     public Integer savingsPercent() {
         return income == 0 ? null : (int) ((income - expense) * 100 / income);
     }
 
-    /** The month's income split by {@code percents} (needs, wants, savings), next to what really happened. */
     public IncomePlan plan(int[] percents) {
         return new IncomePlan(percents, income, needsExpense, wantsExpense);
     }
@@ -155,15 +143,10 @@ public final class MonthReport {
         return income == 0 && expense == 0;
     }
 
-    /**
-     * The month as rows for the Excel file: the header, then date, type, category, amount (VND) and note.
-     * The labels come from string resources so the file follows the app language.
-     */
     public List<List<Object>> toTable(String header, String incomeWord, String expenseWord) {
         return toTable(exported, header, incomeWord, expenseWord);
     }
 
-    /** Any list of rows in the same layout, for the export of every transaction. */
     static List<List<Object>> toTable(List<ReportRow> rows, String header, String incomeWord, String expenseWord) {
         List<List<Object>> table = new ArrayList<>();
         table.add(Arrays.asList((Object[]) header.split(",")));

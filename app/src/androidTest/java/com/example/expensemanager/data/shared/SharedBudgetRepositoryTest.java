@@ -23,10 +23,6 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Runs against the real Firestore with the account signed in on the phone, so it also checks
- * firestore.rules. Skipped when nobody is signed in. Cleans up after itself.
- */
 @RunWith(AndroidJUnit4.class)
 public class SharedBudgetRepositoryTest {
     private final SharedBudgetRepository repository = new SharedBudgetRepository();
@@ -64,7 +60,6 @@ public class SharedBudgetRepositoryTest {
             assertEquals(me, expenses.get(0).byUid);
             assertEquals("Đi chợ", expenses.get(0).note);
 
-            // The rules: the owner cannot hand the budget over or leave it, a wrong code joins nothing.
             assertDenied(doc.update("ownerUid", "someone-else"));
             TestCallback<Void> left = new TestCallback<>();
             repository.leave(budget, left);
@@ -78,7 +73,6 @@ public class SharedBudgetRepositoryTest {
             removed.awaitSuccess();
             assertEquals(0, read(doc).spent);
         } finally {
-            // Cleans up through the id alone, so a failed read above is the error the test reports.
             TestCallback<Void> deleted = new TestCallback<>();
             repository.delete(new SharedBudget(code, "", 0, me, Collections.emptyMap(), 0, ""), deleted);
             deleted.awaitSuccess();

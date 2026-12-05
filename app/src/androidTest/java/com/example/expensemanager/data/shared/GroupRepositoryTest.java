@@ -21,11 +21,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Runs against the real Firestore with the account signed in on the phone, so it also checks
- * firestore.rules. One account can only split with itself; the sharing math is in GroupMathTest.
- * Skipped when nobody is signed in. Cleans up after itself.
- */
 @RunWith(AndroidJUnit4.class)
 public class GroupRepositoryTest {
     private final GroupRepository repository = new GroupRepository();
@@ -53,7 +48,6 @@ public class GroupRepositoryTest {
             assertTrue("The balance was written", group.balances.containsKey(me));
             assertEquals(0, group.balanceOf(me));
 
-            // The rules: nobody outside the group shares or pays, and the batch leaves the balances alone.
             TestCallback<Void> stranger = new TestCallback<>();
             repository.addExpense(group, 100_000, null, me, Arrays.asList(me, "stranger"), stranger);
             assertNotNull(stranger.awaitError());
@@ -82,7 +76,6 @@ public class GroupRepositoryTest {
             removed.awaitSuccess();
             assertEquals(0, read(doc).balanceOf(me));
         } finally {
-            // Cleans up through the id alone, so a failed read above is the error the test reports.
             TestCallback<Void> deleted = new TestCallback<>();
             repository.delete(new Group(code, "", me, Collections.emptyMap(), Collections.emptyMap()), deleted);
             deleted.awaitSuccess();

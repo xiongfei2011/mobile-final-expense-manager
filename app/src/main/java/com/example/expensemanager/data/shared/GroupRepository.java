@@ -20,11 +20,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Groups in Firestore: {@code groups/{id}} with its {@code expenses}; the id is the invite code. Each
- * write of a spending moves the {@code balances} in the same batch, so the list needs no other read.
- * Who may do what is enforced by firestore.rules.
- */
 public final class GroupRepository {
     static final String GROUPS = "groups";
     static final String EXPENSES = "expenses";
@@ -36,7 +31,6 @@ public final class GroupRepository {
                 Comparator.comparing((Group g) -> g.name, String.CASE_INSENSITIVE_ORDER));
     }
 
-    /** Calls back with the new group's invite code. */
     public void create(String name, RepositoryCallback<String> callback) {
         FirebaseUser user = SharedBudgetRepository.signedIn(callback);
         if (user == null) {
@@ -57,21 +51,17 @@ public final class GroupRepository {
         Membership.join(groups(), code, callback);
     }
 
-    /** Only with a balance of 0, so nobody is left owed (the rules check it too). */
     public void leave(Group group, RepositoryCallback<Void> callback) {
         Membership.leave(groups(), group.id, callback);
     }
 
-    /** Owner only. */
     public void rename(Group group, String name, RepositoryCallback<Void> callback) {
         SharedBudgetRepository.report(groups().document(group.id).update("name", name), null, callback);
     }
 
-    /** Owner only: the group and all its spending. */
     public void delete(Group group, RepositoryCallback<Void> callback) {
         DocumentReference doc = groups().document(group.id);
         Task<Void> deleted = doc.collection(EXPENSES).get().continueWithTask(read -> {
-            // shortcut: one batch holds 500 writes; split it if a group ever has more spendings.
             WriteBatch batch = firestore.batch();
             for (DocumentSnapshot expense : read.getResult().getDocuments()) {
                 batch.delete(expense.getReference());
@@ -82,18 +72,15 @@ public final class GroupRepository {
         SharedBudgetRepository.report(deleted, null, callback);
     }
 
-    /** {@code paidByUid} paid {@code amountVnd} for {@code splitUids}, shared equally. */
     public void addExpense(Group group, long amountVnd, @Nullable String note, String paidByUid,
                            List<String> splitUids, RepositoryCallback<Void> callback) {
         write(group, amountVnd, note, paidByUid, splitUids, false, callback);
     }
 
-    /** Records that {@code transfer} was paid; the two balances move toward 0. */
     public void settle(Group group, GroupMath.Transfer transfer, RepositoryCallback<Void> callback) {
         write(group, transfer.amount, null, transfer.from, Collections.singletonList(transfer.to), true, callback);
     }
 
-    /** The recorder or the owner removes a spending; the balances move back. */
     public void deleteExpense(Group group, GroupExpense expense, RepositoryCallback<Void> callback) {
         DocumentReference doc = groups().document(group.id);
         WriteBatch batch = firestore.batch();
@@ -103,7 +90,6 @@ public final class GroupRepository {
         SharedBudgetRepository.report(batch.commit(), null, callback);
     }
 
-    /** Every spending and settlement, newest first. */
     public void getExpenses(Group group, RepositoryCallback<List<GroupExpense>> callback) {
         groups().document(group.id).collection(EXPENSES).get()
                 .addOnSuccessListener(snapshot -> {
@@ -129,7 +115,6 @@ public final class GroupRepository {
         expense.put("note", note);
         expense.put("paidByUid", paidByUid);
         expense.put("paidByName", group.nameOf(paidByUid));
-        // Stored in this order, so deleting it later recomputes the very same shares.
         expense.put("splitUids", splitUids);
         expense.put("settlement", settlement);
         expense.put("byUid", user.getUid());
@@ -140,11 +125,9 @@ public final class GroupRepository {
         SharedBudgetRepository.report(batch.commit(), null, callback);
     }
 
-    /** One update of the group document for all balances; {@code sign} -1 undoes a spending. */
     private static Map<String, Object> balanceUpdates(Map<String, Long> changes, int sign) {
         Map<String, Object> updates = new HashMap<>();
         for (Map.Entry<String, Long> change : changes.entrySet()) {
-            // Firebase uids are letters and digits only, so the dotted path is safe.
             updates.put("balances." + change.getKey(), FieldValue.increment(sign * change.getValue()));
         }
         return updates;

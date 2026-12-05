@@ -1,6 +1,5 @@
 package com.example.expensemanager.ui.transaction;
 
-/** Totals of a list of transactions, in VND. */
 public final class TransactionSummary {
     public final long totalIncome;
     public final long totalExpense;

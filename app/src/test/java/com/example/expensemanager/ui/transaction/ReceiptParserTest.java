@@ -28,7 +28,6 @@ public class ReceiptParserTest {
 
     @Test
     public void aLabelAndItsAmountInSeparateColumnsOfOneRow() {
-        // ML Kit returns the label column first, then the amount column.
         List<ReceiptParser.Line> lines = new ArrayList<>(Arrays.asList(
                 new ReceiptParser.Line("MINI MART", 10, 40),
                 new ReceiptParser.Line("TOTAL", 500, 530),
@@ -67,7 +66,6 @@ public class ReceiptParserTest {
         assertEquals("", ReceiptParser.parse(Collections.emptyList()).note);
     }
 
-    /** One line per row, 30 px high, in reading order. */
     private static List<ReceiptParser.Line> rows(String... texts) {
         List<ReceiptParser.Line> lines = new ArrayList<>();
         for (int i = 0; i < texts.length; i++) {

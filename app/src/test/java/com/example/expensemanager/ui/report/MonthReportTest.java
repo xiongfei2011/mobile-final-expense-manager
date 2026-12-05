@@ -18,9 +18,7 @@ import java.util.List;
 
 public class MonthReportTest {
     private static final YearMonth NOVEMBER = YearMonth.of(2026, 11);
-    // 23:30 on 31 Oct in Vietnam is still October, even though it is 16:30 UTC.
     private static final long OCT_31_LATE = Instant.parse("2026-10-31T16:30:00Z").toEpochMilli();
-    // 00:30 on 1 Nov in Vietnam is 17:30 UTC on 31 Oct.
     private static final long NOV_1_EARLY = Instant.parse("2026-10-31T17:30:00Z").toEpochMilli();
     private static final long NOV_15 = Instant.parse("2026-11-15T05:00:00Z").toEpochMilli();
     private static final long MAY_10 = Instant.parse("2026-05-10T05:00:00Z").toEpochMilli();
@@ -57,10 +55,9 @@ public class MonthReportTest {
         assertEquals(1, report.hiddenCount);
         assertFalse(report.isEmpty());
 
-        // October spent 70.000 on food only: travel grew by 300.000, food by 80.000.
         assertEquals("Đi lại", report.risingCategory);
         assertEquals(300_000, report.risingAmount);
-        assertEquals(Integer.valueOf(543), report.expenseChangePercent()); // 450 vs 70
+        assertEquals(Integer.valueOf(543), report.expenseChangePercent());
         assertEquals(Integer.valueOf(95), report.savingsPercent());
     }
 

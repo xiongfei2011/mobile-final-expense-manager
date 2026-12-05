@@ -11,11 +11,8 @@ import com.example.expensemanager.util.MoneyUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Plain-language feedback on a month, shown on the Report tab and in the PDF. */
 public final class ReportInsights {
-    /** The share of income commonly advised to keep (the "20" of the 50/30/20 rule). */
     private static final int ADVISED_SAVINGS_PERCENT = 20;
-    /** Changes this small are reported as "about the same". */
     private static final int SAME_PERCENT = 5;
 
     private ReportInsights() {

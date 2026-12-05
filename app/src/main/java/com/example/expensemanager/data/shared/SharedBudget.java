@@ -10,15 +10,12 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** A monthly budget several signed-in people spend against; lives only in Firestore. */
 public final class SharedBudget {
     public final String id;
     public final String name;
     public final long limitAmount;
     public final String ownerUid;
-    /** uid to the name shown to the other members. */
     public final Map<String, String> memberNames;
-    /** Spent in {@link #month}. */
     public final long spent;
     public final String month;
 
@@ -45,7 +42,6 @@ public final class SharedBudget {
                 Collections.unmodifiableMap(names), spentIn(doc.get("spent"), month), month);
     }
 
-    /** {@code spent} holds one running total per month, keyed "yyyy-MM". */
     static long spentIn(@Nullable Object spentByMonth, String month) {
         return spentByMonth instanceof Map ? longOf(((Map<?, ?>) spentByMonth).get(month)) : 0;
     }
@@ -58,12 +54,11 @@ public final class SharedBudget {
         return ownerUid.equals(uid);
     }
 
-    /** The same shape as a personal budget, so the budget cards, colours and advice are reused. */
     public BudgetProgress toProgress() {
         BudgetEntity budget = new BudgetEntity();
         budget.id = id;
         budget.month = month;
-        budget.limitAmount = Math.max(1, limitAmount); // percent() divides by it
+        budget.limitAmount = Math.max(1, limitAmount);
         BudgetProgress progress = new BudgetProgress();
         progress.budget = budget;
         progress.categoryName = name;

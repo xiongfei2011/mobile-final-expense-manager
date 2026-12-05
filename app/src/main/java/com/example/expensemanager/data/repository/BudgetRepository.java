@@ -54,7 +54,6 @@ public class BudgetRepository extends BaseRepository {
         return dao.observeProgress(LocalUser.ID, month.toString(), range.from, range.to);
     }
 
-    /** The budgets that this just-saved transaction pushed past 80% or 100%; empty for income. */
     public void findCrossedBy(TransactionEntity saved, RepositoryCallback<List<BudgetProgress>> callback) {
         YearMonth month = DateRanges.monthOf(saved.date);
         DateRanges.Range range = DateRanges.month(month);

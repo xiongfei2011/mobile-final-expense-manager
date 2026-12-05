@@ -6,10 +6,6 @@ import android.os.Looper;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-/**
- * Threads used by the repositories: {@link #io()} runs database work off the UI thread,
- * {@link #main()} delivers results back to the UI thread.
- */
 public final class AppExecutors {
     private static volatile AppExecutors instance;
 
@@ -25,7 +21,6 @@ public final class AppExecutors {
         if (instance == null) {
             synchronized (AppExecutors.class) {
                 if (instance == null) {
-                    // One database thread keeps writes in the order they were requested.
                     Handler handler = new Handler(Looper.getMainLooper());
                     instance = new AppExecutors(Executors.newSingleThreadExecutor(), handler::post);
                 }

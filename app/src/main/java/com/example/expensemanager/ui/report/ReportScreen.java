@@ -41,14 +41,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * The Report tab. Created once in MainActivity.onCreate; {@link #bind} runs each time the tab's
- * layout is inflated and {@link #unbind} before it is removed.
- */
 public class ReportScreen {
     private static final float GROUP_SPACE = 0.2f;
     private static final float BAR_SPACE = 0.04f;
-    private static final float BAR_WIDTH = 0.36f; // (0.36 + 0.04) * 2 + 0.2 = one month per x unit
+    private static final float BAR_WIDTH = 0.36f;
 
     private final AppCompatActivity activity;
     private final ReportViewModel viewModel;
@@ -105,7 +101,6 @@ public class ReportScreen {
         ((TextView) root.findViewById(R.id.report_month)).setText(
                 activity.getString(R.string.budget_month_label, month.getMonthValue(), month.getYear()));
         MonthReport report = viewModel.getReport().getValue();
-        // Until Room answers for the newly chosen month, keep showing nothing rather than the old month.
         if (report == null || !report.month.equals(month)) {
             return;
         }
@@ -182,7 +177,6 @@ public class ReportScreen {
         ((TextView) root.findViewById(R.id.report_plan)).setText(String.join(System.lineSeparator(), lines));
     }
 
-    /** Three shares that must add up to 100; the neutral button puts back 50/30/20. */
     private void editPlan() {
         View form = LayoutInflater.from(activity).inflate(R.layout.dialog_income_plan, null);
         EditText[] fields = {form.findViewById(R.id.edtPlanNeeds), form.findViewById(R.id.edtPlanWants),
@@ -237,19 +231,18 @@ public class ReportScreen {
         data.setValueFormatter(new ValueFormatter() {
             @Override
             public String getFormattedValue(float percent) {
-                return percent < 5 ? "" : Math.round(percent) + "%"; // small slices stay readable in the legend
+                return percent < 5 ? "" : Math.round(percent) + "%";
             }
         });
         chart.setUsePercentValues(true);
         chart.setDrawEntryLabels(false);
         chart.setHoleColor(Color.TRANSPARENT);
-        chart.setTransparentCircleAlpha(0); // the default light ring looks like a stray border on dark mode
+        chart.setTransparentCircleAlpha(0);
         chart.setCenterText(MoneyUtils.formatDisplay(report.expense, displayCurrency, rate));
         chart.setCenterTextColor(color(R.color.on_surface));
         chart.setCenterTextSize(16f);
         chart.getDescription().setEnabled(false);
         Legend legend = chart.getLegend();
-        // Horizontal and wrapped: only then does the chart keep room under the pie; a vertical legend overlaps it.
         legend.setOrientation(Legend.LegendOrientation.HORIZONTAL);
         legend.setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.LEFT);
@@ -320,7 +313,6 @@ public class ReportScreen {
         x.setValueFormatter(new ValueFormatter() {
             @Override
             public String getFormattedValue(float value) {
-                // Centred labels sit at 0.5, 1.5, ...: the bar group they belong to is the floor.
                 int index = (int) Math.floor(value);
                 return index >= 0 && index < labels.length ? labels[index] : "";
             }
@@ -363,7 +355,6 @@ public class ReportScreen {
         }
     }
 
-    /** Axis labels must fit in a few characters: 1.500.000 becomes "1,5tr" (VND) or "1,5k" (other). */
     static String shortAmount(float value, String currency) {
         DecimalFormat format = new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.forLanguageTag("vi")));
         if (MoneyUtils.VND.equals(currency) && value >= 1_000_000) {
@@ -383,7 +374,7 @@ public class ReportScreen {
         try {
             return Color.parseColor(hex);
         } catch (IllegalArgumentException | NullPointerException e) {
-            return color(R.color.outline); // a category saved without a valid colour still gets a slice
+            return color(R.color.outline);
         }
     }
 }

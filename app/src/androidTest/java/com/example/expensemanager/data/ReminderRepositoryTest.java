@@ -30,7 +30,6 @@ import org.junit.runner.RunWith;
 import java.time.Instant;
 import java.util.List;
 
-/** Payment reminders follow docs/data-model.md 3.9, 4.2, 6.3 and 7.1. */
 @RunWith(AndroidJUnit4.class)
 public class ReminderRepositoryTest {
     private static final long NOV_28 = Instant.parse("2026-11-28T05:00:00Z").toEpochMilli();

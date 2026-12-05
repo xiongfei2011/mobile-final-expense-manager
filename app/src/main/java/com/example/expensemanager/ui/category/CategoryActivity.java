@@ -14,9 +14,7 @@ import com.example.expensemanager.data.model.TransactionType;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 
-
 public class CategoryActivity extends AppCompatActivity {
-
     private CategoryViewModel viewModel;
     private CategoryAdapter adapter;
 

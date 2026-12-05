@@ -55,10 +55,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The Settings screen. Created once in MainActivity.onCreate; {@link #bind} runs each time its
- * layout is inflated and {@link #unbind} when it is removed, which stops following the signed-in account.
- */
 public class SettingsScreen {
     private final AppCompatActivity activity;
     private final ActivityResultLauncher<String[]> pickBackup;
@@ -72,7 +68,6 @@ public class SettingsScreen {
     public SettingsScreen(AppCompatActivity activity) {
         this.activity = activity;
         this.rateRepository = ExchangeRateRepository.getInstance(activity);
-        // Registered here because a launcher must exist before the activity starts.
         pickBackup = activity.registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) {
                 confirmRestore(uri);
@@ -82,7 +77,6 @@ public class SettingsScreen {
             ratesByCurrency = ExchangeRateRepository.toMap(rates);
             renderRatesStatus();
         });
-        // The listener holds this screen's views; MainActivity only unbinds when it switches screens.
         activity.getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
             public void onDestroy(@NonNull LifecycleOwner owner) {
@@ -110,7 +104,6 @@ public class SettingsScreen {
         Button emailTest = root.findViewById(R.id.settings_email_test);
         emailReminder.setOnClickListener(v -> setEmailReminder(emailReminder));
         emailTest.setOnClickListener(v -> sendTestEmail(emailTest));
-        // Called at once with the current account, then after every sign-in and sign-out.
         accountListener = auth -> {
             FirebaseUser user = auth.getCurrentUser();
             showAccount(user, accountStatus, accountAction);
@@ -139,7 +132,6 @@ public class SettingsScreen {
         String picked = AppCompatDelegate.getApplicationLocales().toLanguageTags();
         language.check(picked.startsWith("vi") ? R.id.settings_language_vi
                 : picked.startsWith("en") ? R.id.settings_language_en : R.id.settings_language_system);
-        // Android saves the choice and redraws every screen in it; an empty list follows the phone.
         language.setOnCheckedChangeListener((group, checkedId) -> AppCompatDelegate.setApplicationLocales(
                 LocaleListCompat.forLanguageTags(checkedId == R.id.settings_language_vi ? "vi"
                         : checkedId == R.id.settings_language_en ? "en" : "")));
@@ -148,12 +140,11 @@ public class SettingsScreen {
         accent.check(accent.getChildAt(AppSettings.accent(activity)).getId());
         accent.setOnCheckedChangeListener((group, checkedId) -> {
             AppSettings.setAccent(activity, group.indexOfChild(group.findViewById(checkedId)));
-            activity.recreate(); // the theme is read when an activity is created
+            activity.recreate();
         });
 
         MaterialSwitch lock = root.findViewById(R.id.settings_app_lock);
         lock.setChecked(AppSettings.isAppLockOn(activity));
-        // A click has already flipped the switch; it is flipped back unless the change is confirmed.
         lock.setOnClickListener(v -> {
             boolean turnOn = lock.isChecked();
             lock.setChecked(!turnOn);
@@ -165,7 +156,6 @@ public class SettingsScreen {
                         .show();
                 return;
             }
-            // Turning it off also needs the owner, or anyone holding the unlocked phone could disable it.
             AppLock.confirm(activity, () -> {
                 AppSettings.setAppLock(activity, turnOn);
                 lock.setChecked(turnOn);
@@ -285,7 +275,6 @@ public class SettingsScreen {
                 @Override
                 public void onError(Exception error) {
                     action.setEnabled(true);
-                    // Offline: the data stays here and is kept out of any other account until this one returns.
                     new AlertDialog.Builder(activity)
                             .setTitle(R.string.settings_sign_out_unsynced_title)
                             .setMessage(R.string.settings_sign_out_unsynced)
@@ -300,10 +289,6 @@ public class SettingsScreen {
         });
     }
 
-    /**
-     * The script only mails verified addresses, so turning it on first checks the account; an
-     * unverified one gets Firebase's verification mail and the switch stays off until then.
-     */
     private void setEmailReminder(MaterialSwitch toggle) {
         boolean turnOn = toggle.isChecked();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -314,7 +299,6 @@ public class SettingsScreen {
         }
         toggle.setChecked(false);
         toggle.setEnabled(false);
-        // Reload first: the user may have clicked the verification link since signing in.
         user.reload().addOnCompleteListener(activity, reloaded -> {
             toggle.setEnabled(true);
             if (user.isEmailVerified()) {
@@ -332,7 +316,6 @@ public class SettingsScreen {
         });
     }
 
-    /** Mails the reminders due now, or a test line when none are, so the setup can be checked at once. */
     private void sendTestEmail(Button button) {
         button.setEnabled(false);
         Context app = activity.getApplicationContext();
@@ -440,12 +423,10 @@ public class SettingsScreen {
     private void restore(Uri uri) {
         Context app = activity.getApplicationContext();
         AppExecutors executors = AppExecutors.getInstance();
-        // The database thread: nothing else can write while the file is swapped.
         executors.io().execute(() -> {
             try {
                 DatabaseBackup.restore(app, uri);
                 executors.main().execute(() -> {
-                    // A new process opens the restored file; every screen and cache starts fresh.
                     app.startActivity(Intent.makeRestartActivityTask(new ComponentName(app, MainActivity.class)));
                     Runtime.getRuntime().exit(0);
                 });

@@ -18,18 +18,12 @@ import com.example.expensemanager.ui.reminder.DailyReminder;
 import com.example.expensemanager.ui.settings.AppLock;
 import com.example.expensemanager.ui.settings.AppSettings;
 
-/** Applies the saved settings before any screen opens, whichever screen Android restores first. */
 public class ExpenseApp extends Application {
     private static ExpenseApp instance;
 
-    /**
-     * Text in the app's language for code that has no Context, such as repository error messages.
-     * shortcut: below Android 13 the app's own language reaches only screens, so these follow the
-     * phone's language there; pass a Context down if Android 12 users need it.
-     */
     public static String text(@StringRes int id, Object... args) {
         if (instance == null) {
-            return "#" + id; // plain JVM unit tests have no app; they check only the exception type
+            return "#" + id;
         }
         return args.length == 0 ? instance.getString(id) : instance.getString(id, args);
     }
@@ -47,7 +41,6 @@ public class ExpenseApp extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityPreCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
-                // Before setContentView, so every screen and dialog is drawn in the picked accent.
                 AppSettings.applyAccent(activity);
             }
 
@@ -81,7 +74,6 @@ public class ExpenseApp extends Application {
         });
     }
 
-    /** Also runs when the user picks another language in Settings. */
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);

@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-/**
- * The smallest .xlsx Excel opens: one sheet of text and number cells, zipped with the JDK, so the
- * app needs no spreadsheet library. Text is stored as text, never as a formula.
- */
 final class XlsxWriter {
     static final String MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private static final String XML = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>";
@@ -22,7 +18,6 @@ final class XlsxWriter {
     private XlsxWriter() {
     }
 
-    /** Writes {@code rows} (Strings and Numbers) to {@code out}; the caller closes the stream. */
     static void write(OutputStream out, List<List<Object>> rows) throws IOException {
         ZipOutputStream zip = new ZipOutputStream(out);
         entry(zip, "[Content_Types].xml", XML
@@ -60,7 +55,6 @@ final class XlsxWriter {
         zip.finish();
     }
 
-    /** XML-escapes and drops the control characters XML cannot hold at all. */
     static String escape(String text) {
         StringBuilder out = new StringBuilder(text.length());
         for (char c : text.toCharArray()) {

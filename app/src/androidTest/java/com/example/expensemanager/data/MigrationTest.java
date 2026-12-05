@@ -25,11 +25,6 @@ import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Checks that data written with an old schema is still readable after the app upgrades.
- * When you add version N, add a test that creates version N−1, inserts rows with plain SQL,
- * runs the migrations and checks the rows (docs/database-migration.md).
- */
 @RunWith(AndroidJUnit4.class)
 public class MigrationTest {
     private static final String DB_NAME = "migration-test.db";
@@ -49,10 +44,8 @@ public class MigrationTest {
                     + " 'Ăn trưa', 1793682000000, 0, 1, 1, 0)");
         }
 
-        // Runs every migration up to the current version and checks the result matches the schema.
         helper.runMigrationsAndValidate(DB_NAME, AppDatabase.VERSION, true, Migrations.ALL).close();
 
-        // The app's real setup must open the upgraded file and read the old row.
         Context context = ApplicationProvider.getApplicationContext();
         AppDatabase db = AppDatabase.configure(
                 Room.databaseBuilder(context, AppDatabase.class, DB_NAME)).build();

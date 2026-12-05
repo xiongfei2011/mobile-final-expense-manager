@@ -19,14 +19,12 @@ import com.example.expensemanager.data.model.TagEntity;
 import com.example.expensemanager.data.model.TransactionEntity;
 import com.example.expensemanager.data.model.TransactionTagEntity;
 
-
 @Database(
         entities = {CategoryEntity.class, TransactionEntity.class, BudgetEntity.class,
                 TagEntity.class, TransactionTagEntity.class, DebtEntity.class, DebtPaymentEntity.class,
                 ReminderEntity.class, ExchangeRateEntity.class},
         version = AppDatabase.VERSION,
         exportSchema = true,
-        // Each version only adds tables: 2 tags and transaction_tags, 3 debts and debt_payments, 4 reminders, 5 exchange_rates.
         autoMigrations = {@AutoMigration(from = 1, to = 2), @AutoMigration(from = 2, to = 3),
                 @AutoMigration(from = 3, to = 4), @AutoMigration(from = 4, to = 5)})
 public abstract class AppDatabase extends RoomDatabase {
@@ -63,10 +61,6 @@ public abstract class AppDatabase extends RoomDatabase {
         return instance;
     }
 
-    /**
-     * Shared setup for the real database and for tests, so both get the same
-     * default categories and migrations.
-     */
     public static RoomDatabase.Builder<AppDatabase> configure(RoomDatabase.Builder<AppDatabase> builder) {
         return builder
                 .addMigrations(Migrations.ALL)

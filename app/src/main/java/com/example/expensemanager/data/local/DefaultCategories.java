@@ -36,7 +36,6 @@ public final class DefaultCategories {
             {OTHER_INCOME, "Khác", TransactionType.INCOME, "ic_category_other", "#94A3B8"},
     };
 
-    /** Display names, in the order of {@link #ALL}; the rows above are the Vietnamese seed. */
     private static final int[] NAMES = {
             R.string.category_name_food,
             R.string.category_name_transport,
@@ -58,10 +57,6 @@ public final class DefaultCategories {
     private DefaultCategories() {
     }
 
-    /**
-     * Renames the default categories into the app's language, in the background. Every screen,
-     * report and export reads the name from the database, so this one place covers them all.
-     */
     public static void applyLanguage(Context context) {
         AppDatabase db = AppDatabase.getInstance(context);
         AppExecutors.getInstance().io().execute(() -> {
@@ -75,7 +70,6 @@ public final class DefaultCategories {
         return TransactionType.INCOME.equals(type) ? OTHER_INCOME : OTHER_EXPENSE;
     }
 
-    /** Inserts every default category; existing ids are left untouched. */
     static void insertAll(SupportSQLiteDatabase db, long now) {
         for (String[] row : ALL) {
             ContentValues values = new ContentValues();

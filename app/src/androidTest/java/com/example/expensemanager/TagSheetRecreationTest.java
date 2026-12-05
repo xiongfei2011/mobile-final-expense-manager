@@ -14,7 +14,6 @@ import com.example.expensemanager.ui.transaction.AddEditTransactionActivity;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/** Rotating while the tag sheet is open used to crash: the sheet had no empty constructor. */
 @RunWith(AndroidJUnit4.class)
 public class TagSheetRecreationTest {
     @Test

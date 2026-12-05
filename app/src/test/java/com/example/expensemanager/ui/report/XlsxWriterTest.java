@@ -37,7 +37,6 @@ public class XlsxWriterTest {
                 "xl/workbook.xml", "xl/worksheets/sheet1.xml"), names);
         String sheet = parts.get("xl/worksheets/sheet1.xml");
         assertTrue(sheet.contains("<t xml:space=\"preserve\">Ngày</t>"));
-        // A formula-looking note stays text; markup is escaped; control characters are dropped.
         assertTrue(sheet.contains("<t xml:space=\"preserve\">=1+1 &lt;b&gt; &amp; &quot;x&quot;</t>"));
         assertTrue(sheet.contains("<c><v>120000</v></c>"));
     }

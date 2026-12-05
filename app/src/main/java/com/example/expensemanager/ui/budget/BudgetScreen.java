@@ -30,10 +30,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The Budget tab. Created once in MainActivity.onCreate; {@link #bind} runs each time the tab's
- * layout is inflated and {@link #unbind} before it is removed.
- */
 public class BudgetScreen {
     private final AppCompatActivity activity;
     private final BudgetViewModel viewModel;
@@ -49,7 +45,6 @@ public class BudgetScreen {
         this.activity = activity;
         viewModel = new ViewModelProvider(activity).get(BudgetViewModel.class);
         adapter = new BudgetAdapter(this::openEditor, this::confirmDelete);
-        // Must be registered before the activity starts, so it lives here and not in bind().
         notificationPermission = activity.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> { });
         viewModel.getBudgets().observe(activity, list -> {
@@ -86,7 +81,6 @@ public class BudgetScreen {
 
     public void unbind() {
         if (root != null) {
-            // The adapter outlives the layout, so it must not keep the removed list alive.
             ((RecyclerView) root.findViewById(R.id.rvBudgets)).setAdapter(null);
             root = null;
         }
@@ -138,9 +132,7 @@ public class BudgetScreen {
         Toast.makeText(activity.getApplicationContext(), message, Toast.LENGTH_SHORT).show();
     }
 
-    /** Alerts are posted when a transaction is saved, so ask while the user is setting a budget up. */
     private void askForNotifications() {
-        // Before Android 13 notifications need no runtime permission.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {

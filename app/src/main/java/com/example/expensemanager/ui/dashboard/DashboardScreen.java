@@ -32,10 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/**
- * The Overview tab. Created once in MainActivity.onCreate; {@link #bind} runs each time the tab's
- * layout is inflated and {@link #unbind} before it is removed.
- */
 public class DashboardScreen {
     private final AppCompatActivity activity;
     private final DashboardViewModel viewModel;
@@ -99,7 +95,6 @@ public class DashboardScreen {
 
     public void unbind() {
         if (root != null) {
-            // The adapters outlive the layout, so they must not keep the removed lists alive.
             ((RecyclerView) root.findViewById(R.id.rvDashboardBudgets)).setAdapter(null);
             ((RecyclerView) root.findViewById(R.id.rvDashboardTransactions)).setAdapter(null);
             root = null;
@@ -149,6 +144,6 @@ public class DashboardScreen {
     }
 
     private static long valueOf(@Nullable Long amount) {
-        return amount == null ? 0 : amount; // null until Room's first result arrives
+        return amount == null ? 0 : amount;
     }
 }

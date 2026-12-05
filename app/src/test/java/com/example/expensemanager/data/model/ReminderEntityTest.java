@@ -12,7 +12,6 @@ import java.time.LocalDate;
 public class ReminderEntityTest {
     @Test
     public void payingMovesToTheNextPeriodOrEnds() {
-        // docs/data-model.md section 8, event 10: the Internet bill of 28/11 moves to 28/12.
         assertEquals("2026-12-28", reminder("2026-11-28", ReminderEntity.REPEAT_MONTHLY).nextDueDate());
         assertEquals("Short months keep the last day", "2027-02-28",
                 reminder("2027-01-31", ReminderEntity.REPEAT_MONTHLY).nextDueDate());

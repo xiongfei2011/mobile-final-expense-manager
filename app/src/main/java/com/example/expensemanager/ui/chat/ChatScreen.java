@@ -24,10 +24,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
 
-/**
- * The spending assistant. Created once in MainActivity.onCreate; {@link #bind} runs each time its
- * layout is inflated and {@link #unbind} before it is removed.
- */
 public class ChatScreen {
     private final AppCompatActivity activity;
     private final ChatViewModel viewModel;
@@ -70,7 +66,6 @@ public class ChatScreen {
 
     public void unbind() {
         if (root != null) {
-            // The adapter outlives the layout, so it must not keep the removed list alive.
             ((RecyclerView) root.findViewById(R.id.rvChat)).setAdapter(null);
             root = null;
         }
@@ -92,7 +87,6 @@ public class ChatScreen {
 
     private static final class MessageAdapter extends ListAdapter<ChatViewModel.Message, MessageAdapter.Holder> {
         MessageAdapter() {
-            // Messages are only ever appended, never changed.
             super(new DiffUtil.ItemCallback<ChatViewModel.Message>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull ChatViewModel.Message a, @NonNull ChatViewModel.Message b) {
@@ -118,7 +112,6 @@ public class ChatScreen {
             holder.text.setText(message.text);
             ((FrameLayout.LayoutParams) holder.bubble.getLayoutParams()).gravity =
                     message.fromUser ? Gravity.END : Gravity.START;
-            // The user's questions in the accent colour, like a messaging app; answers stay on the card colour.
             if (message.fromUser) {
                 holder.bubble.setCardBackgroundColor(MaterialColors.getColor(holder.bubble,
                         androidx.appcompat.R.attr.colorPrimary));

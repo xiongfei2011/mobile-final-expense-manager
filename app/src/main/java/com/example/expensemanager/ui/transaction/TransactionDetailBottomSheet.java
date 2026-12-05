@@ -28,7 +28,6 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
-
     private static final String ARG_TRANSACTION_ID = "arg_transaction_id";
 
     private TransactionViewModel transactionViewModel;
@@ -146,7 +145,6 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
         }
     }
 
-    /** Hiding closes the sheet unless hidden transactions are shown: the transaction leaves the list. */
     private void toggleHidden() {
         boolean hide = !hidden;
         android.content.Context app = requireContext().getApplicationContext();
@@ -170,7 +168,6 @@ public class TransactionDetailBottomSheet extends BottomSheetDialogFragment {
                 .setMessage(R.string.tx_delete_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
-                    // The sheet may be gone when the callback runs.
                     android.content.Context app = requireContext().getApplicationContext();
                     transactionViewModel.deleteTransaction(transactionId, new RepositoryCallback<Void>() {
                             @Override

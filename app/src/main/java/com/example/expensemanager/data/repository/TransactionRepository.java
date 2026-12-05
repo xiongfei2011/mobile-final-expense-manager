@@ -56,24 +56,21 @@ public class TransactionRepository extends BaseRepository {
         return dao.observeTotal(LocalUser.ID, type, range.from, range.to);
     }
 
-    /** Every visible transaction with its category and tags; a null tag means no filter. */
     public LiveData<List<TransactionWithDetails>> observeWithDetails(@Nullable String tagId) {
         return tagId == null
                 ? dao.observeVisibleWithDetails(LocalUser.ID)
                 : dao.observeVisibleWithDetailsByTag(LocalUser.ID, tagId);
     }
 
-    /** Every transaction not deleted, hidden ones too. */
     public LiveData<List<TransactionWithDetails>> observeAllWithDetails() {
         return dao.observeAllWithDetails(LocalUser.ID);
     }
 
-    /** Hides a transaction from the lists or shows it again; totals and reports still count it. */
     public void setHidden(String transactionId, boolean hidden, @Nullable RepositoryCallback<Void> callback) {
         runInBackground(() -> {
             TransactionEntity saved = requireActive(transactionId);
             saved.isHidden = hidden;
-            saved.updatedAt = now(); // so the change syncs
+            saved.updatedAt = now();
             dao.update(saved);
             return null;
         }, callback);
@@ -83,7 +80,6 @@ public class TransactionRepository extends BaseRepository {
         add(transaction, Collections.emptyList(), callback);
     }
 
-    /** Saves the transaction and its tags together: either all of it is saved or none. */
     public void add(TransactionEntity transaction, List<String> tagIds,
                     @Nullable RepositoryCallback<TransactionEntity> callback) {
         long now = now();
@@ -105,7 +101,6 @@ public class TransactionRepository extends BaseRepository {
         update(transaction, null, callback);
     }
 
-    /** Saves the edit and, when {@code tagIds} is not null, replaces the tags in the same SQLite transaction. */
     public void update(TransactionEntity transaction, @Nullable List<String> tagIds,
                        @Nullable RepositoryCallback<TransactionEntity> callback) {
         transaction.updatedAt = now();

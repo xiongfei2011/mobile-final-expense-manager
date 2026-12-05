@@ -38,7 +38,6 @@ public interface TransactionDao {
             + " ORDER BY date DESC, createdAt DESC")
     LiveData<List<TransactionWithDetails>> observeVisibleWithDetails(String userId);
 
-    /** Hidden transactions included, for the "show hidden" switch. */
     @androidx.room.Transaction
     @Query("SELECT * FROM transactions WHERE userId = :userId AND isDeleted = 0"
             + " ORDER BY date DESC, createdAt DESC")
@@ -61,7 +60,6 @@ public interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE categoryId = :categoryId AND isDeleted = 0")
     int countByCategory(String categoryId);
 
-    /** Used when a category in use is deleted (section 4.2). */
     @Query("UPDATE transactions SET categoryId = :toCategoryId, updatedAt = :now"
             + " WHERE categoryId = :fromCategoryId")
     void moveToCategory(String fromCategoryId, String toCategoryId, long now);

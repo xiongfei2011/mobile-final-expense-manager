@@ -21,7 +21,6 @@ import org.junit.runner.RunWith;
 import java.time.LocalDate;
 import java.util.Arrays;
 
-/** Posts a real notification, so run it on a phone where the app may notify. */
 @RunWith(AndroidJUnit4.class)
 public class DailyReminderTest {
     private static final LocalDate NOV_25 = LocalDate.of(2026, 11, 25);
@@ -33,11 +32,11 @@ public class DailyReminderTest {
         assumeTrue("Notifications are off for the app", manager.areNotificationsEnabled());
 
         int listed = DailyReminder.notifyDebts(context, Arrays.asList(
-                debt("Bình", 1_000_000, 0, "2026-11-24"),      // overdue
-                debt("Dũng", 1_000_000, 400_000, "2026-11-28"), // due in 3 days
-                debt("Lan", 1_000_000, 0, "2026-12-20"),        // not yet
-                debt("Minh", 1_000_000, 1_000_000, "2026-11-20"), // paid off
-                debt("Hoa", 1_000_000, 0, null)), NOV_25);      // no due date
+                debt("Bình", 1_000_000, 0, "2026-11-24"),
+                debt("Dũng", 1_000_000, 400_000, "2026-11-28"),
+                debt("Lan", 1_000_000, 0, "2026-12-20"),
+                debt("Minh", 1_000_000, 1_000_000, "2026-11-20"),
+                debt("Hoa", 1_000_000, 0, null)), NOV_25);
 
         assertEquals(2, listed);
         boolean posted = false;
@@ -55,9 +54,9 @@ public class DailyReminderTest {
         ReminderWithCategory paidOff = reminder("Học phí", "2026-11-20");
         paidOff.reminder.isActive = false;
         assertEquals(2, DailyReminder.notifyPayments(context, Arrays.asList(
-                reminder("Điện", "2026-11-20"),      // late
-                reminder("Internet", "2026-11-28"),  // due in 3 days
-                reminder("Nước", "2026-12-05"),      // not yet
+                reminder("Điện", "2026-11-20"),
+                reminder("Internet", "2026-11-28"),
+                reminder("Nước", "2026-12-05"),
                 paidOff), NOV_25));
     }
 

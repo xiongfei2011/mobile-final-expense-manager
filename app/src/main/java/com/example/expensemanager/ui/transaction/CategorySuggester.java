@@ -13,20 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/**
- * Suggests a category from a transaction note using whole-word normalized keyword matching.
- *
- * <p>Rules:
- * <ul>
- *   <li>Only considers categories matching the selected transaction type ({@code INCOME} or {@code EXPENSE}).</li>
- *   <li>Normalizes Vietnamese accents and punctuation so accented and unaccented notes match equally.</li>
- *   <li>Matches whole words/phrases to avoid substring false positives (e.g. "xet nghiem" never matches "xe").</li>
- *   <li>Multi-word phrases score higher than single words; multiple matching keywords accumulate score;
- *       ties break by earliest match in the note.</li>
- *   <li>Custom categories whose name appears in the note receive a +1 bonus over default categories.</li>
- *   <li>Returns {@code null} when no keyword matches so the user can choose manually.</li>
- * </ul>
- */
 public final class CategorySuggester {
     private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{M}+");
     private static final Pattern NON_ALNUM = Pattern.compile("[^a-z0-9]+");
@@ -126,7 +112,6 @@ public final class CategorySuggester {
             int score = 0;
             int firstIndex = Integer.MAX_VALUE;
 
-            // Match user-created category names directly against the note.
             if (!category.isDefault()) {
                 String customName = normalize(category.name);
                 if (!customName.isEmpty()) {
@@ -160,7 +145,6 @@ public final class CategorySuggester {
         return bestCategory;
     }
 
-    /** Accent-free lower-case words; the chatbot matches questions the same way. */
     public static String normalize(String text) {
         String replaced = text.replace('đ', 'd').replace('Đ', 'd');
         String decomposed = Normalizer.normalize(replaced, Normalizer.Form.NFD);

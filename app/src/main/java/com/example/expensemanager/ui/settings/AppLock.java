@@ -20,13 +20,7 @@ import com.example.expensemanager.R;
 
 import java.util.function.IntConsumer;
 
-/**
- * Asks for fingerprint, face or the phone's screen lock when the app is opened or comes back
- * from the background, if the user turned the lock on. Works for every screen without each
- * activity having to know about it.
- */
 public final class AppLock implements Application.ActivityLifecycleCallbacks, DefaultLifecycleObserver {
-    /** Weak biometrics include most face unlock; the screen lock PIN/pattern is the fallback. */
     private static final int AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_WEAK
             | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
 
@@ -34,7 +28,6 @@ public final class AppLock implements Application.ActivityLifecycleCallbacks, De
 
     private final Application app;
     private boolean locked;
-    /** A prompt is open; leaving for the system's PIN screen must not lock the app again. */
     private boolean authenticating;
     @Nullable
     private FragmentActivity resumed;
@@ -50,17 +43,14 @@ public final class AppLock implements Application.ActivityLifecycleCallbacks, De
         ProcessLifecycleOwner.get().getLifecycle().addObserver(instance);
     }
 
-    /** True when the phone has a fingerprint, face or screen lock the prompt can use. */
     public static boolean isAvailable(Context context) {
         return BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS;
     }
 
-    /** Asks the user to prove it is them before a lock setting changes. */
     static void confirm(FragmentActivity activity, Runnable onSuccess, Runnable onFailure) {
         confirm(activity, R.string.settings_app_lock_confirm, onSuccess, onFailure);
     }
 
-    /** Asks the user to prove it is them before something private is shown; {@code subtitleRes} says what. */
     public static void confirm(FragmentActivity activity, int subtitleRes, Runnable onSuccess, Runnable onFailure) {
         instance.authenticating = true;
         prompt(activity, subtitleRes, () -> {
@@ -72,7 +62,6 @@ public final class AppLock implements Application.ActivityLifecycleCallbacks, De
         });
     }
 
-    /** Called when every screen of the app has left the foreground. */
     @Override
     public void onStop(@NonNull LifecycleOwner owner) {
         if (!authenticating) {
@@ -82,7 +71,6 @@ public final class AppLock implements Application.ActivityLifecycleCallbacks, De
 
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
-        // Hidden until unlocked, so nothing private shows behind the prompt or flashes before it.
         activity.getWindow().getDecorView().setVisibility(locked ? View.INVISIBLE : View.VISIBLE);
     }
 
@@ -107,7 +95,6 @@ public final class AppLock implements Application.ActivityLifecycleCallbacks, De
         }
         FragmentActivity activity = resumed;
         if (!isAvailable(activity)) {
-            // The screen lock was removed from the phone: the app cannot ask, so it must not lock the user out.
             unlock(activity);
             return;
         }
@@ -118,9 +105,9 @@ public final class AppLock implements Application.ActivityLifecycleCallbacks, De
         }, error -> {
             authenticating = false;
             if (error == BiometricPrompt.ERROR_CANCELED) {
-                unlockIfNeeded(); // closed by the system (e.g. rotation): ask again on the current screen
+                unlockIfNeeded();
             } else {
-                activity.finishAffinity(); // the user backed out: leave the app locked and closed
+                activity.finishAffinity();
             }
         });
     }

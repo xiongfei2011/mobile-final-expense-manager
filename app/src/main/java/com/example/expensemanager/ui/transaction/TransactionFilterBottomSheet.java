@@ -32,8 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
-
-
     private TransactionViewModel transactionViewModel;
 
     private TransactionFilterState.DateFilterOption draftDateOption =
@@ -56,7 +54,6 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
     private TextView tvCustomDateRange;
     private boolean updatingDateChipsProgrammatically = false;
 
-    /** Opens fully: the Apply and Reset buttons sit at the end of a long sheet. */
     @Override
     public void onStart() {
         super.onStart();
@@ -315,7 +312,7 @@ public class TransactionFilterBottomSheet extends BottomSheetDialogFragment {
             }
         }
         if (chipIdToSelect == allChip.getId()) {
-            draftTagId = null; // the chosen tag was deleted
+            draftTagId = null;
         }
         group.check(chipIdToSelect);
     }

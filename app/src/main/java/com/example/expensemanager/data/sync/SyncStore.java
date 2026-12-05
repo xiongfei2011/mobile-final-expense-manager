@@ -17,16 +17,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The database side of the sync: reads changed rows as plain maps and saves rows from the cloud
- * when they are newer. Works on any table with an {@code id}, {@code updatedAt} and {@code isDeleted}.
- */
 public final class SyncStore {
     private static final String TAG = "SyncStore";
-    /** Parents before children, so the foreign keys of pulled rows already exist. */
     public static final List<String> TABLES = Arrays.asList(
             "categories", "tags", "debts", "transactions", "budgets", "debt_payments", "reminders");
-    /** transaction_tags has no updatedAt; each transaction carries its tag ids instead. */
     public static final String TAG_IDS = "tagIds";
 
     private final AppDatabase db;
@@ -36,7 +30,6 @@ public final class SyncStore {
         this.db = db;
     }
 
-    /** Rows changed after a moment, and the time they were read. */
     public static final class Changes {
         public final long readAt;
         public final Map<String, List<Map<String, Object>>> rows;
@@ -47,12 +40,7 @@ public final class SyncStore {
         }
     }
 
-    /**
-     * Every row with {@code updatedAt > since}, table by table. The default categories every install
-     * creates (no userId) are left out.
-     */
     public Changes changedSince(long since) {
-        // A transaction holds the write lock, so no repository write can land between the read and readAt.
         return db.runInTransaction(() -> {
             long readAt = System.currentTimeMillis();
             Map<String, List<Map<String, Object>>> rows = new LinkedHashMap<>();
@@ -63,7 +51,6 @@ public final class SyncStore {
         });
     }
 
-    /** Saves the rows that are newer than the local copies; returns how many changed. */
     public int applyAll(String table, List<Map<String, Object>> remoteRows) {
         return db.runInTransaction(() -> {
             int changed = 0;
@@ -73,7 +60,6 @@ public final class SyncStore {
                         changed++;
                     }
                 } catch (SQLiteConstraintException broken) {
-                    // shortcut: a row whose parent is missing is skipped for good; resync from 0 if that ever matters.
                     Log.w(TAG, "Skipped " + table + " " + remote.get("id"), broken);
                 }
             }
@@ -81,10 +67,6 @@ public final class SyncStore {
         });
     }
 
-    /**
-     * Deletes everything the user recorded on this phone, children first; the default categories every
-     * install creates stay. Used when the data belongs to an account that is no longer signed in.
-     */
     public void deleteUserData() {
         db.runInTransaction(() -> {
             SupportSQLiteDatabase writable = db.getOpenHelper().getWritableDatabase();
@@ -115,7 +97,6 @@ public final class SyncStore {
         return rows;
     }
 
-    /** Newer wins; on a tie the local copy stays. */
     private boolean apply(String table, Map<String, Object> remote) {
         String id = (String) remote.get("id");
         Object remoteUpdatedAt = remote.get("updatedAt");
@@ -128,12 +109,11 @@ public final class SyncStore {
         }
         ContentValues values = new ContentValues();
         for (String column : columns(table)) {
-            if (remote.containsKey(column)) { // fields of a newer app version are left out
+            if (remote.containsKey(column)) {
                 put(values, column, remote.get(column));
             }
         }
         SupportSQLiteDatabase writable = db.getOpenHelper().getWritableDatabase();
-        // An update, not INSERT OR REPLACE: replacing deletes the row first, which cascades to its tags.
         if (localUpdatedAt == null) {
             writable.insert(table, SQLiteDatabase.CONFLICT_ABORT, values);
         } else {
@@ -149,7 +129,6 @@ public final class SyncStore {
             }
         }
         if ("tags".equals(table) && isTrue(remote.get("isDeleted"))) {
-            // Deleting a tag removes it from every transaction without touching them.
             writable.delete("transaction_tags", "tagId = ?", new Object[]{id});
         }
         return true;

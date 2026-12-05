@@ -40,12 +40,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/**
- * The payment reminders screen. Created once in MainActivity.onCreate; {@link #bind} runs each time
- * its layout is inflated and {@link #unbind} before it is removed.
- */
 public class ReminderScreen {
-    /** Same order as the reminder_types and reminder_repeats arrays. */
     static final List<String> TYPES = Arrays.asList(
             ReminderEntity.BILL, ReminderEntity.CREDIT_CARD, ReminderEntity.INSTALLMENT);
     static final List<String> REPEATS = Arrays.asList(
@@ -61,7 +56,6 @@ public class ReminderScreen {
 
     public ReminderScreen(AppCompatActivity activity) {
         this.activity = activity;
-        // Must be registered before the activity starts, so it lives here and not in bind().
         notificationPermission = activity.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> { });
         ReminderRepository.getInstance(activity).observeAll().observe(activity, list -> {
@@ -77,7 +71,6 @@ public class ReminderScreen {
         list.setLayoutManager(new LinearLayoutManager(activity));
         list.setAdapter(adapter);
         root.findViewById(R.id.fabAddReminder).setOnClickListener(v -> {
-            // Reminders are notifications; before Android 13 they need no runtime permission.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                     && ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
@@ -90,7 +83,6 @@ public class ReminderScreen {
 
     public void unbind() {
         if (root != null) {
-            // The adapter outlives the layout, so it must not keep the removed list alive.
             ((RecyclerView) root.findViewById(R.id.rvReminders)).setAdapter(null);
             root = null;
         }
@@ -153,7 +145,6 @@ public class ReminderScreen {
                 .show();
     }
 
-    /** One line for the notification: title, amount, due date. */
     static String describe(Context context, ReminderEntity reminder) {
         return context.getString(R.string.reminder_line, reminder.title, amountOf(context, reminder),
                 DebtScreen.format(reminder.dueDate));

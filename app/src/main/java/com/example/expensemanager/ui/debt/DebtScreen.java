@@ -40,12 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * The Loans screen. Created once in MainActivity.onCreate; {@link #bind} runs each time its
- * layout is inflated and {@link #unbind} before it is removed.
- */
 public class DebtScreen {
-
     private final AppCompatActivity activity;
     private final DebtAdapter adapter = new DebtAdapter(this::showActions);
     private final ActivityResultLauncher<String> notificationPermission;
@@ -56,7 +51,6 @@ public class DebtScreen {
 
     public DebtScreen(AppCompatActivity activity) {
         this.activity = activity;
-        // Must be registered before the activity starts, so it lives here and not in bind().
         notificationPermission = activity.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> { });
         DebtRepository.getInstance(activity).observeAll().observe(activity, list -> {
@@ -72,7 +66,6 @@ public class DebtScreen {
         list.setLayoutManager(new LinearLayoutManager(activity));
         list.setAdapter(adapter);
         root.findViewById(R.id.fabAddDebt).setOnClickListener(v -> {
-            // Due-date reminders are notifications; before Android 13 they need no runtime permission.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                     && ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
@@ -85,7 +78,6 @@ public class DebtScreen {
 
     public void unbind() {
         if (root != null) {
-            // The adapter outlives the layout, so it must not keep the removed list alive.
             ((RecyclerView) root.findViewById(R.id.rvDebts)).setAdapter(null);
             root = null;
         }

@@ -75,7 +75,6 @@ public class Issue7And8UiTest {
     public void issue7_categorySuggestionRespectsTypeManualPickAndUnrecognizedText() {
         try (ActivityScenario<AddEditTransactionActivity> scenario =
                      ActivityScenario.launch(AddEditTransactionActivity.class)) {
-            // Clear keyword match -> auto-suggests & selects "Đi lại".
             onView(withId(R.id.edtNote)).perform(replaceText("Đổ xăng Grab"), closeSoftKeyboard());
             onView(withId(R.id.chipCategorySuggestion))
                     .check(matches(isDisplayed()))
@@ -85,14 +84,12 @@ public class Issue7And8UiTest {
                 assertEquals("Đi lại", spinner.getSelectedItem().toString());
             });
 
-            // Switch to INCOME -> suggestion switches to INCOME category ("Lương").
             onView(withId(R.id.edtNote)).perform(replaceText("Nhận lương tháng 11"), closeSoftKeyboard());
             onView(withId(R.id.btnTypeIncome)).perform(click());
             onView(withId(R.id.chipCategorySuggestion))
                     .check(matches(isDisplayed()))
                     .check(matches(withText(containsString("Lương"))));
 
-            // Switch back to EXPENSE, manually pick "Giải trí", then type food note: must NOT overwrite manual pick.
             onView(withId(R.id.btnTypeExpense)).perform(click());
             onView(withId(R.id.spinnerCategory)).perform(click());
             onData(allOf(is(instanceOf(String.class)), is("Giải trí"))).perform(click());
@@ -102,7 +99,6 @@ public class Issue7And8UiTest {
                 Spinner spinner = activity.findViewById(R.id.spinnerCategory);
                 assertEquals("Giải trí", spinner.getSelectedItem().toString());
             });
-            // User can still tap suggestion chip to accept "Ăn uống".
             onView(withId(R.id.chipCategorySuggestion))
                     .check(matches(isDisplayed()))
                     .check(matches(withText(containsString("Chạm để chọn"))))
@@ -112,7 +108,6 @@ public class Issue7And8UiTest {
                 assertEquals("Ăn uống", spinner.getSelectedItem().toString());
             });
 
-            // Unrecognized text hides suggestion chip; manual save still works.
             onView(withId(R.id.edtNote)).perform(replaceText("xyz không rõ"), closeSoftKeyboard());
             onView(withId(R.id.chipCategorySuggestion)).check(matches(not(isDisplayed())));
             onView(withId(R.id.edtAmount)).perform(replaceText("50000"), closeSoftKeyboard());
@@ -128,7 +123,6 @@ public class Issue7And8UiTest {
 
     @Test
     public void issue8_multiCurrencySaveAndDisplayCurrencyAcrossDashboardAndReport() {
-        // Seed USD rate = 25400 so conversion is deterministic.
         ExchangeRateEntity usd = new ExchangeRateEntity();
         usd.currency = "USD";
         usd.rateToVnd = "25400";
@@ -154,7 +148,6 @@ public class Issue7And8UiTest {
         assertEquals(2_000L, saved.get(0).amount);
         assertEquals(508_000L, saved.get(0).amountVnd);
 
-        // Switch display currency to USD and verify Dashboard & Report convert while keeping original tx text.
         AppSettings.setDisplayCurrency(context, "USD");
         try (ActivityScenario<MainActivity> main = ActivityScenario.launch(MainActivity.class)) {
             onView(withId(R.id.dashboard_expense)).check(matches(withText("20,00 USD")));
@@ -169,7 +162,6 @@ public class Issue7And8UiTest {
                     .check(matches(isDisplayed()))
                     .check(matches(withText(containsString("Hiển thị theo USD"))));
 
-            // Verify missing rate never defaults to 1: pick EUR when EUR has no rate row -> falls back to VND.
             db.getOpenHelper().getWritableDatabase().execSQL("DELETE FROM exchange_rates WHERE currency = 'EUR'");
             AppSettings.setDisplayCurrency(context, "EUR");
             onView(withId(R.id.navigation_dashboard)).perform(click());

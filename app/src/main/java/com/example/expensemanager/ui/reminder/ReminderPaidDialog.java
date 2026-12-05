@@ -23,7 +23,6 @@ import com.example.expensemanager.ui.transaction.UnusualExpense;
 import com.example.expensemanager.util.MoneyUtils;
 import com.google.android.material.textfield.TextInputLayout;
 
-/** "Đã thanh toán": asks the amount actually paid, prefilled with the expected one, and records it today. */
 public class ReminderPaidDialog extends DialogFragment {
     static final String TAG = "ReminderPaidDialog";
     private static final String ARG_ID = "id";
@@ -70,14 +69,13 @@ public class ReminderPaidDialog extends DialogFragment {
                 amountLayout.setError(getString(R.string.amount_invalid));
                 return;
             }
-            button.setEnabled(false); // one save per tap
+            button.setEnabled(false);
             Context app = requireContext().getApplicationContext();
             ReminderRepository.getInstance(app).markPaid(args.getString(ARG_ID), paid, System.currentTimeMillis(),
                     new RepositoryCallback<TransactionEntity>() {
                         @Override
                         public void onSuccess(TransactionEntity saved) {
                             Toast.makeText(app, R.string.reminder_paid, Toast.LENGTH_SHORT).show();
-                            // It is a real expense, so it may push a budget past 80% or 100%.
                             BudgetNotifier.checkAfterSave(app, saved);
                             UnusualExpense.checkAfterSave(app, saved);
                             if (isAdded()) {

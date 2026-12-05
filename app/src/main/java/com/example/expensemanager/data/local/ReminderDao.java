@@ -15,7 +15,6 @@ import java.util.List;
 
 @Dao
 public interface ReminderDao {
-    // Active ones first, the nearest due date first.
     String ALL = "SELECT r.*, c.name AS categoryName FROM reminders r LEFT JOIN categories c ON c.id = r.categoryId"
             + " WHERE r.userId = :userId AND r.isDeleted = 0 ORDER BY r.isActive DESC, r.dueDate, r.createdAt";
 

@@ -54,7 +54,6 @@ public class CategoryViewModel extends AndroidViewModel {
     }
 
     public void renameCategory(CategoryEntity category, String newName) {
-        // A copy, so the item the list still shows is not changed before the database is.
         CategoryEntity renamed = new CategoryEntity();
         renamed.id = category.id;
         renamed.type = category.type;
@@ -64,7 +63,6 @@ public class CategoryViewModel extends AndroidViewModel {
         repository.update(renamed, report(R.string.category_renamed));
     }
 
-    /** Moves its transactions to "Khác" and removes its budgets (docs/data-model.md, section 4.2). */
     public void deleteCategory(CategoryEntity category) {
         repository.delete(category.id, report(R.string.category_deleted));
     }

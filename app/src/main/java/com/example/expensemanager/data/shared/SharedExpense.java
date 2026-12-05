@@ -4,7 +4,6 @@ import androidx.annotation.Nullable;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 
-/** One spending a member recorded against a shared budget. */
 public final class SharedExpense {
     public final String id;
     public final long amountVnd;

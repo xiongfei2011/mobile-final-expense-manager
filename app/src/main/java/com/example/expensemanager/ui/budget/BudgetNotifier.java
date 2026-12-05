@@ -18,16 +18,14 @@ import com.example.expensemanager.ui.navigation.Screen;
 
 import java.util.List;
 
-/** Posts one Android notification per budget that a saved expense pushed past 80% or 100%. */
 public final class BudgetNotifier {
     private static final String CHANNEL_ID = "budget_alerts";
 
     private BudgetNotifier() {
     }
 
-    /** Call after a transaction is saved; notifies for each budget it pushed past a threshold. */
     public static void checkAfterSave(Context context, TransactionEntity saved) {
-        Context appContext = context.getApplicationContext(); // the screen may close before the check ends
+        Context appContext = context.getApplicationContext();
         BudgetRepository.getInstance(appContext).findCrossedBy(saved, new RepositoryCallback<List<BudgetProgress>>() {
             @Override
             public void onSuccess(List<BudgetProgress> crossed) {
@@ -36,14 +34,12 @@ public final class BudgetNotifier {
 
             @Override
             public void onError(Exception error) {
-                // The transaction is already saved; a missed alert must not report a failure.
             }
         });
     }
 
     static void notifyCrossed(Context context, List<BudgetProgress> crossed) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        // False when the user denied the permission or turned the app's notifications off.
         if (crossed.isEmpty() || !manager.areNotificationsEnabled()) {
             return;
         }
@@ -69,12 +65,10 @@ public final class BudgetNotifier {
                     .setSmallIcon(R.drawable.ic_budget)
                     .setContentTitle(title)
                     .setContentText(text)
-                    // Expanded, the alert also says how much is left to spend per day.
                     .setStyle(new Notification.BigTextStyle().bigText(advice == null ? text : text + System.lineSeparator() + advice))
                     .setContentIntent(tap)
                     .setAutoCancel(true)
                     .build();
-            // One id per budget, so a new alert for the same budget replaces the old one.
             manager.notify(progress.budget.id.hashCode(), notification);
         }
     }

@@ -15,7 +15,6 @@ import java.util.List;
 
 @Dao
 public interface BudgetDao {
-    /** Same expense rule as the month totals: a null budget category means every expense. */
     String PROGRESS = "SELECT b.*, c.name AS categoryName,"
             + " (SELECT COALESCE(SUM(t.amountVnd), 0) FROM transactions t"
             + "  WHERE t.userId = b.userId AND t.type = 'EXPENSE' AND t.isDeleted = 0"

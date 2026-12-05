@@ -2,7 +2,6 @@ package com.example.expensemanager.data.model;
 
 import androidx.annotation.Nullable;
 
-/** One transaction as the Report tab needs it: read-only, not a table. */
 public class ReportRow {
     public long date;
     public String type;

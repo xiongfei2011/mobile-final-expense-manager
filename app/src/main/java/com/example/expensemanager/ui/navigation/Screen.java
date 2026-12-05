@@ -78,7 +78,6 @@ public enum Screen {
             try {
                 return valueOf(name);
             } catch (IllegalArgumentException ignored) {
-                // A removed or renamed route safely falls back to the overview.
             }
         }
         return DASHBOARD;

@@ -8,10 +8,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * A group spending: {@code paidByUid} paid it for {@code splitUids}, shared equally. A settlement is
- * the same with one person in the split: "A paid B back".
- */
 public final class GroupExpense {
     public final String id;
     public final long amountVnd;

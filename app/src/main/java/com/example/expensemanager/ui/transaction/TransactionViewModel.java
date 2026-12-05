@@ -53,7 +53,7 @@ public class TransactionViewModel extends AndroidViewModel {
 
     private void refilter() {
         if (allTransactions.getValue() == null) {
-            return; // not loaded yet: no empty-state flash
+            return;
         }
         displayedTransactions.setValue(TransactionListProcessor.filterAndSort(
                 allTransactions.getValue(), getCurrentFilterState(), LocalDate.now(DateRanges.ZONE)));
@@ -75,17 +75,14 @@ public class TransactionViewModel extends AndroidViewModel {
         exchangeRateRepository.refreshNow(callback);
     }
 
-    /** Expense categories first, then income ones. */
     public LiveData<List<CategoryEntity>> getAllCategories() {
         return allCategories;
     }
 
-    /** The visible transactions after search, filters and sort. */
     public LiveData<List<TransactionWithDetails>> getDisplayedTransactions() {
         return displayedTransactions;
     }
 
-    /** Null once the transaction is deleted or hidden. */
     public LiveData<TransactionWithDetails> getTransaction(String id) {
         return Transformations.map(allTransactions, list -> {
             for (TransactionWithDetails item : list) {
@@ -126,7 +123,6 @@ public class TransactionViewModel extends AndroidViewModel {
                 .withDialogFilters(dateOption, fromMillis, toMillis, type, categoryId).withTagId(tagId));
     }
 
-    /** Removes the date filter only, from its chip's close icon. */
     public void clearDateFilter() {
         TransactionFilterState s = getCurrentFilterState();
         applyDialogFilters(TransactionFilterState.DateFilterOption.ALL, null, null,
@@ -149,7 +145,6 @@ public class TransactionViewModel extends AndroidViewModel {
         filterState.setValue(getCurrentFilterState().resetFilters());
     }
 
-    /** A null tag shows every transaction. */
     public void filterByTag(@Nullable String tagId) {
         filterState.setValue(getCurrentFilterState().withTagId(tagId));
     }
@@ -187,7 +182,6 @@ public class TransactionViewModel extends AndroidViewModel {
         repository.setHidden(id, hidden, callback);
     }
 
-    /** A soft delete, so the deletion syncs to the cloud. */
     public void deleteTransaction(String id, RepositoryCallback<Void> callback) {
         repository.delete(id, callback);
     }

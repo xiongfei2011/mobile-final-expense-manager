@@ -32,7 +32,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adds or edits one payment reminder. A DialogFragment, so what was typed survives rotation. */
 public class ReminderEditDialog extends DialogFragment {
     static final String TAG = "ReminderEditDialog";
     private static final String ARG_ID = "id";
@@ -45,7 +44,6 @@ public class ReminderEditDialog extends DialogFragment {
     private static final String STATE_CATEGORY = "selected_category";
     private static final String DEFAULT_CATEGORY = "sys_bills";
 
-    /** Parallel to the category spinner items. */
     private final List<String> categoryIds = new ArrayList<>();
     @Nullable
     private String selectedCategoryId;
@@ -83,7 +81,6 @@ public class ReminderEditDialog extends DialogFragment {
         Spinner category = view.findViewById(R.id.spinnerReminderCategory);
         EditText due = view.findViewById(R.id.edtReminderDue);
         Spinner repeat = view.findViewById(R.id.spinnerReminderRepeat);
-        // After rotation the dialog restores every field itself.
         if (savedInstanceState == null) {
             title.setText(args.getString(ARG_TITLE));
             type.setSelection(Math.max(0, ReminderScreen.TYPES.indexOf(args.getString(ARG_TYPE))));
@@ -135,7 +132,6 @@ public class ReminderEditDialog extends DialogFragment {
                 .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(R.string.action_cancel, null)
                 .create();
-        // Set on show instead of in setPositiveButton, so a wrong value keeps the dialog open.
         dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
             ReminderEntity reminder = new ReminderEntity();
             reminder.id = args.getString(ARG_ID, "");
@@ -154,7 +150,7 @@ public class ReminderEditDialog extends DialogFragment {
             reminder.dueDate = LocalDate.parse(due.getText(), DateRanges.DAY).toString();
             reminder.repeat = ReminderScreen.REPEATS.get(repeat.getSelectedItemPosition());
 
-            button.setEnabled(false); // one save per tap
+            button.setEnabled(false);
             Context app = requireContext().getApplicationContext();
             ReminderRepository.getInstance(app).save(reminder, new RepositoryCallback<ReminderEntity>() {
                 @Override

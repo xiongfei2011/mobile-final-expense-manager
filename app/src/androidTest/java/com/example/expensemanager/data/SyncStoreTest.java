@@ -32,7 +32,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Two in-memory databases stand for two phones; the maps stand for the Firestore documents. */
 @RunWith(AndroidJUnit4.class)
 public class SyncStoreTest {
     private AppDatabase phoneA;
@@ -61,7 +60,7 @@ public class SyncStoreTest {
         assertEquals(1, ((List<?>) sent.get(SyncStore.TAG_IDS)).size());
 
         SyncStore receiver = new SyncStore(phoneB);
-        for (String table : SyncStore.TABLES) { // parents first, as CloudSync pulls them
+        for (String table : SyncStore.TABLES) {
             receiver.applyAll(table, changes.rows.get(table));
         }
         TransactionEntity arrived = phoneB.transactionDao().findById(lunch.id);

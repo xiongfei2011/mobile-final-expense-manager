@@ -23,10 +23,8 @@ import org.junit.runner.RunWith;
 import java.util.ArrayList;
 import java.util.Collections;
 
-/** The speech screen is stubbed: its sentence must fill amount and note and show a category suggestion. */
 @RunWith(AndroidJUnit4.class)
 public class VoiceInputTest {
-
     @Test
     public void spokenNoteSuggestsACategory() throws Exception {
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
@@ -37,7 +35,7 @@ public class VoiceInputTest {
                 new Instrumentation.ActivityResult(Activity.RESULT_OK, heard), true);
         try (ActivityScenario<AddEditTransactionActivity> scenario =
                      ActivityScenario.launch(AddEditTransactionActivity.class)) {
-            Thread.sleep(1500); // categories load from Room
+            Thread.sleep(1500);
             scenario.onActivity(a -> a.findViewById(R.id.btnVoiceInput).performClick());
             Thread.sleep(1500);
             scenario.onActivity(a -> {

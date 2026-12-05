@@ -14,7 +14,6 @@ import com.example.expensemanager.data.model.CategoryEntity;
 import com.google.android.material.chip.Chip;
 
 public class CategoryAdapter extends ListAdapter<CategoryEntity, CategoryAdapter.CategoryViewHolder> {
-
     public interface OnCategoryActionListener {
         void onRenameClick(CategoryEntity category);
         void onDeleteClick(CategoryEntity category);

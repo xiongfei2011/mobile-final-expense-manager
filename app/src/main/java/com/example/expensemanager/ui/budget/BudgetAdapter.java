@@ -78,12 +78,10 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
         holder.bind(getItem(position), onEdit, onDelete, displayCurrency, displayRate);
     }
 
-    /** The budget's name, with the whole-month budget named in the user's language. */
     static String nameOf(Context context, BudgetProgress progress) {
         return progress.categoryName != null ? progress.categoryName : context.getString(R.string.budget_whole_month);
     }
 
-    /** How to stay within the budget for the rest of this month; null for other months. */
     @Nullable
     static String adviceOf(Context context, BudgetProgress progress) {
         return adviceOf(context, progress, MoneyUtils.VND, null);
@@ -128,7 +126,6 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
                   String displayCurrency, @Nullable ExchangeRateEntity rate) {
             Context context = itemView.getContext();
             int usedPercent = item.percent();
-            // Below the warning line the bar follows the accent colour picked in Settings.
             int color = usedPercent >= 100 ? ContextCompat.getColor(context, R.color.expense)
                     : usedPercent >= BudgetProgress.WARNING_PERCENT ? ContextCompat.getColor(context, R.color.warning)
                     : MaterialColors.getColor(itemView, androidx.appcompat.R.attr.colorPrimary);
@@ -149,7 +146,6 @@ public class BudgetAdapter extends ListAdapter<BudgetProgress, BudgetAdapter.Bud
             advice.setText(adviceText);
             advice.setVisibility(adviceText == null ? View.GONE : View.VISIBLE);
 
-            // Null actions (the read-only list on the overview) hide their buttons.
             edit.setVisibility(onEdit == null ? View.GONE : View.VISIBLE);
             delete.setVisibility(onDelete == null ? View.GONE : View.VISIBLE);
             edit.setOnClickListener(onEdit == null ? null : v -> onEdit.accept(item));

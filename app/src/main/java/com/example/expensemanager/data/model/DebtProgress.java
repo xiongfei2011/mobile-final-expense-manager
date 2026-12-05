@@ -9,12 +9,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/** A debt with what has been paid back so far; the status is worked out, never stored. */
 public class DebtProgress {
     @Embedded
     public DebtEntity debt;
 
-    /** Principal paid back. */
     public long paid;
 
     @Nullable
@@ -32,12 +30,10 @@ public class DebtProgress {
         return !isDone() && debt.dueDate != null && LocalDate.parse(debt.dueDate).isBefore(today);
     }
 
-    /** Not paid off and due within the given days, or already overdue. */
     public boolean isDueWithin(LocalDate today, int days) {
         return !isDone() && debt.dueDate != null && !LocalDate.parse(debt.dueDate).isAfter(today.plusDays(days));
     }
 
-    /** Simple interest on what is left since the last payment, or since the start (docs/data-model.md 7.3). */
     public long suggestedInterest(LocalDate on) {
         LocalDate from = lastPaidDate != null
                 ? Instant.ofEpochMilli(lastPaidDate).atZone(DateRanges.ZONE).toLocalDate()

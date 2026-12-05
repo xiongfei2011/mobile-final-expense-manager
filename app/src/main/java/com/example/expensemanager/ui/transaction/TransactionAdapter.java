@@ -1,6 +1,5 @@
 package com.example.expensemanager.ui.transaction;
 
-
 import com.example.expensemanager.util.DateRanges;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,7 +22,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 public class TransactionAdapter extends ListAdapter<TransactionWithDetails, TransactionAdapter.TransactionViewHolder> {
-
     public interface OnTagDetachListener {
         void onDetachTag(String transactionId, String tagId);
     }
@@ -50,7 +48,6 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
 
                 @Override
                 public boolean areContentsTheSame(@NonNull TransactionWithDetails oldItem, @NonNull TransactionWithDetails newItem) {
-                    // Everything the row shows: an edit bumps updatedAt; renames change the names.
                     return oldItem.transaction.updatedAt == newItem.transaction.updatedAt
                             && Objects.equals(categoryName(oldItem), categoryName(newItem))
                             && shownTags(oldItem).equals(shownTags(newItem));
@@ -105,7 +102,6 @@ public class TransactionAdapter extends ListAdapter<TransactionWithDetails, Tran
             tvNote.setText(item.transaction.note != null && !item.transaction.note.isEmpty()
                     ? item.transaction.note : itemView.getContext().getString(R.string.tx_no_note));
             String date = DateRanges.formatDateTime(item.transaction.date);
-            // Only listed while "show hidden" is on: mark them so they are not mistaken for visible ones.
             tvDate.setText(item.transaction.isHidden
                     ? itemView.getContext().getString(R.string.tx_hidden_mark, date) : date);
 

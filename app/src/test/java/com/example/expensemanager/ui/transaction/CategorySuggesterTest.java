@@ -53,11 +53,8 @@ public class CategorySuggesterTest {
 
     @Test
     public void multipleKeywordsAndWholeWordBoundaries() {
-        // Multi-word "nuoc ngot" (score 2) beats single-word "nuoc" in bills (score 1).
         assertEquals("sys_food", CategorySuggester.suggest("Mua nước ngọt", TransactionType.EXPENSE, CATEGORIES).id);
-        // "do xang" (score 2) beats single-word "sach" (score 1).
         assertEquals("sys_transport", CategorySuggester.suggest("Đổ xăng rồi mua sách", TransactionType.EXPENSE, CATEGORIES).id);
-        // "xet nghiem" must not falsely match "xe" in transport; matches health.
         assertEquals("sys_health", CategorySuggester.suggest("Xét nghiệm tổng quát", TransactionType.EXPENSE, CATEGORIES).id);
     }
 

@@ -31,7 +31,6 @@ import com.google.firebase.auth.PhoneAuthProvider;
 
 import java.util.concurrent.TimeUnit;
 
-/** Sign-in with email and password, or a phone number and an SMS code. Closes itself once someone is signed in. */
 public class LoginActivity extends AppCompatActivity {
     private static final String TAG = "LoginActivity";
     private static final String KEY_VERIFICATION_ID = "verification_id";
@@ -49,22 +48,19 @@ public class LoginActivity extends AppCompatActivity {
     private View progress;
     private View[] buttons;
 
-    /** Set once an SMS was sent; the code typed in is checked against it. */
     @Nullable
     private String verificationId;
     @Nullable
     private PhoneAuthProvider.ForceResendingToken resendToken;
-    /** The number the code went to: a resend token only works for that number. */
     @Nullable
     private String codePhone;
     @Nullable
     private String pendingPhone;
 
-    // Every way of signing in ends here, also one that finished while the screen was being rotated.
     private final FirebaseAuth.AuthStateListener onSignedIn = firebaseAuth -> {
         if (firebaseAuth.getCurrentUser() != null) {
             Toast.makeText(this, R.string.login_done, Toast.LENGTH_SHORT).show();
-            CloudSync.syncNow(this, null); // pulls the account's data onto this phone right away
+            CloudSync.syncNow(this, null);
             finish();
         }
     };
@@ -73,7 +69,6 @@ public class LoginActivity extends AppCompatActivity {
             new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
                 @Override
                 public void onVerificationCompleted(@NonNull PhoneAuthCredential credential) {
-                    // The phone read the SMS itself, or Google verified the number without one.
                     signIn(credential);
                 }
 
@@ -99,7 +94,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
         auth = FirebaseAuth.getInstance();
-        auth.useAppLanguage(); // the SMS and the reset email in the app's language
+        auth.useAppLanguage();
 
         mode = findViewById(R.id.login_mode);
         email = findViewById(R.id.login_email_layout);
@@ -135,7 +130,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
-        showMode(); // the toggle group's choice comes back only now
+        showMode();
     }
 
     @Override
@@ -177,7 +172,7 @@ public class LoginActivity extends AppCompatActivity {
         email.setError(Patterns.EMAIL_ADDRESS.matcher(address).matches() ? null : getString(R.string.login_error_email));
         password.setError(secret.isEmpty() ? getString(R.string.login_error_password_empty) : null);
         if (email.getError() != null || password.getError() != null) {
-            return; // Firebase throws on an empty email or password instead of failing the task
+            return;
         }
         setBusy(true);
         (existingAccount ? auth.signInWithEmailAndPassword(address, secret)
@@ -207,15 +202,13 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
         setBusy(true);
-        // The callbacks belong to this activity and stop when it is destroyed.
-        // shortcut: rotating before the SMS goes out loses the callback; the user taps "Gửi mã" again.
         PhoneAuthOptions.Builder options = PhoneAuthOptions.newBuilder(auth)
                 .setPhoneNumber(pendingPhone)
                 .setTimeout(60L, TimeUnit.SECONDS)
                 .setActivity(this)
                 .setCallbacks(phoneCallbacks);
         if (resendToken != null && pendingPhone.equals(codePhone)) {
-            options.setForceResendingToken(resendToken); // without it a second request within a minute sends nothing
+            options.setForceResendingToken(resendToken);
         }
         PhoneAuthProvider.verifyPhoneNumber(options.build());
     }
@@ -234,7 +227,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void showError(Exception error) {
-        Log.w(TAG, "Sign-in failed", error); // the code tells a missing SHA-1 or a disabled provider apart
+        Log.w(TAG, "Sign-in failed", error);
         setBusy(false);
         Toast.makeText(this, messageFor(error), Toast.LENGTH_LONG).show();
     }
@@ -250,7 +243,6 @@ public class LoginActivity extends AppCompatActivity {
         return String.valueOf(layout.getEditText().getText()).trim();
     }
 
-    /** Weak password first: it is also an invalid-credentials error. */
     static int messageFor(Exception error) {
         if (error instanceof FirebaseAuthWeakPasswordException) {
             return R.string.login_error_weak_password;
@@ -282,15 +274,11 @@ public class LoginActivity extends AppCompatActivity {
         }
         if (error instanceof FirebaseAuthException
                 && "ERROR_OPERATION_NOT_ALLOWED".equals(((FirebaseAuthException) error).getErrorCode())) {
-            return R.string.login_error_not_enabled; // the provider or the SMS region is off in the Firebase console
+            return R.string.login_error_not_enabled;
         }
         return R.string.login_error_generic;
     }
 
-    /**
-     * "0912 345 678", "84912345678" and "+84 0912 345 678" all become "+84912345678"; a number
-     * of another country must start with +. Anything else is null.
-     */
     @Nullable
     static String toE164(String input) {
         String number = input.replaceAll("[\\s.()-]", "");

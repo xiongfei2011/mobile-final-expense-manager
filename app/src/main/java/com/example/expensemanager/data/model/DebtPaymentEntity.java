@@ -23,15 +23,12 @@ public class DebtPaymentEntity {
     @NonNull
     public String debtId = "";
 
-    /** Principal paid back this time, >= 0. */
     public long amount;
 
-    /** Interest paid this time, >= 0; amount + interestAmount > 0. */
     public long interestAmount;
 
     public long paidDate;
 
-    /** The interest transaction the app created, when interestAmount > 0. */
     @Nullable
     public String transactionId;
 

@@ -19,7 +19,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Asks the assistant against the phone's own database (read only), so the real queries run. */
 @RunWith(AndroidJUnit4.class)
 public class ChatViewModelTest {
     @Test
@@ -38,7 +37,6 @@ public class ChatViewModelTest {
         assertTrue(answer, answer.startsWith("Tháng này"));
     }
 
-    /** The greeting, the question, then the answer: waits for the third message. */
     private static String ask(ChatViewModel viewModel, String question) throws InterruptedException {
         CountDownLatch answered = new CountDownLatch(1);
         AtomicReference<String> answer = new AtomicReference<>();

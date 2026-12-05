@@ -21,11 +21,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Picks tags for a transaction. The confirmed ids come back as a fragment result under
- * {@link #RESULT_KEY}, because Android recreates this sheet after rotation and a listener
- * passed to a constructor would be lost (and crash: fragments need an empty constructor).
- */
 public class TagManagementBottomSheet extends BottomSheetDialogFragment {
     public static final String RESULT_KEY = "tag_selection";
     public static final String KEY_TAG_IDS = "tag_ids";
@@ -45,7 +40,6 @@ public class TagManagementBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // After rotation, keep what the user ticked in the sheet, not what it opened with.
         Bundle source = savedInstanceState != null ? savedInstanceState : requireArguments();
         List<String> ids = source.getStringArrayList(KEY_TAG_IDS);
         if (ids != null) {

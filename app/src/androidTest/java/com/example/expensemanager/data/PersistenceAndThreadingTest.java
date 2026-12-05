@@ -52,7 +52,6 @@ public class PersistenceAndThreadingTest {
         context.deleteDatabase(DB_NAME);
     }
 
-    /** Closing and reopening the database file is what happens when the app restarts. */
     @Test
     public void dataSurvivesClosingAndReopeningTheDatabase() throws Exception {
         AppDatabase first = openFileDatabase();
@@ -72,7 +71,6 @@ public class PersistenceAndThreadingTest {
         }
     }
 
-    /** Writes started from the UI thread run elsewhere, and the result comes back on the UI thread. */
     @Test
     public void repositoryWorksOffTheUiThreadAndAnswersOnIt() throws Exception {
         AppDatabase db = AppDatabase.configure(
@@ -97,7 +95,6 @@ public class PersistenceAndThreadingTest {
         db.close();
     }
 
-    /** Room itself refuses database calls on the UI thread, so a mistake is caught at once. */
     @Test
     public void roomRejectsQueriesOnTheUiThread() {
         AppDatabase db = AppDatabase.configure(

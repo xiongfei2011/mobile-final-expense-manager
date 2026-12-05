@@ -5,7 +5,6 @@ import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
 
-/** Links a transaction to a tag. Has no common fields (docs/data-model.md, section 3.3). */
 @Entity(
         tableName = "transaction_tags",
         primaryKeys = {"transactionId", "tagId"},

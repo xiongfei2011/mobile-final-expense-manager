@@ -44,10 +44,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/**
- * Groups that split spending, e.g. a trip. Created once in MainActivity.onCreate; {@link #bind} runs
- * each time its layout is inflated and {@link #unbind} before it is removed.
- */
 public class GroupScreen {
     private final AppCompatActivity activity;
     private final GroupRepository repository = new GroupRepository();
@@ -79,7 +75,6 @@ public class GroupScreen {
 
     public void unbind() {
         if (root != null) {
-            // The adapter outlives the layout, so it must not keep the removed list alive.
             ((RecyclerView) root.findViewById(R.id.rvGroups)).setAdapter(null);
             root = null;
         }
@@ -178,8 +173,7 @@ public class GroupScreen {
                 .show();
     }
 
-    /** Amount and note, who paid (you by default) and who shares it (everyone by default). */
-    @SuppressLint("InflateParams") // FormDialog adds it to the form, which gives it its layout params
+    @SuppressLint("InflateParams")
     private void showAddExpense(Group group, String me) {
         List<String> uids = new ArrayList<>(group.memberNames.keySet());
         List<String> names = new ArrayList<>(group.memberNames.values());
@@ -187,14 +181,12 @@ public class GroupScreen {
         Spinner payer = split.findViewById(R.id.spGroupPayer);
         payer.setAdapter(new ArrayAdapter<>(activity, android.R.layout.simple_spinner_dropdown_item, names));
         payer.setSelection(Math.max(0, uids.indexOf(me)));
-        // shortcut: the form does not scroll; fine for a trip of a dozen people, wrap it in a ScrollView beyond.
         LinearLayout boxes = split.findViewById(R.id.groupSplitMembers);
         List<CheckBox> checks = new ArrayList<>();
         for (String name : names) {
             CheckBox box = new CheckBox(activity);
             box.setText(name);
             box.setChecked(true);
-            // Someone must share the spending: the last ticked box stays ticked.
             box.setOnCheckedChangeListener((view, checked) -> {
                 if (!checked && checks.stream().noneMatch(CheckBox::isChecked)) {
                     view.setChecked(true);
@@ -217,7 +209,6 @@ public class GroupScreen {
                 });
     }
 
-    /** The fewest payments that bring everyone to 0; tapping one records it as paid. */
     private void showSettle(Group group) {
         List<GroupMath.Transfer> transfers = GroupMath.settle(group.balances);
         if (transfers.isEmpty()) {
@@ -268,7 +259,6 @@ public class GroupScreen {
                     .setTitle(group.name)
                     .setItems(lines, (dialog, which) -> {
                         GroupExpense expense = expenses.get(which);
-                        // Only the recorder or the owner may remove it (firestore.rules says the same).
                         if (owner || expense.byUid.equals(me)) {
                             confirmDeleteExpense(group, expense);
                         }
@@ -327,7 +317,6 @@ public class GroupScreen {
                 .show();
     }
 
-    /** Opens the share sheet (Zalo, Messenger, Gmail, copy…) with the invite code. */
     private void invite(String name, String code) {
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")

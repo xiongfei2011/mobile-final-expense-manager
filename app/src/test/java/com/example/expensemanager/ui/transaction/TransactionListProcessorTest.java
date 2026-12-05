@@ -20,7 +20,6 @@ import java.util.Collections;
 import java.util.List;
 
 public class TransactionListProcessorTest {
-
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 4);
 
     private TransactionWithDetails makeTx(

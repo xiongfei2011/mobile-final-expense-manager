@@ -26,7 +26,6 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Adds or edits one debt. A DialogFragment, so what was typed survives rotation. */
 public class DebtEditDialog extends DialogFragment {
     static final String TAG = "DebtEditDialog";
     private static final String ARG_ID = "id";
@@ -70,7 +69,6 @@ public class DebtEditDialog extends DialogFragment {
         EditText start = view.findViewById(R.id.edtDebtStart);
         EditText due = view.findViewById(R.id.edtDebtDue);
         EditText note = view.findViewById(R.id.edtDebtNote);
-        // After rotation the dialog restores every field itself.
         if (savedInstanceState == null) {
             type.check(DebtEntity.LEND.equals(args.getString(ARG_TYPE)) ? R.id.debt_type_lend : R.id.debt_type_borrow);
             person.setText(args.getString(ARG_PERSON));
@@ -97,7 +95,6 @@ public class DebtEditDialog extends DialogFragment {
                 .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(R.string.action_cancel, null)
                 .create();
-        // Set on show instead of in setPositiveButton, so a wrong value keeps the dialog open.
         dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
             DebtEntity debt = new DebtEntity();
             debt.id = args.getString(ARG_ID, "");
@@ -117,7 +114,7 @@ public class DebtEditDialog extends DialogFragment {
             String noteText = note.getText().toString().trim();
             debt.note = noteText.isEmpty() ? null : noteText;
 
-            button.setEnabled(false); // one save per tap
+            button.setEnabled(false);
             Context app = requireContext().getApplicationContext();
             DebtRepository.getInstance(app).save(debt, new RepositoryCallback<DebtEntity>() {
                 @Override
@@ -138,7 +135,6 @@ public class DebtEditDialog extends DialogFragment {
         return dialog;
     }
 
-    /** Empty means no interest; null means not a number from 0 to 100. */
     @Nullable
     private static Double parseRate(String text) {
         String value = text.trim().replace(',', '.');

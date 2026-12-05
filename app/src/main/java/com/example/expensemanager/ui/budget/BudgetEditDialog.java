@@ -28,7 +28,6 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adds or edits one budget. A DialogFragment, so what was typed survives rotation. */
 public class BudgetEditDialog extends DialogFragment {
     static final String TAG = "BudgetEditDialog";
     private static final String ARG_ID = "budget_id";
@@ -37,7 +36,6 @@ public class BudgetEditDialog extends DialogFragment {
     private static final String ARG_MONTH = "month";
     private static final String STATE_CATEGORY = "selected_category";
 
-    /** Parallel to the spinner items; null (the first item) is the whole-month budget. */
     private final List<String> categoryIds = new ArrayList<>();
     @Nullable
     private String selectedCategoryId;
@@ -95,7 +93,7 @@ public class BudgetEditDialog extends DialogFragment {
                 categoryIds.add(category.id);
                 names.add(category.name);
             }
-            int index = Math.max(0, categoryIds.indexOf(keep)); // a deleted category falls back to the whole month
+            int index = Math.max(0, categoryIds.indexOf(keep));
             spinner.setSelection(index);
             selectedCategoryId = categoryIds.get(index);
         });
@@ -106,7 +104,6 @@ public class BudgetEditDialog extends DialogFragment {
                 .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(R.string.action_cancel, null)
                 .create();
-        // Set on show instead of in setPositiveButton, so a wrong amount keeps the dialog open.
         dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
             long limit = MoneyUtils.parseVnd(limitInput.getText().toString());
             if (limit <= 0) {
@@ -114,7 +111,7 @@ public class BudgetEditDialog extends DialogFragment {
                 return;
             }
             limitLayout.setError(null);
-            button.setEnabled(false); // one save per tap
+            button.setEnabled(false);
             Context appContext = requireContext().getApplicationContext();
             viewModel.save(args.getString(ARG_ID), args.getString(ARG_MONTH), selectedCategoryId, limit,
                     new RepositoryCallback<BudgetEntity>() {

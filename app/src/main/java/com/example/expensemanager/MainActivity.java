@@ -65,7 +65,6 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private static final String KEY_SCREEN = "current_screen";
-    /** A {@link Screen} name to open on launch. */
     public static final String EXTRA_SCREEN = "screen";
     private MaterialToolbar toolbar;
     private BottomNavigationView bottomNavigation;
@@ -97,7 +96,6 @@ public class MainActivity extends AppCompatActivity {
             Insets safeArea = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
-            // The root owns insets so Material views do not apply them a second time.
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(findViewById(R.id.main));
@@ -127,7 +125,6 @@ public class MainActivity extends AppCompatActivity {
         transactionAdapter = new TransactionAdapter(tagViewModel::detachTagFromTransaction,
                 item -> TransactionDetailBottomSheet.newInstance(item.transaction.id)
                         .show(getSupportFragmentManager(), "TransactionDetail"));
-        // Observed for the whole activity so the list is ready whenever its tab is shown.
         transactionViewModel.getDisplayedTransactions().observe(this, list -> {
             transactionAdapter.submitList(list);
             if (currentScreen == Screen.TRANSACTION) {
@@ -158,11 +155,9 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
         bottomNavigation.setOnItemReselectedListener(item -> {
-            // Keep the current view; reselecting a tab must not recreate a screen.
         });
         toolbar.setNavigationOnClickListener(view -> showScreen(Screen.MORE));
 
-        // A notification can ask for a tab; after rotation the saved tab wins.
         Screen restoredScreen = Screen.fromSavedName(savedInstanceState != null
                 ? savedInstanceState.getString(KEY_SCREEN) : getIntent().getStringExtra(EXTRA_SCREEN));
         showScreen(restoredScreen);
@@ -182,12 +177,11 @@ public class MainActivity extends AppCompatActivity {
         toolbar.setNavigationContentDescription(R.string.navigate_back);
         bottomNavigation.setVisibility(screen.isChild() ? View.GONE : View.VISIBLE);
         bottomNavigation.getMenu().findItem(screen.menuId).setChecked(true);
-        // At the overview the disabled callback leaves Android's default exit behavior intact.
         backCallback.setEnabled(screen != Screen.DASHBOARD);
 
         RecyclerView oldList = screenContainer.findViewById(R.id.rvTransactions);
         if (oldList != null) {
-            oldList.setAdapter(null); // the shared adapter must not keep the removed list alive
+            oldList.setAdapter(null);
         }
         budgetScreen.unbind();
         dashboardScreen.unbind();
@@ -267,7 +261,6 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton showHidden = findViewById(R.id.btnShowHidden);
         showHidden.setChecked(transactionViewModel.isShowingHidden());
         showHidden.setOnClickListener(view -> {
-            // The click already flipped the button; it follows the view model only once allowed.
             boolean show = showHidden.isChecked();
             showHidden.setChecked(transactionViewModel.isShowingHidden());
             if (!show) {
@@ -276,7 +269,7 @@ public class MainActivity extends AppCompatActivity {
                 AppLock.confirm(this, R.string.tx_show_hidden_confirm,
                         () -> transactionViewModel.setShowHidden(true), () -> { });
             } else {
-                transactionViewModel.setShowHidden(true); // no screen lock on the phone to ask for
+                transactionViewModel.setShowHidden(true);
             }
         });
         findViewById(R.id.btnOpenFilters).setOnClickListener(view ->
@@ -285,14 +278,13 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnEmptyClearFilters).setOnClickListener(view -> transactionViewModel.clearFilters());
     }
 
-    /** The summary, filter buttons and empty state of the transactions tab, from the view model's values. */
     private void renderTransactionState() {
         List<TransactionWithDetails> items = transactionViewModel.getDisplayedTransactions().getValue();
         TransactionFilterState state = transactionViewModel.getCurrentFilterState();
 
         EditText search = findViewById(R.id.edtSearchTransaction);
         if (!search.getText().toString().equals(state.searchQuery)) {
-            search.setText(state.searchQuery); // cleared from a button or the filter sheet
+            search.setText(state.searchQuery);
         }
         ((MaterialButton) findViewById(R.id.btnSortOrder)).setText(
                 state.sortOrder == TransactionFilterState.SortOrder.NEWEST_FIRST
@@ -305,7 +297,7 @@ public class MainActivity extends AppCompatActivity {
         renderActiveFilters(state);
 
         if (items == null) {
-            return; // still loading
+            return;
         }
         TransactionSummary summary = TransactionListProcessor.computeSummary(items);
         ((TextView) findViewById(R.id.tvSummaryCount)).setText(getResources().getQuantityString(R.plurals.tx_summary_count, summary.count, summary.count));
@@ -322,7 +314,6 @@ public class MainActivity extends AppCompatActivity {
                 empty && state.hasActiveFilters() ? View.VISIBLE : View.GONE);
         if (empty) {
             UiStateView stateView = findViewById(R.id.uiStateTransactions);
-            // Without filters an empty list means no transactions at all.
             stateView.showEmpty(getString(state.hasActiveFilters()
                             ? R.string.tx_no_results_title : R.string.empty_transaction_title),
                     getString(state.hasActiveFilters()
@@ -330,7 +321,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** The filters in use as chips above the list; each chip's x removes only its filter. */
     private void renderActiveFilters(TransactionFilterState state) {
         ChipGroup group = findViewById(R.id.chipGroupActiveFilters);
         group.removeAllViews();
@@ -363,7 +353,7 @@ public class MainActivity extends AppCompatActivity {
             if (tag != null) {
                 group.addView(activeFilterChip("#" + tag.name, () -> transactionViewModel.filterByTag(null)));
             } else if (tagsLoaded) {
-                transactionViewModel.filterByTag(null); // the filtered tag was deleted
+                transactionViewModel.filterByTag(null);
             }
         }
         findViewById(R.id.activeFiltersBar).setVisibility(group.getChildCount() > 0 ? View.VISIBLE : View.GONE);
@@ -386,14 +376,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         if (!isChangingConfigurations()) {
-            transactionViewModel.setShowHidden(false); // leaving the app hides private transactions again
+            transactionViewModel.setShowHidden(false);
         }
     }
 
-    /**
-     * A new language arrives here instead of the system relaunching the screen, which flashes black.
-     * recreate() rebuilds it in the new language but keeps the window, so the old screen stays until the new one draws.
-     */
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);

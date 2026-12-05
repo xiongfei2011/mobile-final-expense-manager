@@ -17,11 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Pure filtering, sorting, and summary aggregation for {@link TransactionWithDetails}.
- */
 public final class TransactionListProcessor {
-
     private TransactionListProcessor() {
     }
 
@@ -57,7 +53,6 @@ public final class TransactionListProcessor {
         if (items == null || items.isEmpty()) {
             return new TransactionSummary(0, 0, 0);
         }
-        // In VND: the list mixes currencies.
         long income = 0;
         long expense = 0;
         for (TransactionWithDetails item : items) {
@@ -154,7 +149,6 @@ public final class TransactionListProcessor {
     private static Comparator<TransactionWithDetails> buildComparator(
             @NonNull TransactionFilterState.SortOrder sortOrder) {
         return (a, b) -> {
-            // Same order as the DAO: date, then entry time.
             int timeCmp = Long.compare(a.transaction.date, b.transaction.date);
             int createdCmp = Long.compare(a.transaction.createdAt, b.transaction.createdAt);
             int ascResult = timeCmp != 0 ? timeCmp

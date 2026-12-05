@@ -28,7 +28,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** On the phone because the answers come from strings.xml; each language is forced, whatever the app shows. */
 @RunWith(AndroidJUnit4.class)
 public class ChatBotTest {
     private static final YearMonth DEC = YearMonth.of(2026, 12);
@@ -92,7 +91,6 @@ public class ChatBotTest {
     @Test
     public void eachLanguageReadsOnlyItsOwnWords() {
         ChatBot.Data data = data("Lương", "Ăn uống", "Đi lại");
-        // "nợ" without accents is "no": an English sentence must not be read as a debt question.
         assertAnswer(EN, "no idea what I spent", data, "you spent 1.000.000");
         assertAnswer(VI, "how much did I spend", data, "Mình chưa hiểu");
     }

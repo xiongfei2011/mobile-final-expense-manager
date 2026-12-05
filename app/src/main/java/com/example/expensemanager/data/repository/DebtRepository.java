@@ -52,12 +52,10 @@ public class DebtRepository extends BaseRepository {
         runInBackground(() -> dao.getProgress(LocalUser.ID), callback);
     }
 
-    /** Newest first. */
     public void getPayments(String debtId, RepositoryCallback<List<DebtPaymentEntity>> callback) {
         runInBackground(() -> dao.getPayments(debtId), callback);
     }
 
-    /** Adds the debt when its id is empty, otherwise edits it. */
     public void save(DebtEntity debt, @Nullable RepositoryCallback<DebtEntity> callback) {
         runInBackground(() -> {
             validate(debt);
@@ -83,7 +81,6 @@ public class DebtRepository extends BaseRepository {
         }, callback);
     }
 
-    /** Deletes the debt with its payments and their interest transactions (docs/data-model.md 4.2). */
     public void delete(String debtId, @Nullable RepositoryCallback<Void> callback) {
         runInBackground(() -> {
             DebtEntity debt = requireActive(debtId).debt;
@@ -97,10 +94,6 @@ public class DebtRepository extends BaseRepository {
         }, callback);
     }
 
-    /**
-     * Records a payment. Interest becomes an expense (BORROW) or income (LEND) transaction in the
-     * same database transaction, so the payment and its transaction are saved together or not at all.
-     */
     public void pay(String debtId, long principal, long interest, long paidDate,
                     @Nullable RepositoryCallback<DebtPaymentEntity> callback) {
         runInBackground(() -> {

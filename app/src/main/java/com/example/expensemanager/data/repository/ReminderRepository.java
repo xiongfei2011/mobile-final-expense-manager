@@ -52,7 +52,6 @@ public class ReminderRepository extends BaseRepository {
         runInBackground(() -> dao.getAll(LocalUser.ID), callback);
     }
 
-    /** Adds the reminder when its id is empty, otherwise edits it. Editing turns a finished one back on. */
     public void save(ReminderEntity reminder, @Nullable RepositoryCallback<ReminderEntity> callback) {
         runInBackground(() -> {
             validate(reminder);
@@ -75,7 +74,6 @@ public class ReminderRepository extends BaseRepository {
         }, callback);
     }
 
-    /** Transactions already created from it stay (docs/data-model.md 4.2). */
     public void delete(String reminderId, @Nullable RepositoryCallback<Void> callback) {
         runInBackground(() -> {
             ReminderEntity reminder = requireActive(reminderId);
@@ -86,10 +84,6 @@ public class ReminderRepository extends BaseRepository {
         }, callback);
     }
 
-    /**
-     * "Đã thanh toán": records the expense and moves the reminder to its next due date, or turns it
-     * off when it does not repeat. Both are saved together or not at all.
-     */
     public void markPaid(String reminderId, long amount, long paidDate,
                          @Nullable RepositoryCallback<TransactionEntity> callback) {
         runInBackground(() -> {

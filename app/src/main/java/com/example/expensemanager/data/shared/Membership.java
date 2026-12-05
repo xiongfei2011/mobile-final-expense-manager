@@ -23,10 +23,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
-/**
- * What shared budgets and groups have in common: documents with {@code memberUids} and
- * {@code memberNames}, joined with the document id as invite code. firestore.rules checks each step.
- */
 final class Membership {
     private static final String TAG = "Membership";
 
@@ -43,7 +39,6 @@ final class Membership {
             callback.onError(new IllegalArgumentException(ExpenseApp.text(R.string.err_code_invalid)));
             return;
         }
-        // A wrong code fails with NOT_FOUND or PERMISSION_DENIED; the screens say the same for both.
         SharedBudgetRepository.report(collection.document(id).update(
                 FieldPath.of("memberUids"), FieldValue.arrayUnion(user.getUid()),
                 FieldPath.of("memberNames", user.getUid()), SharedBudgetRepository.displayName(user)), null, callback);
@@ -59,7 +54,6 @@ final class Membership {
                 FieldPath.of("memberNames", user.getUid()), FieldValue.delete()), null, callback);
     }
 
-    /** The signed-in user's documents in {@code collection}, live while observed; follows sign-in and sign-out. */
     static <T> LiveData<Mine<T>> observeMine(CollectionReference collection, Function<DocumentSnapshot, T> read,
                                              Comparator<T> order) {
         return new MineLiveData<>(collection, read, order);
@@ -82,7 +76,7 @@ final class Membership {
 
         @Override
         protected void onActive() {
-            FirebaseAuth.getInstance().addAuthStateListener(this); // calls back once right away
+            FirebaseAuth.getInstance().addAuthStateListener(this);
         }
 
         @Override

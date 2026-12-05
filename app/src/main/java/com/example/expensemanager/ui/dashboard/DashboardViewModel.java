@@ -18,7 +18,6 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The overview of the current month, built only from queries the other tabs already use. */
 public class DashboardViewModel extends AndroidViewModel {
     static final int RECENT_COUNT = 5;
 
@@ -43,7 +42,6 @@ public class DashboardViewModel extends AndroidViewModel {
                     }
                     return warned;
                 });
-        // shortcut: loads every visible transaction and keeps the newest few; add a LIMIT query if the list gets slow.
         recentTransactions = Transformations.map(transactions.observeWithDetails(null),
                 all -> new ArrayList<>(all.subList(0, Math.min(RECENT_COUNT, all.size()))));
     }

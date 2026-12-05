@@ -70,7 +70,6 @@ public class NavigationTest {
                 pressBack();
                 assertScreen(scenario, R.string.title_dashboard, R.id.navigation_dashboard);
             }
-            // The overview has no enabled custom Back callback; Android handles leaving the task.
             scenario.onActivity(activity -> assertTrue(
                     !activity.getOnBackPressedDispatcher().hasEnabledCallbacks()));
         }
@@ -122,7 +121,6 @@ public class NavigationTest {
     public void sharedStatesRenderAndRetryOnlyRunsCallback() throws IOException {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             AtomicInteger retries = new AtomicInteger();
-            // No screen uses the placeholder any more: show the state view alone, away from live data.
             AtomicReference<UiStateView> state = new AtomicReference<>();
             onView(withId(R.id.navigation_more)).perform(click());
             scenario.onActivity(activity -> {
@@ -165,7 +163,6 @@ public class NavigationTest {
     private static void rotate(ActivityScenario<MainActivity> scenario, int requested, int expected)
             throws TimeoutException {
         scenario.onActivity(activity -> activity.setRequestedOrientation(requested));
-        // Wait for the configuration change, not an arbitrary fixed delay.
         long deadline = System.currentTimeMillis() + 5000;
         AtomicInteger orientation = new AtomicInteger();
         do {
@@ -173,7 +170,6 @@ public class NavigationTest {
             scenario.onActivity(activity -> orientation.set(
                     activity.getResources().getConfiguration().orientation));
             if (orientation.get() == expected) {
-                // The new activity is up before the rotation animation ends; a tap during it is lost (seen on MIUI).
                 InstrumentationRegistry.getInstrumentation().getUiAutomation().waitForIdle(500, 5000);
                 return;
             }
@@ -187,7 +183,6 @@ public class NavigationTest {
         File directory = new File(InstrumentationRegistry.getInstrumentation()
                 .getTargetContext().getExternalFilesDir(null), "p03");
         assertTrue(directory.isDirectory() || directory.mkdirs());
-        // Draws the app's own window: MIUI refuses system screenshots for seconds at a time.
         AtomicReference<Bitmap> shot = new AtomicReference<>();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
             View decor = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)

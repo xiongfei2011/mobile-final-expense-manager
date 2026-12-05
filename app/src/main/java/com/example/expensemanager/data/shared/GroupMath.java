@@ -6,15 +6,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Splitting group spending. A balance above 0 means the others owe that member; below 0, the member
- * owes. Every member's balances add up to 0.
- */
 public final class GroupMath {
     private GroupMath() {
     }
 
-    /** One payment that settles debts: {@code from} pays {@code to}. */
     public static final class Transfer {
         public final String from;
         public final String to;
@@ -27,10 +22,6 @@ public final class GroupMath {
         }
     }
 
-    /**
-     * Each person's equal share of {@code amount}, in the order given. Whole đồng: the first
-     * people take the remainder, one đồng each, so the shares always add up to the amount.
-     */
     public static Map<String, Long> shares(long amount, List<String> splitUids) {
         Map<String, Long> shares = new LinkedHashMap<>();
         long base = amount / splitUids.size();
@@ -41,7 +32,6 @@ public final class GroupMath {
         return shares;
     }
 
-    /** How a spending changes the balances: the payer is owed it all, each person owes their share. */
     public static Map<String, Long> expenseChanges(long amount, String paidBy, List<String> splitUids) {
         Map<String, Long> changes = new LinkedHashMap<>();
         changes.put(paidBy, amount);
@@ -51,10 +41,6 @@ public final class GroupMath {
         return changes;
     }
 
-    /**
-     * Who pays whom so that everyone ends at 0: the biggest debtor pays the biggest creditor, again
-     * and again. At most one payment fewer than the people involved.
-     */
     public static List<Transfer> settle(Map<String, Long> balances) {
         List<Map.Entry<String, Long>> owed = new ArrayList<>();
         List<Map.Entry<String, Long>> owing = new ArrayList<>();

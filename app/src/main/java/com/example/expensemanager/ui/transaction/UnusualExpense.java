@@ -17,11 +17,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Warns when a new expense is far above what the user usually spends in that category: at least
- * {@link #TIMES_USUAL} times the median of the last {@link #LOOKBACK_DAYS} days, and
- * {@link #MIN_GAP_VND} more than it, so small categories do not alert over a few thousand đồng.
- */
 public final class UnusualExpense {
     static final long LOOKBACK_DAYS = 90;
     static final int MIN_HISTORY = 5;
@@ -32,7 +27,6 @@ public final class UnusualExpense {
     private UnusualExpense() {
     }
 
-    /** The usual amount (median) of the earlier expenses, or -1 when there are too few to judge. */
     static long usual(List<Long> earlier) {
         if (earlier.size() < MIN_HISTORY) {
             return -1;
@@ -46,7 +40,6 @@ public final class UnusualExpense {
         return usual > 0 && amountVnd >= usual * TIMES_USUAL && amountVnd - usual >= MIN_GAP_VND;
     }
 
-    /** Call after an expense is saved. Hidden ones never alert: the notification shows on the lock screen. */
     public static void checkAfterSave(Context context, TransactionEntity saved) {
         if (!TransactionType.EXPENSE.equals(saved.type) || saved.isHidden || saved.isDeleted) {
             return;
@@ -68,7 +61,6 @@ public final class UnusualExpense {
             }
             String line = app.getString(R.string.unusual_expense_text, MoneyUtils.formatVND(saved.amountVnd),
                     category, saved.amountVnd / usual, MoneyUtils.formatVND(usual));
-            // One id per transaction, so two unusual expenses in a row both stay visible.
             DailyReminder.post(app, Collections.singletonList(line), CHANNEL, R.string.unusual_expense_channel,
                     saved.id.hashCode(), app.getString(R.string.unusual_expense_title), R.drawable.ic_transaction,
                     Screen.TRANSACTION);

@@ -6,13 +6,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Finds the total and the shop name in the text lines read from a receipt photo. Plain Java, so it
- * is unit tested; the lines come from ML Kit with their position, because a receipt often prints
- * the label ("Tổng cộng") and its amount as two separate columns of the same row.
- */
 public final class ReceiptParser {
-    /** One recognized line and where it sits on the photo, in pixels from the top. */
     public static final class Line {
         final String text;
         final int top;
@@ -29,10 +23,8 @@ public final class ReceiptParser {
         }
     }
 
-    /** Labels of the amount to pay, most certain first ("tong tien hang" is often before a discount). */
     private static final String[] TOTAL_WORDS = {"tong thanh toan", "can thanh toan", "phai thanh toan",
             "phai tra", "thanh toan", "tong cong", "grand total", "amount due", "total", "tong tien", "tong"};
-    /** Rows that hold money but not the total: cash handed over, change, discounts. */
     private static final String[] NOT_TOTAL_WORDS = {"tien thua", "tra lai", "khach dua", "tien khach",
             "tien mat", "giam gia", "chiet khau", "change", "cash", "discount"};
     private static final Pattern DATE_OR_TIME = Pattern.compile(
@@ -47,7 +39,6 @@ public final class ReceiptParser {
     private ReceiptParser() {
     }
 
-    /** The total in đồng (0 when none was found) and the shop name as the note ("" when none). */
     public static VoiceParser.Result parse(List<Line> lines) {
         List<Line> sorted = new ArrayList<>(lines);
         sorted.sort(Comparator.comparingInt(line -> line.top));
@@ -56,7 +47,6 @@ public final class ReceiptParser {
 
     private static long total(List<Line> lines) {
         for (String word : TOTAL_WORDS) {
-            // The last matching row is the final one, after subtotals.
             for (int i = lines.size() - 1; i >= 0; i--) {
                 Line label = lines.get(i);
                 String text = CategorySuggester.normalize(label.text);
@@ -74,8 +64,6 @@ public final class ReceiptParser {
                 }
             }
         }
-        // shortcut: without a total label, the largest grouped amount wins; a receipt that prints
-        // the cash handed over in another column than its label can then be read too high.
         long grouped = 0;
         long plain = 0;
         for (Line line : lines) {
@@ -94,7 +82,6 @@ public final class ReceiptParser {
         return grouped > 0 ? grouped : plain;
     }
 
-    /** The largest amount on the label itself or on lines whose middle lies between {@code from} and {@code to}. */
     private static long largestNear(List<Line> lines, Line label, int from, int to) {
         long best = 0;
         for (Line line : lines) {
@@ -118,10 +105,6 @@ public final class ReceiptParser {
         return found;
     }
 
-    /**
-     * "125.000", "1,250,000", "125.000,00" or "53000" in đồng; 0 for codes, years, phone numbers and
-     * the like. Ungrouped numbers need five digits, so a year such as 2026 is never read as money.
-     */
     static long amount(String token) {
         String number = stripCents(token);
         String digits;
@@ -136,7 +119,6 @@ public final class ReceiptParser {
         return value >= SMALLEST && value <= LARGEST ? value : 0;
     }
 
-    /** Drops ",00" or ".00" at the end unless it is a group of thousands. */
     private static String stripCents(String token) {
         if (GROUPED.matcher(token).matches()) {
             return token;
@@ -158,7 +140,6 @@ public final class ReceiptParser {
         return (" " + normalized + " ").contains(" " + phrase + " ");
     }
 
-    /** The first line near the top with some letters: on most receipts that is the shop. */
     private static String shopName(List<Line> lines) {
         for (Line line : lines) {
             String text = line.text.trim();

@@ -5,7 +5,6 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 public class VoiceParserTest {
-
     private static void check(String spoken, long amount, String note) {
         VoiceParser.Result r = VoiceParser.parse(spoken);
         assertEquals(spoken, amount, r.amountVnd);

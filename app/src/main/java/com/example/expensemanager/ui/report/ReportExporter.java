@@ -34,7 +34,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Writes a month, or every transaction, as Excel (.xlsx) or PDF and hands it to the share sheet. */
 public final class ReportExporter {
     private ReportExporter() {
     }
@@ -55,7 +54,6 @@ public final class ReportExporter {
         });
     }
 
-    /** Every transaction ever recorded, as one Excel file. Hidden ones are left out, like the monthly file. */
     public static void shareAll(AppCompatActivity activity) {
         Context app = activity.getApplicationContext();
         String title = app.getString(R.string.report_all_title);
@@ -76,7 +74,6 @@ public final class ReportExporter {
         void write(OutputStream out) throws IOException;
     }
 
-    /** Writes the file into cache/reports off the main thread, then opens the share sheet (mail, Drive, chat...). */
     private static void writeAndShare(AppCompatActivity activity, String name, String mime, String title,
                                       FileWriter writer) {
         Context app = activity.getApplicationContext();
@@ -100,7 +97,7 @@ public final class ReportExporter {
             }
             executors.main().execute(() -> {
                 if (activity.isDestroyed()) {
-                    return; // rotated while writing; the user can tap export again
+                    return;
                 }
                 Intent send = new Intent(Intent.ACTION_SEND)
                         .setType(mime)
@@ -163,7 +160,6 @@ public final class ReportExporter {
         }
     }
 
-    /** A4 pages of left text and right-aligned amounts, starting a new page when one is full. */
     private static final class Pages {
         private static final int WIDTH = 595;
         private static final int HEIGHT = 842;
@@ -195,7 +191,6 @@ public final class ReportExporter {
             Canvas canvas = page.getCanvas();
             float rightWidth = right == null ? 0 : paint.measureText(right) + 12;
             float room = WIDTH - 2 * MARGIN - rightWidth;
-            // Long notes are cut so they never run into the amount column.
             int fits = paint.breakText(left, true, room, null);
             canvas.drawText(fits < left.length() ? left.substring(0, Math.max(0, fits - 1)) + "…" : left,
                     MARGIN, y, paint);
@@ -204,7 +199,6 @@ public final class ReportExporter {
             }
         }
 
-        /** Long text wrapped over as many lines as it needs, breaking at spaces. */
         void paragraph(String text, Paint paint) {
             String rest = text;
             while (!rest.isEmpty()) {

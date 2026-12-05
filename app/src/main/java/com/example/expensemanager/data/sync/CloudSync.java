@@ -35,33 +35,20 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Two-way sync of the signed-in user's data with Firestore, under {@code users/{uid}/{table}/{id}}.
- * First pulls what other devices changed, then pushes what changed here; when both changed a row,
- * the copy with the later {@code updatedAt} wins. Without an account nothing happens.
- */
 public final class CloudSync {
     private static final String TAG = "CloudSync";
-    /** Set by the server on every write, so pulls do not depend on the phones' clocks. */
     static final String SYNCED_AT = "syncedAt";
     private static final String PREFS = "sync";
-    /** The account whose data is in the local database; unset while nobody has synced it. */
     private static final String OWNER = "owner";
-    private static final int BATCH_LIMIT = 500; // Firestore's maximum writes per batch
+    private static final int BATCH_LIMIT = 500;
     private static final long TIMEOUT_SECONDS = 60;
-    /**
-     * Some screens stamp updatedAt just before their write is queued; pushing again everything
-     * from the last minute catches a row that was stamped earlier but saved after the last read.
-     */
     private static final long PUSH_OVERLAP_MS = 60_000;
 
-    // One sync at a time, off the database thread so network waits never hold up the screens.
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 
     private CloudSync() {
     }
 
-    /** Runs in the background; the callback, if any, is called on the main thread. */
     public static void syncNow(Context context, @Nullable RepositoryCallback<Integer> callback) {
         Context app = context.getApplicationContext();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -87,25 +74,17 @@ public final class CloudSync {
         });
     }
 
-    /**
-     * Syncs now if the phone is online, then again each time it gets a network back, so what was
-     * saved offline goes up without the user doing anything. Call once, when the app starts.
-     */
     public static void syncWheneverOnline(Context context) {
         Context app = context.getApplicationContext();
         app.getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(
                 new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(@NonNull Network network) {
-                        syncNow(app, null); // does nothing until someone signs in
+                        syncNow(app, null);
                     }
                 });
     }
 
-    /**
-     * Uploads what is left, then empties the phone so the next account to sign in starts clean;
-     * only then signs out. On error nothing is deleted and the user is still signed in.
-     */
     public static void signOut(Context context, RepositoryCallback<Void> callback) {
         Context app = context.getApplicationContext();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -129,12 +108,10 @@ public final class CloudSync {
         });
     }
 
-    /** When the signed-in user last finished a sync on this phone, or 0. */
     public static long lastSyncedAt(Context context, String uid) {
         return prefs(context).getLong("last_" + uid, 0);
     }
 
-    /** Returns how many rows changed on this phone. */
     private static int run(Context context, String uid) throws Exception {
         SharedPreferences prefs = prefs(context);
         SyncStore store = new SyncStore(AppDatabase.getInstance(context));
@@ -142,15 +119,12 @@ public final class CloudSync {
         DocumentReference home = firestore.collection("users").document(uid);
         String owner = prefs.getString(OWNER, null);
         if (owner != null && !owner.equals(uid)) {
-            // Another account's data (it signed out offline): never upload it into this account.
             forgetLocalData(context);
         }
-        // Data saved before any account signed in goes up with the first one.
         prefs.edit().putString(OWNER, uid).apply();
 
         int pulled = 0;
         for (String table : SyncStore.TABLES) {
-            // One mark per table: a later write to another table must not hide this one's.
             String key = "pull_" + uid + "_" + table;
             Timestamp since = new Timestamp(prefs.getLong(key + "_s", 0), prefs.getInt(key + "_n", 0));
             QuerySnapshot snapshot = await(home.collection(table)
@@ -194,20 +168,23 @@ public final class CloudSync {
         return pulled;
     }
 
-    /** Empties the local database and every sync mark, so the next pull starts from the beginning. */
     private static void forgetLocalData(Context context) {
         new SyncStore(AppDatabase.getInstance(context)).deleteUserData();
+        forgetSyncMarks(context);
+        prefs(context).edit().remove(OWNER).apply();
+    }
+
+    public static boolean forgetSyncMarks(Context context) {
         SharedPreferences prefs = prefs(context);
-        SharedPreferences.Editor editor = prefs.edit().remove(OWNER);
+        SharedPreferences.Editor editor = prefs.edit();
         for (String key : prefs.getAll().keySet()) {
             if (key.startsWith("pull_") || key.startsWith("push_")) {
                 editor.remove(key);
             }
         }
-        editor.apply();
+        return editor.commit();
     }
 
-    // A timeout, because an offline commit would otherwise wait for the network forever.
     private static <T> T await(Task<T> task) throws Exception {
         return Tasks.await(task, TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }

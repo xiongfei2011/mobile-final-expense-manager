@@ -19,20 +19,11 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Answers money questions from the data on this phone by matching keywords; no AI service, so it
- * works offline and needs no API key. It reads and answers in the app's language (Vietnamese or
- * English); accents are optional.
- */
 public final class ChatBot {
-
-    /** The keywords of one language, accent-free and lower case, matched as whole words. */
     private static final class Words {
         final String[] help, debts, budgets, advice, compare, top, balance, income, spending;
         final String[] lastMonth;
-        /** "so với tháng trước" asks about this month compared with the last, not about the last one. */
         final String[] comparedWithLast;
-        /** Group 1 is the month (a number or an English name), group 2 an optional year. */
         final Pattern month;
 
         Words(String[] help, String[] debts, String[] budgets, String[] advice, String[] compare,
@@ -60,7 +51,6 @@ public final class ChatBot {
             new String[]{"loi khuyen", "khuyen", "goi y", "nen lam gi", "lam sao", "the nao de"},
             new String[]{"so voi", "so sanh", "tang", "giam"},
             new String[]{"nhieu nhat", "ton nhat", "lon nhat", "top"},
-            // Before income: "tiết kiệm được" and "kiếm được" are the same words without accents.
             new String[]{"so du", "con du", "du bao nhieu", "tiet kiem"},
             new String[]{"thu nhap", "thu bao nhieu", "thu duoc", "kiem duoc"},
             new String[]{"chi", "tieu", "xai", "ton", "het bao nhieu"},
@@ -89,7 +79,6 @@ public final class ChatBot {
     private ChatBot() {
     }
 
-    /** What an answer is built from: everything for the asked month, read before answering. */
     public static final class Data {
         final MonthReport report;
         final List<BudgetProgress> budgets;
@@ -105,12 +94,10 @@ public final class ChatBot {
         }
     }
 
-    /** What the bot can answer, shown when it starts and when it does not understand. */
     public static String help(Context context) {
         return context.getString(R.string.chat_help);
     }
 
-    /** The month a question is about: "tháng trước", "tháng 11/2025", "last month", "November", else this month. */
     public static YearMonth monthOf(Context context, String question, YearMonth current) {
         Words words = words(context);
         String text = pad(question);
@@ -126,7 +113,7 @@ public final class ChatBot {
                     return YearMonth.of(Integer.parseInt(match.group(2)), month);
                 }
                 YearMonth sameYear = YearMonth.of(current.getYear(), month);
-                return sameYear.isAfter(current) ? sameYear.minusYears(1) : sameYear; // "tháng 12" in May is last year's
+                return sameYear.isAfter(current) ? sameYear.minusYears(1) : sameYear;
             }
         }
         return current;
@@ -275,12 +262,10 @@ public final class ChatBot {
         return null;
     }
 
-    /** One language's words only: "nợ" without accents is the English "no". */
     private static Words words(Context context) {
         return "en".equals(context.getResources().getConfiguration().getLocales().get(0).getLanguage()) ? EN : VI;
     }
 
-    /** Accent-free, lower case, single spaces, padded so whole words match as " word ". */
     private static String pad(String text) {
         return " " + CategorySuggester.normalize(text) + " ";
     }

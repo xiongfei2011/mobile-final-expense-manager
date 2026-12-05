@@ -6,14 +6,11 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** A group that splits spending, e.g. a trip; lives only in Firestore. */
 public final class Group {
     public final String id;
     public final String name;
     public final String ownerUid;
-    /** uid to the name shown to the other members. */
     public final Map<String, String> memberNames;
-    /** uid to balance, see {@link GroupMath}: above 0 the others owe them. Missing means 0. */
     public final Map<String, Long> balances;
 
     Group(String id, String name, String ownerUid, Map<String, String> memberNames, Map<String, Long> balances) {
@@ -52,7 +49,6 @@ public final class Group {
         return ownerUid.equals(uid);
     }
 
-    /** A member's name; someone who left keeps the name saved on their spending, else the uid. */
     public String nameOf(String uid) {
         String name = memberNames.get(uid);
         return name == null ? uid : name;

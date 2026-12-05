@@ -12,9 +12,7 @@ import com.example.expensemanager.util.DateRanges;
 import java.time.YearMonth;
 import java.util.List;
 
-/** Read-only data for the Report tab. */
 public class ReportRepository {
-    /** The month comparison chart shows this many months, ending with the chosen one. */
     public static final int COMPARED_MONTHS = 6;
 
     private static volatile ReportRepository instance;
@@ -36,19 +34,16 @@ public class ReportRepository {
         return instance;
     }
 
-    /** Every transaction from the start of the compared months to the end of {@code month}. */
     public LiveData<List<ReportRow>> observeRows(YearMonth month) {
         long from = DateRanges.month(month.minusMonths(COMPARED_MONTHS - 1)).from;
         long to = DateRanges.month(month).to;
         return db.reportDao().observeRows(LocalUser.ID, from, to);
     }
 
-    /** Transactions dated in [from, to), oldest first. Blocks: call it off the main thread. */
     public List<ReportRow> getRows(long from, long to) {
         return db.reportDao().getRows(LocalUser.ID, from, to);
     }
 
-    /** Every transaction, oldest first. Blocks: call it off the main thread. */
     public List<ReportRow> getAllRows() {
         return db.reportDao().getRows(LocalUser.ID, Long.MIN_VALUE, Long.MAX_VALUE);
     }

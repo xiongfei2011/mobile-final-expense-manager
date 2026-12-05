@@ -26,7 +26,6 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Records one payment of a debt, paid today, with the interest suggested from its rate. */
 public class DebtPaymentDialog extends DialogFragment {
     static final String TAG = "DebtPaymentDialog";
     private static final String ARG_ID = "id";
@@ -57,7 +56,6 @@ public class DebtPaymentDialog extends DialogFragment {
                 .setNegativeButton(R.string.action_cancel, null)
                 .create();
 
-        // The list row may be stale, so the latest numbers are read again.
         DebtRepository.getInstance(app).observeAll().observe(this, debts -> {
             for (DebtProgress progress : debts) {
                 if (progress.debt.id.equals(debtId)) {
@@ -65,7 +63,6 @@ public class DebtPaymentDialog extends DialogFragment {
                     dialog.setTitle(borrowed ? R.string.debt_pay : R.string.debt_collect);
                     info.setText(getString(R.string.debt_pay_info, MoneyUtils.formatVND(progress.remaining()),
                             BigDecimal.valueOf(progress.debt.interestRate).stripTrailingZeros().toPlainString()));
-                    // Filled once; after rotation or a later update the typed values stay.
                     if (savedInstanceState == null && principal.getText().length() == 0
                             && interest.getText().length() == 0) {
                         principal.setText(String.valueOf(progress.remaining()));
@@ -78,7 +75,7 @@ public class DebtPaymentDialog extends DialogFragment {
         dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
             long principalAmount = MoneyUtils.parseVnd(principal.getText().toString());
             long interestAmount = MoneyUtils.parseVnd(interest.getText().toString());
-            button.setEnabled(false); // one save per tap
+            button.setEnabled(false);
             DebtRepository.getInstance(app).pay(debtId, principalAmount, interestAmount, System.currentTimeMillis(),
                     new RepositoryCallback<DebtPaymentEntity>() {
                         @Override

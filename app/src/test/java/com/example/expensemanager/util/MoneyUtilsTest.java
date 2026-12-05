@@ -10,7 +10,6 @@ import org.junit.Test;
 
 import java.math.BigDecimal;
 
-/** Examples from docs/data-model.md, section 5.2 and 5.3. */
 public class MoneyUtilsTest {
     @Test
     public void vndIsUnchanged() {
@@ -24,7 +23,6 @@ public class MoneyUtilsTest {
 
     @Test
     public void conversionRoundsHalfUp() {
-        // 9.99 × 25,400.5 = 253,750.995 → 253,751
         assertEquals(253_751L, MoneyUtils.toVnd(999L, "USD", "25400.5"));
     }
 
@@ -56,7 +54,6 @@ public class MoneyUtilsTest {
 
     @Test
     public void displayConversionMatchesDocExample() {
-        // 13,197,342 / 25,400 = 519.58039... -> 519.58 USD
         assertEquals(new BigDecimal("519.58"),
                 MoneyUtils.vndToDisplay(13_197_342L, "USD", "25400"));
         assertEquals(new BigDecimal("120000"),
@@ -70,7 +67,6 @@ public class MoneyUtilsTest {
         assertThrows(IllegalArgumentException.class, () -> MoneyUtils.vndToDisplay(508_000L, "USD", null));
         assertThrows(IllegalArgumentException.class, () -> MoneyUtils.vndToDisplay(508_000L, "USD", "-10"));
 
-        // Formatter falls back to VND when rate is missing instead of showing 508,000 USD.
         String fallback = MoneyUtils.formatDisplay(508_000L, "USD", null);
         assertTrue(fallback.contains("508.000"));
         assertTrue(!fallback.contains("USD"));

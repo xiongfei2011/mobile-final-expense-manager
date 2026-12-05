@@ -1,6 +1,5 @@
 package com.example.expensemanager.data.shared;
 
-
 import com.example.expensemanager.R;
 import com.example.expensemanager.ExpenseApp;
 import androidx.annotation.Nullable;
@@ -27,10 +26,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Shared budgets in Firestore: {@code sharedBudgets/{id}} with its {@code expenses}. The id is the
- * invite code. Who may read or change what is enforced by firestore.rules, not here.
- */
 public final class SharedBudgetRepository {
     static final String BUDGETS = "sharedBudgets";
     static final String EXPENSES = "expenses";
@@ -49,14 +44,11 @@ public final class SharedBudgetRepository {
         return YearMonth.now(DateRanges.ZONE).toString();
     }
 
-    /** Live while observed; follows sign-in and sign-out. */
     public LiveData<Mine<SharedBudget>> observeMine() {
-        // The month is read per snapshot, so a list left open past midnight on the 1st moves on.
         return Membership.observeMine(budgets(), doc -> SharedBudget.from(doc, currentMonth()),
                 Comparator.comparing((SharedBudget b) -> b.name, String.CASE_INSENSITIVE_ORDER));
     }
 
-    /** Calls back with the new budget's invite code. */
     public void create(String name, long limitAmount, RepositoryCallback<String> callback) {
         FirebaseUser user = signedIn(callback);
         if (user == null) {
@@ -82,16 +74,13 @@ public final class SharedBudgetRepository {
         Membership.leave(budgets(), budget.id, callback);
     }
 
-    /** Owner only: name and monthly limit. */
     public void update(SharedBudget budget, String name, long limitAmount, RepositoryCallback<Void> callback) {
         report(budgets().document(budget.id).update("name", name, "limitAmount", limitAmount), null, callback);
     }
 
-    /** Owner only: the budget and all its spending. */
     public void delete(SharedBudget budget, RepositoryCallback<Void> callback) {
         DocumentReference doc = budgets().document(budget.id);
         Task<Void> deleted = doc.collection(EXPENSES).get().continueWithTask(read -> {
-            // shortcut: one batch holds 500 writes; split it if a budget ever has more spendings.
             WriteBatch batch = firestore.batch();
             for (DocumentSnapshot expense : read.getResult().getDocuments()) {
                 batch.delete(expense.getReference());
@@ -102,7 +91,6 @@ public final class SharedBudgetRepository {
         report(deleted, null, callback);
     }
 
-    /** Records spending in the current month and raises the month's total in the same write. */
     public void addExpense(SharedBudget budget, long amountVnd, @Nullable String note,
                            RepositoryCallback<Void> callback) {
         FirebaseUser user = signedIn(callback);
@@ -124,7 +112,6 @@ public final class SharedBudgetRepository {
         report(batch.commit(), null, callback);
     }
 
-    /** The spender or the owner removes a spending; the month's total goes down with it. */
     public void deleteExpense(SharedBudget budget, SharedExpense expense, RepositoryCallback<Void> callback) {
         DocumentReference doc = budgets().document(budget.id);
         WriteBatch batch = firestore.batch();
@@ -133,7 +120,6 @@ public final class SharedBudgetRepository {
         report(batch.commit(), null, callback);
     }
 
-    /** This month's spending, newest first. */
     public void getExpenses(SharedBudget budget, RepositoryCallback<List<SharedExpense>> callback) {
         budgets().document(budget.id).collection(EXPENSES).whereEqualTo("month", budget.month).get()
                 .addOnSuccessListener(snapshot -> {
@@ -141,7 +127,6 @@ public final class SharedBudgetRepository {
                     for (DocumentSnapshot doc : snapshot.getDocuments()) {
                         list.add(SharedExpense.from(doc));
                     }
-                    // Sorted here: ordering in the query would need a composite index in the console.
                     list.sort(Comparator.comparingLong((SharedExpense e) -> e.date).reversed());
                     callback.onSuccess(list);
                 })
@@ -167,7 +152,6 @@ public final class SharedBudgetRepository {
         return user;
     }
 
-    /** What the other members see: the profile name, else the email, else the phone number. */
     static String displayName(FirebaseUser user) {
         for (String candidate : new String[]{user.getDisplayName(), user.getEmail(), user.getPhoneNumber()}) {
             if (candidate != null && !candidate.isEmpty()) {
@@ -177,7 +161,6 @@ public final class SharedBudgetRepository {
         return user.getUid();
     }
 
-    // Firestore calls these listeners on the main thread.
     static <T> void report(Task<?> task, @Nullable T result, RepositoryCallback<T> callback) {
         task.addOnSuccessListener(ignored -> callback.onSuccess(result)).addOnFailureListener(callback::onError);
     }

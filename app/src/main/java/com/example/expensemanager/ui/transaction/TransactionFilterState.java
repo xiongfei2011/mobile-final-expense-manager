@@ -8,11 +8,7 @@ import com.example.expensemanager.R;
 
 import java.util.Objects;
 
-/**
- * Immutable filter and sort criteria for the transaction list.
- */
 public final class TransactionFilterState {
-
     public enum DateFilterOption {
         ALL(R.string.tx_filter_date_all),
         TODAY(R.string.tx_filter_date_today),
@@ -78,7 +74,6 @@ public final class TransactionFilterState {
                 || dateFilterOption != DateFilterOption.ALL;
     }
 
-    /** Counts structured filters (excluding the search box) for the filter button badge. */
     public int getActiveStructuredFilterCount() {
         int count = 0;
         if (dateFilterOption != DateFilterOption.ALL) count++;

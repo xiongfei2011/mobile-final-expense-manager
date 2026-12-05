@@ -13,11 +13,9 @@ import com.example.expensemanager.util.DateRanges;
 
 import java.time.YearMonth;
 
-/** Keeps the chosen month of the Report tab across rotation. */
 public class ReportViewModel extends AndroidViewModel {
     private final MutableLiveData<YearMonth> month = new MutableLiveData<>(YearMonth.now(DateRanges.ZONE));
     private final LiveData<MonthReport> report;
-    /** Whether the spending chart groups the month by week instead of by day. */
     private boolean weekly;
 
     public ReportViewModel(@NonNull Application application) {

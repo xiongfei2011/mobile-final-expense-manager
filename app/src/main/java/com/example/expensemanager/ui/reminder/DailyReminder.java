@@ -37,10 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Once a day at about 8:00: one notification for debts and one for payment reminders that are due
- * within {@link #DAYS_AHEAD} days or already late; on the first check of a month, last month's report.
- */
 public class DailyReminder extends BroadcastReceiver {
     static final int DAYS_AHEAD = 3;
     private static final String DEBT_CHANNEL = "debt_reminders";
@@ -53,7 +49,6 @@ public class DailyReminder extends BroadcastReceiver {
     private static final String PREFS = "daily_reminder";
     private static final String KEY_REPORTED_MONTH = "reported_month";
 
-    /** Called on every app start and after each check; the same PendingIntent replaces the alarm set last time. */
     public static void schedule(Context context) {
         ZonedDateTime next = LocalDate.now(DateRanges.ZONE).atTime(8, 0).atZone(DateRanges.ZONE);
         if (!next.isAfter(ZonedDateTime.now(DateRanges.ZONE))) {
@@ -61,8 +56,6 @@ public class DailyReminder extends BroadcastReceiver {
         }
         PendingIntent check = PendingIntent.getBroadcast(context, 0, new Intent(context, DailyReminder.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        // shortcut: a reboot clears the alarm until the app is opened again; add a BOOT_COMPLETED receiver if that matters.
-        // A one-hour window needs no exact-alarm permission; a repeating inexact alarm may slip by up to 18 hours.
         context.getSystemService(AlarmManager.class).setWindow(AlarmManager.RTC_WAKEUP,
                 next.toInstant().toEpochMilli(), 60 * 60 * 1000L, check);
     }
@@ -73,7 +66,7 @@ public class DailyReminder extends BroadcastReceiver {
         Context app = context.getApplicationContext();
         schedule(app);
         LocalDate today = LocalDate.now(DateRanges.ZONE);
-        AtomicInteger left = new AtomicInteger(2); // the reminders chain and the monthly report
+        AtomicInteger left = new AtomicInteger(2);
         Runnable done = () -> {
             if (left.decrementAndGet() == 0) {
                 pending.finish();
@@ -86,7 +79,6 @@ public class DailyReminder extends BroadcastReceiver {
                 done.run();
             }
         });
-        // Both callbacks run in order on the main thread, so the second one ends this chain.
         DebtRepository.getInstance(app).getAll(new RepositoryCallback<List<DebtProgress>>() {
             @Override
             public void onSuccess(List<DebtProgress> debts) {
@@ -102,7 +94,6 @@ public class DailyReminder extends BroadcastReceiver {
             public void onSuccess(List<ReminderWithCategory> reminders) {
                 notifyPayments(app, reminders, today);
                 List<String> lines = paymentLines(app, reminders, today);
-                // The broadcast stays open until the mail is handed over, so Android does not stop it halfway.
                 EmailReminder.sendIfOn(app, paymentTitle(app, lines.size()), lines, done);
             }
 
@@ -113,7 +104,6 @@ public class DailyReminder extends BroadcastReceiver {
         });
     }
 
-    /** Returns how many debts were listed; 0 posts nothing. */
     static int notifyDebts(Context context, List<DebtProgress> debts, LocalDate today) {
         List<String> lines = new ArrayList<>();
         for (DebtProgress debt : debts) {
@@ -127,7 +117,6 @@ public class DailyReminder extends BroadcastReceiver {
         return lines.size();
     }
 
-    /** Returns how many reminders were listed; 0 posts nothing. */
     static int notifyPayments(Context context, List<ReminderWithCategory> reminders, LocalDate today) {
         List<String> lines = paymentLines(context, reminders, today);
         String title = paymentTitle(context, lines.size());
@@ -136,7 +125,6 @@ public class DailyReminder extends BroadcastReceiver {
         return lines.size();
     }
 
-    /** One line per reminder due within {@link #DAYS_AHEAD} days or late. */
     public static List<String> paymentLines(Context context, List<ReminderWithCategory> reminders, LocalDate today) {
         List<String> lines = new ArrayList<>();
         for (ReminderWithCategory item : reminders) {
@@ -151,10 +139,6 @@ public class DailyReminder extends BroadcastReceiver {
         return context.getString(R.string.reminder_notification_title, count);
     }
 
-    /**
-     * Opens the phone's messaging app with the reminders already typed; the user picks who gets it
-     * (say, a flatmate who shares the rent) and sends it. No SMS permission, nothing sent by the app.
-     */
     private static Notification.Action smsAction(Context context, String title, List<String> lines) {
         Intent sms = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))
                 .putExtra("sms_body", title + System.lineSeparator() + String.join(System.lineSeparator(), lines))
@@ -165,10 +149,6 @@ public class DailyReminder extends BroadcastReceiver {
                 context.getString(R.string.reminder_send_sms), open).build();
     }
 
-    /**
-     * Last month's totals and insights, once per month: the first check after the month ends sends
-     * it, even if the phone was off on the 1st. Blocks: call it off the main thread.
-     */
     static void notifyMonthlyReport(Context context, LocalDate today) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         YearMonth last = YearMonth.from(today).minusMonths(1);
@@ -191,7 +171,6 @@ public class DailyReminder extends BroadcastReceiver {
                 R.drawable.ic_report, Screen.REPORT);
     }
 
-    /** One notification that opens {@code screen}; nothing when {@code lines} is empty or notifications are off. */
     public static void post(Context context, List<String> lines, String channel, int channelName, int id,
                             String title, int icon, Screen screen) {
         post(context, lines, channel, channelName, id, title, icon, screen, null);
@@ -200,7 +179,6 @@ public class DailyReminder extends BroadcastReceiver {
     private static void post(Context context, List<String> lines, String channel, int channelName, int id,
                              String title, int icon, Screen screen, @Nullable Notification.Action action) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        // False when the user denied the permission or turned the app's notifications off.
         if (lines.isEmpty() || !manager.areNotificationsEnabled()) {
             return;
         }
@@ -216,14 +194,12 @@ public class DailyReminder extends BroadcastReceiver {
                 .setContentTitle(title)
                 .setContentText(lines.get(0))
                 .setStyle(style)
-                // A request code per screen, so the two notifications do not share one PendingIntent.
                 .setContentIntent(PendingIntent.getActivity(context, id, open,
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true);
         if (action != null) {
             notification.addAction(action);
         }
-        // One id each, so a new list replaces the last one.
         manager.notify(id, notification.build());
     }
 }

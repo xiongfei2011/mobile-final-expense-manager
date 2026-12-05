@@ -70,7 +70,6 @@ import java.util.List;
 import java.util.Map;
 
 public class AddEditTransactionActivity extends AppCompatActivity {
-    /** The id of the transaction to edit; absent to add a new one. */
     public static final String EXTRA_TRANSACTION_ID = "transaction_id";
     private static final String KEY_DATE = "selected_date";
     private static final String KEY_RECEIPT_PHOTO = "receipt_photo";
@@ -98,7 +97,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     private boolean fetchingRates;
     @Nullable
     private String editingId;
-    /** The saved transaction being edited, once loaded. */
     @Nullable
     private TransactionEntity editing;
     private long selectedDate = System.currentTimeMillis();
@@ -114,7 +112,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     private Button btnRefreshRates;
     private Button btnPickDate;
 
-    /** The phone's own speech screen: no microphone permission needed here. */
     private final ActivityResultLauncher<Intent> voiceInput = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() != RESULT_OK || result.getData() == null) {
@@ -125,17 +122,14 @@ public class AddEditTransactionActivity extends AppCompatActivity {
                     fill(VoiceParser.parse(heard.get(0)), R.string.tx_voice_no_amount);
                 }
             });
-    /** Where the camera app saves the receipt; kept across rotation because the camera may outlive us. */
     @Nullable
     private Uri receiptPhoto;
-    /** The phone's camera app writes into our cache through the FileProvider: no camera permission needed. */
     private final ActivityResultLauncher<Uri> takeReceipt = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), saved -> {
                 if (saved && receiptPhoto != null) {
                     readReceipt(receiptPhoto, true);
                 }
             });
-    /** The system photo picker: no storage permission needed. */
     private final ActivityResultLauncher<PickVisualMediaRequest> pickReceipt = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri != null) {
@@ -281,7 +275,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             renderSelectedTags(chipGroupSelectedTags);
         });
 
-        // Registered on every onCreate, so a sheet that outlived a rotation still reaches this screen.
         getSupportFragmentManager().setFragmentResultListener(TagManagementBottomSheet.RESULT_KEY, this,
                 (key, result) -> {
                     List<String> ids = result.getStringArrayList(TagManagementBottomSheet.KEY_TAG_IDS);
@@ -296,13 +289,13 @@ public class AddEditTransactionActivity extends AppCompatActivity {
                 .newInstance(new ArrayList<>(selectedTagIds))
                 .show(getSupportFragmentManager(), "TagBottomSheet"));
 
-        btnSave.setOnClickListener(v -> saveTransaction());
+        btnSave.setOnClickListener(this::saveTransaction);
 
         if (editingId != null) {
             boolean restored = savedInstanceState != null;
             transactionViewModel.getTransaction(editingId).observe(this, item -> {
                 if (editing != null) {
-                    return; // loaded once; later emissions are this screen's own save
+                    return;
                 }
                 if (item == null) {
                     Toast.makeText(this, R.string.tx_not_found, Toast.LENGTH_SHORT).show();
@@ -317,7 +310,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         }
     }
 
-    /** Puts a saved transaction into the form; after rotation the views keep their own state instead. */
     private void fillForm(TransactionWithDetails item, MaterialButtonToggleGroup toggleType, ChipGroup tagChips) {
         TransactionEntity tx = item.transaction;
         selectedDate = tx.date;
@@ -325,7 +317,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         selectedCurrency = tx.currency;
         spinnerCurrency.setSelection(Math.max(0, MoneyUtils.SUPPORTED_CURRENCIES.indexOf(tx.currency)));
         applyCurrencyInputMode();
-        // The type first: its listener clears the chosen category.
         toggleType.check(TransactionType.INCOME.equals(tx.type) ? R.id.btnTypeIncome : R.id.btnTypeExpense);
         userSelectedCategoryManually = true;
         selectedCategoryId = tx.categoryId;
@@ -344,7 +335,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     private void pickDate() {
         ZonedDateTime current = Instant.ofEpochMilli(selectedDate).atZone(DateRanges.ZONE);
         new DatePickerDialog(this, (view, year, month, day) -> {
-            // Keeps the time of day; only the day changes.
             selectedDate = current.with(LocalDate.of(year, month + 1, day)).toInstant().toEpochMilli();
             updateDateButton();
         }, current.getYear(), current.getMonthValue() - 1, current.getDayOfMonth()).show();
@@ -393,7 +383,6 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         }
     }
 
-    /** Reads the photo on the phone with ML Kit, then fills the form like voice input does. */
     private void readReceipt(Uri photo, boolean ownPhoto) {
         InputImage image;
         try {
@@ -420,14 +409,11 @@ public class AddEditTransactionActivity extends AppCompatActivity {
                 .addOnCompleteListener(done -> {
                     recognizer.close();
                     if (ownPhoto) {
-                        // A receipt is personal: do not keep the photo once it is read.
-                        //noinspection ResultOfMethodCallIgnored
                         new File(new File(getCacheDir(), "receipts"), "receipt.jpg").delete();
                     }
                 });
     }
 
-    /** Fills the amount (in đồng) and the note; the note then suggests a category as if typed. */
     private void fill(VoiceParser.Result result, @StringRes int noAmount) {
         if (result.amountVnd > 0) {
             if (!MoneyUtils.VND.equals(selectedCurrency)) {
@@ -604,9 +590,9 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         }
     }
 
-    private void saveTransaction() {
+    private void saveTransaction(View saveButton) {
         if (editingId != null && editing == null) {
-            return; // still loading the transaction
+            return;
         }
         String amountText = edtAmount.getText() != null ? edtAmount.getText().toString() : "";
         long amount = MoneyUtils.parseAmount(amountText, selectedCurrency);
@@ -624,7 +610,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
 
         long amountVnd;
         if (editing != null && editing.amount == amount && editing.currency.equals(selectedCurrency)) {
-            amountVnd = editing.amountVnd; // the same amount keeps the rate it was saved with
+            amountVnd = editing.amountVnd;
         } else if (MoneyUtils.VND.equals(selectedCurrency)) {
             amountVnd = amount;
         } else {
@@ -654,7 +640,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         List<String> tagIds = new ArrayList<>();
         for (TagEntity t : allTags) {
             if (selectedTagIds.contains(t.id)) {
-                tagIds.add(t.id); // skips tags deleted meanwhile
+                tagIds.add(t.id);
             }
         }
 
@@ -669,9 +655,11 @@ public class AddEditTransactionActivity extends AppCompatActivity {
 
             @Override
             public void onError(Exception error) {
+                saveButton.setEnabled(true);
                 Toast.makeText(AddEditTransactionActivity.this, error.getMessage(), Toast.LENGTH_LONG).show();
             }
         };
+        saveButton.setEnabled(false);
         if (editing != null) {
             transactionViewModel.updateTransaction(transaction, tagIds, done);
         } else {

@@ -31,7 +31,6 @@ import org.junit.runner.RunWith;
 import java.time.Instant;
 import java.util.List;
 
-/** Debts and payments follow docs/data-model.md 3.7, 3.8 and 7.1. */
 @RunWith(AndroidJUnit4.class)
 public class DebtRepositoryTest {
     private static final long NOV_25 = Instant.parse("2026-11-25T05:00:00Z").toEpochMilli();

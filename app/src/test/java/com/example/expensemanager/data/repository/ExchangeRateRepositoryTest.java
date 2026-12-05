@@ -24,9 +24,7 @@ public class ExchangeRateRepositoryTest {
 
         assertEquals("1", map.get("VND").rateToVnd);
         assertEquals("25400", map.get("USD").rateToVnd);
-        // 25400 / 0.92 = 27608.6957
         assertEquals("27608.6957", map.get("EUR").rateToVnd);
-        // 25400 / 150 = 169.3333
         assertEquals("169.3333", map.get("JPY").rateToVnd);
         assertEquals(now, map.get("USD").updatedAt);
     }

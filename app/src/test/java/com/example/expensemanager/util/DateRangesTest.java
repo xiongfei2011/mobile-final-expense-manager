@@ -20,7 +20,6 @@ public class DateRangesTest {
 
     @Test
     public void earlyMorningOfFirstBelongsToNewMonth() {
-        // 01:30 on 1 Nov in Vietnam is still 31 Oct in UTC (docs/data-model.md, section 6.2).
         long time = Instant.parse("2026-10-31T18:30:00Z").toEpochMilli();
         assertEquals(YearMonth.of(2026, 11), DateRanges.monthOf(time));
         assertTrue(DateRanges.month(YearMonth.of(2026, 11)).contains(time));
@@ -37,7 +36,6 @@ public class DateRangesTest {
 
     @Test
     public void weekStartsOnMonday() {
-        // 26 Nov 2026 is a Thursday; its week starts on Monday 23 Nov.
         DateRanges.Range week = DateRanges.week(LocalDate.of(2026, 11, 26));
         assertEquals(DateRanges.day(LocalDate.of(2026, 11, 23)).from, week.from);
         assertEquals(DateRanges.day(LocalDate.of(2026, 11, 30)).from, week.to);

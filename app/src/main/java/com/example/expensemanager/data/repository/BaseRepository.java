@@ -20,7 +20,6 @@ abstract class BaseRepository {
     protected <T> void runInBackground(Callable<T> work, @Nullable RepositoryCallback<T> callback) {
         executors.io().execute(() -> {
             try {
-                // One SQLite transaction: either every change in work is saved or none is.
                 T result = db.runInTransaction(work);
                 if (callback != null) {
                     executors.main().execute(() -> callback.onSuccess(result));
