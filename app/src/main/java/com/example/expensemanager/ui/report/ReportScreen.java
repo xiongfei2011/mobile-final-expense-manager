@@ -249,9 +249,13 @@ public class ReportScreen {
         chart.setCenterTextSize(16f);
         chart.getDescription().setEnabled(false);
         Legend legend = chart.getLegend();
-        legend.setOrientation(Legend.LegendOrientation.VERTICAL);
+        // Horizontal and wrapped: only then does the chart keep room under the pie; a vertical legend overlaps it.
+        legend.setOrientation(Legend.LegendOrientation.HORIZONTAL);
         legend.setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.LEFT);
+        legend.setWordWrapEnabled(true);
+        legend.setXEntrySpace(16f);
+        legend.setYEntrySpace(6f);
         legend.setDrawInside(false);
         legend.setTextColor(color(R.color.on_surface));
         legend.setTextSize(12f);

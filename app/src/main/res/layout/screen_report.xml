@@ -281,7 +281,7 @@
                 <com.github.mikephil.charting.charts.PieChart
                     android:id="@+id/report_category_chart"
                     android:layout_width="match_parent"
-                    android:layout_height="300dp" />
+                    android:layout_height="360dp" />
 
                 <TextView
                     style="@style/TextAppearance.ExpenseManager.Title"
