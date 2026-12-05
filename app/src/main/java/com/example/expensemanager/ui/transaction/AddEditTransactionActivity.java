@@ -1,7 +1,10 @@
 package com.example.expensemanager.ui.transaction;
 
 import android.app.DatePickerDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -15,6 +18,8 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -95,6 +100,18 @@ public class AddEditTransactionActivity extends AppCompatActivity {
     private Button btnRefreshRates;
     private Button btnPickDate;
 
+    /** The phone's own speech screen: no microphone permission needed here. */
+    private final ActivityResultLauncher<Intent> voiceInput = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                    return;
+                }
+                ArrayList<String> heard = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (heard != null && !heard.isEmpty()) {
+                    applyVoice(heard.get(0));
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -132,6 +149,7 @@ public class AddEditTransactionActivity extends AppCompatActivity {
         Button btnSave = findViewById(R.id.btnSaveTransaction);
         btnPickDate = findViewById(R.id.btnPickDate);
         btnPickDate.setOnClickListener(v -> pickDate());
+        findViewById(R.id.btnVoiceInput).setOnClickListener(v -> startVoiceInput());
         updateDateButton();
 
         setupCurrencySpinner();
@@ -297,6 +315,36 @@ public class AddEditTransactionActivity extends AppCompatActivity {
             selectedDate = current.with(LocalDate.of(year, month + 1, day)).toInstant().toEpochMilli();
             updateDateButton();
         }, current.getYear(), current.getMonthValue() - 1, current.getDayOfMonth()).show();
+    }
+
+    private void startVoiceInput() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN")
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.tx_voice_prompt));
+        try {
+            voiceInput.launch(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.tx_voice_unavailable, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Fills the amount (in đồng) and the note; the note then suggests a category as if typed. */
+    private void applyVoice(String spoken) {
+        VoiceParser.Result result = VoiceParser.parse(spoken);
+        if (result.amountVnd > 0) {
+            if (!MoneyUtils.VND.equals(selectedCurrency)) {
+                selectedCurrency = MoneyUtils.VND;
+                applyCurrencyInputMode();
+                spinnerCurrency.setSelection(MoneyUtils.SUPPORTED_CURRENCIES.indexOf(MoneyUtils.VND));
+            }
+            edtAmount.setText(String.valueOf(result.amountVnd));
+        } else {
+            Toast.makeText(this, R.string.tx_voice_no_amount, Toast.LENGTH_LONG).show();
+        }
+        if (!result.note.isEmpty()) {
+            edtNote.setText(result.note);
+        }
     }
 
     private void updateDateButton() {
